@@ -15,11 +15,11 @@ const SIZES=['Minúsculo','Pequeno','Médio','Grande','Enorme','Imenso'];
 const CHARS=[['align','Tendência',ALIGN],['gender','Gênero'],['eyes','Olhos'],['size','Tamanho',SIZES],['height','Altura'],['faith','Fé'],['hair','Cabelo'],['skin','Pele'],['age','Idade'],['weight','Peso']];
 const PERS=[['traits','Traços de personalidade'],['ideals','Ideais'],['bonds','Vínculos'],['flaws','Defeitos']];
 const PROF=[['armor','Armaduras'],['weapons','Armas'],['tools','Ferramentas'],['langs','Idiomas']];
-const HSUB=[['all','Tudo'],['bg','Antecedente'],['car','Características'],['look','Aparência'],['prof','Proficiências']];
-const BG_LIM=Object.fromEntries([['name',80],...CHARS.map(([k])=>[k,40]),...PROF.map(([k])=>[k,400])]);
+const HSUB=[['story','História'],['car','Características'],['look','Aparência'],['prof','Proficiências']];
+const BG_LIM=Object.fromEntries([...CHARS.map(([k])=>[k,40]),...PROF.map(([k])=>[k,400])]);
 const bgKeyOf=col=>col==='mnpcs'?'bg':'playerBg';
 function histHTML(c,o){
-  const edit=o.m,bg=c[bgKeyOf(o.col)]||{},sub=HSUB.some(s=>s[0]===ui.histSub)?ui.histSub:'all',show=k=>sub==='all'||sub===k;
+  const edit=o.m,bg=c[bgKeyOf(o.col)]||{},sub=HSUB.some(s=>s[0]===ui.histSub)?ui.histSub:'story',show=k=>sub===k;
   const v=k=>String(bg[k]??''),none='<span class="none">—</span>';
   const text=(k,label,rows,ph)=>`<div class="hfield"><b>${label}</b>${edit?`<textarea rows="${rows}" data-bg="${k}" maxlength="4000" placeholder="${ph}" aria-label="${label}">${esc(v(k))}</textarea>`:v(k)?`<p class="desc">${esc(v(k))}</p>`:none}</div>`;
   const line=(k,label,ph='',opts)=>!edit?(v(k)?`<span class="hval">${esc(v(k))}</span>`:none)
@@ -27,10 +27,8 @@ function histHTML(c,o){
     :`<input data-bg="${k}" value="${esc(v(k))}" maxlength="${BG_LIM[k]}" placeholder="${ph}" aria-label="${label}">`;
   const story=c[o.histKey]||'';
   let h=`<nav class="hsub" aria-label="Seções do histórico">${HSUB.map(([k,n])=>`<button class="${k===sub?'active':''}" data-hsub="${k}">${n}</button>`).join('')}</nav>`;
-  if(show('bg'))h+=`<section class="box hsec"><h4>Antecedente</h4>
-    <div class="hfield"><b>Nome do antecedente</b>${line('name','Nome do antecedente','Ex.: Fazendeiro, Acólito, Soldado…')}</div>
-    ${text('desc','Benefícios e detalhes',3,'Aumentos de atributo, talento de origem, equipamento inicial…')}
-    <div class="hfield"><b>História</b>${edit?`<textarea rows="8" data-text="${o.histKey}" maxlength="60000" placeholder="De onde vem, o que viveu, o que procura…" aria-label="História">${esc(story)}</textarea>`:story?`<p class="desc">${esc(story)}</p>`:none}</div></section>`;
+  if(show('story'))h+=`<section class="box hsec"><h4>História</h4>
+    <div class="hfield">${edit?`<textarea rows="8" data-text="${o.histKey}" maxlength="60000" placeholder="De onde vem, o que viveu, o que procura…" aria-label="História">${esc(story)}</textarea>`:story?`<p class="desc">${esc(story)}</p>`:none}</div></section>`;
   if(show('car'))h+=`<section class="box hsec"><h4>Características</h4>
     <div class="hchars">${CHARS.map(([k,n,opts])=>`<label class="hchar"><span>${n}</span>${line(k,n,'',opts)}</label>`).join('')}</div>
     <div class="hsep"></div>${PERS.map(([k,n])=>text(k,n,2,'Adicionar '+n.toLowerCase()+'…')).join('')}</section>`;
