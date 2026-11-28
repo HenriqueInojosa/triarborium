@@ -46,7 +46,7 @@ service cloud.firestore {
       allow read: if isMaster() || ownsChar(id);
       allow create, delete: if isMaster();
       allow update: if isMaster() || (ownsChar(id)
-        && (onlyKeys(['skills', 'playerNotes', 'playerHistory', 'updatedAt']) || ruptureWrite()));
+        && (onlyKeys(['skills', 'playerNotes', 'updatedAt']) || ruptureWrite()));
     }
 
     // Imagens e arquivos (guardados no banco em pedaços). O id é aleatório.

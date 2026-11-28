@@ -18,7 +18,7 @@ async function importFile(f){
   if(m){const boot=JSON.parse(m[1]);if(boot.format!=='triarborium-player-sheet'||!boot.character)throw Error('não é uma ficha Triarborium');
     const id=String(boot.character.id).replace(/[^A-Za-z0-9]/g,'').slice(0,64)||uid();const ex=find('chars',id);
     let portrait=ex?.portrait||'';if(!portrait)portrait=await uploadDataUri(boot.portrait).catch(()=>'');
-    const doc={name:String(boot.character.name||'Sem nome').slice(0,80),cls:String(boot.character.class||'').slice(0,80),portrait,...sheetFields({...boot.baseline,sanity:boot.baseline.sanity??boot.character.sanity}),effects:ex?.effects||[],order:ex?.order??Date.now(),updatedAt:new Date().toISOString()};
+    const doc={name:String(boot.character.name||'Sem nome').slice(0,80),cls:String(boot.character.class||'').slice(0,80),portrait,...sheetFields({...boot.baseline,sanity:boot.baseline.sanity??boot.character.sanity}),effects:ex?.effects||[],...(ex?.playerBg?{playerBg:ex.playerBg}:{}),order:ex?.order??Date.now(),updatedAt:new Date().toISOString()};
     await S.db.collection('chars').doc(id).set(doc);const op=S.pub.find(p=>p.id===id);await S.db.collection('public').doc(id).set({...summaryOf(doc),owner:op?.owner??null,ownerName:op?.ownerName??null});ui.sel=id;return (ex?'Atualizado: ':'Adicionado: ')+doc.name}
   const d=JSON.parse(text);
   if(d.format==='triarborium-player-sheet'&&d.current&&d.characterId){

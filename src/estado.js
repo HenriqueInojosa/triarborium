@@ -29,4 +29,4 @@ export const SHOW_HP=false;
 export const SUMMARY=['name','cls','portrait','hp','hpMax','sanity','effects','order','rupture'];
 export const summaryOf=c=>Object.fromEntries(SUMMARY.map(k=>[k,c[k]??(k==='rupture'?null:k==='effects'?[]:k==='sanity'?100:k==='order'?0:k==='portrait'||k==='cls'||k==='name'?'':0)]));
 export const data={chars:[],mnpcs:[],mrefs:[],marchive:[]};
-export const ui={view:'group',sel:store.get('tri-sel'),tab:'sheet',mine:store.get('tri-mine'),mtab:'over',mpSel:null,mpTab:'sheet',npcSel:null,npcTab:'sheet',archSel:null,confirm:null};
+export const ui={view:'group',sel:store.get('tri-sel'),tab:'sheet',mine:store.get('tri-mine'),mtab:'over',mpSel:null,mpTab:'sheet',npcSel:null,npcTab:'sheet',archSel:null,confirm:null,histSub:'all'};

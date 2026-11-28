@@ -9,6 +9,36 @@ import { canRollFor, exprOf, sheetRoll, skillParse } from './dados.js';
 import { applyRupt, ruptHTML, ruptureRoll } from './ruptura.js';
 import { render } from './app.js';
 
+/* ---------- history tab: background, characteristics, appearance, proficiencies ---------- */
+const ALIGN=['Leal e Bom','Neutro e Bom','Caótico e Bom','Leal e Neutro','Neutro','Caótico e Neutro','Leal e Mau','Neutro e Mau','Caótico e Mau'];
+const SIZES=['Minúsculo','Pequeno','Médio','Grande','Enorme','Imenso'];
+const CHARS=[['align','Tendência',ALIGN],['gender','Gênero'],['eyes','Olhos'],['size','Tamanho',SIZES],['height','Altura'],['faith','Fé'],['hair','Cabelo'],['skin','Pele'],['age','Idade'],['weight','Peso']];
+const PERS=[['traits','Traços de personalidade'],['ideals','Ideais'],['bonds','Vínculos'],['flaws','Defeitos']];
+const PROF=[['armor','Armaduras'],['weapons','Armas'],['tools','Ferramentas'],['langs','Idiomas']];
+const HSUB=[['all','Tudo'],['bg','Antecedente'],['car','Características'],['look','Aparência'],['prof','Proficiências']];
+const BG_LIM=Object.fromEntries([['name',80],...CHARS.map(([k])=>[k,40]),...PROF.map(([k])=>[k,400])]);
+const bgKeyOf=col=>col==='mnpcs'?'bg':'playerBg';
+function histHTML(c,o){
+  const edit=o.m,bg=c[bgKeyOf(o.col)]||{},sub=HSUB.some(s=>s[0]===ui.histSub)?ui.histSub:'all',show=k=>sub==='all'||sub===k;
+  const v=k=>String(bg[k]??''),none='<span class="none">—</span>';
+  const text=(k,label,rows,ph)=>`<div class="hfield"><b>${label}</b>${edit?`<textarea rows="${rows}" data-bg="${k}" maxlength="4000" placeholder="${ph}" aria-label="${label}">${esc(v(k))}</textarea>`:v(k)?`<p class="desc">${esc(v(k))}</p>`:none}</div>`;
+  const line=(k,label,ph='',opts)=>!edit?(v(k)?`<span class="hval">${esc(v(k))}</span>`:none)
+    :opts?`<select data-bg="${k}" aria-label="${label}"><option value="">—</option>${opts.map(x=>`<option${x===v(k)?' selected':''}>${x}</option>`).join('')}</select>`
+    :`<input data-bg="${k}" value="${esc(v(k))}" maxlength="${BG_LIM[k]}" placeholder="${ph}" aria-label="${label}">`;
+  const story=c[o.histKey]||'';
+  let h=`<nav class="hsub" aria-label="Seções do histórico">${HSUB.map(([k,n])=>`<button class="${k===sub?'active':''}" data-hsub="${k}">${n}</button>`).join('')}</nav>`;
+  if(show('bg'))h+=`<section class="box hsec"><h4>Antecedente</h4>
+    <div class="hfield"><b>Nome do antecedente</b>${line('name','Nome do antecedente','Ex.: Fazendeiro, Acólito, Soldado…')}</div>
+    ${text('desc','Benefícios e detalhes',3,'Aumentos de atributo, talento de origem, equipamento inicial…')}
+    <div class="hfield"><b>História</b>${edit?`<textarea rows="8" data-text="${o.histKey}" maxlength="60000" placeholder="De onde vem, o que viveu, o que procura…" aria-label="História">${esc(story)}</textarea>`:story?`<p class="desc">${esc(story)}</p>`:none}</div></section>`;
+  if(show('car'))h+=`<section class="box hsec"><h4>Características</h4>
+    <div class="hchars">${CHARS.map(([k,n,opts])=>`<label class="hchar"><span>${n}</span>${line(k,n,'',opts)}</label>`).join('')}</div>
+    <div class="hsep"></div>${PERS.map(([k,n])=>text(k,n,2,'Adicionar '+n.toLowerCase()+'…')).join('')}</section>`;
+  if(show('look'))h+=`<section class="box hsec"><h4>Aparência</h4>${text('look','Descrição física',4,'Rosto, porte, marcas, roupas, trejeitos…')}</section>`;
+  if(show('prof'))h+=`<section class="box hsec"><h4>Proficiências e idiomas</h4><div class="hprof">${PROF.map(([k,n])=>`<label class="hprow"><span>${n}</span>${line(k,n,'Separe por vírgulas')}</label>`).join('')}</div></section>`;
+  return h+`<p class="hint">${o.npc?'Visível só na Área do Mestre.':'Só o mestre edita o histórico.'}</p>`;
+}
+
 /* ---------- shared sheet (characters and NPCs) ---------- */
 export function sheetHTML(c,o){
   // o: {col, m (master edits), edit (may edit player fields), tab, notesKey, histKey, npc}
@@ -58,9 +88,10 @@ export function sheetHTML(c,o){
     body=`<div class="row" style="justify-content:space-between">${m?'<p class="hint">Quantidades, estado e observações de cada item.</p>':''}${m?'<button class="btn gold" data-act="item-add">+ Adicionar item</button>':''}</div>`+
     ((c.items||[]).map(it=>`<div class="item"><label class="field">Item<input data-item="name" data-id="${esc(it.id)}" value="${esc(it.name)}" maxlength="160" ${m?'':'disabled'}></label><label class="field">Qtd.<input type="number" min="0" max="99999" data-item="qty" data-id="${esc(it.id)}" value="${Number(it.qty)||0}" ${m?'':'disabled'}></label><label class="field">Estado<select data-item="used" data-id="${esc(it.id)}" ${m?'':'disabled'}><option value="0"${it.used?'':' selected'}>Disponível</option><option value="1"${it.used?' selected':''}>Utilizado</option></select></label>${m?`<button class="btn sm danger" data-itemdel="${esc(it.id)}">Remover</button>`:'<span></span>'}<label class="field notes">Observações<input data-item="notes" data-id="${esc(it.id)}" value="${esc(it.notes)}" maxlength="4000" ${m?'':'disabled'}></label></div>`).join('')||'<p class="empty">Inventário vazio.</p>');
   }
-  if(tab==='hist'||tab==='notes'){
-    const k=tab==='hist'?o.histKey:o.notesKey;
-    body=`<label class="field">${tab==='hist'?'Histórico':'Anotações'}<textarea rows="14" data-text="${k}" maxlength="60000" ${edit?'':'disabled'} placeholder="Escreva aqui…">${esc(c[k])}</textarea></label><p class="hint">${o.npc?'Visível só na Área do Mestre.':'Visível para todos na mesa.'}</p>`;
+  if(tab==='hist')body=histHTML(c,o);
+  if(tab==='notes'){
+    const k=o.notesKey;
+    body=`<label class="field">Anotações<textarea rows="14" data-text="${k}" maxlength="60000" ${edit?'':'disabled'} placeholder="Escreva aqui…">${esc(c[k])}</textarea></label><p class="hint">${o.npc?'Visível só na Área do Mestre.':'Visível para todos na mesa.'}</p>`;
   }
   const tabs=[['sheet','Ficha'],['skills','Habilidades'],['inv','Inventário'],['hist','Histórico'],['notes','Anotações']];
   return `<div class="hero">${pic(c,'portrait')}<div class="grow"><h3>${esc(c.name)}</h3><div class="cls">${esc(c.cls||(o.npc?'NPC':'Aventureiro'))}${c.updatedAt?` · atualizado ${new Date(c.updatedAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:''}</div></div>
@@ -74,6 +105,7 @@ export function wireSheet(el,ctx){
   el.addEventListener('click',async e=>{
     const x=ctx();if(!x||!x.c)return;const {col,c}=x;const b=e.target.closest('button');if(!b||(b.type==='submit'&&b.form))return;
     if(b.dataset.tab){x.setTab(b.dataset.tab);x.rerender(true);return}
+    if(b.dataset.hsub){ui.histSub=b.dataset.hsub;x.rerender(true);return}
     if(b.dataset.act==='mine'){ui.mine=c.id===ui.mine?null:c.id;store.set('tri-mine',ui.mine);render();return}
     if('ruptRoll' in b.dataset){ruptureRoll(col,c).then(()=>x.rerender(false));return}
     if(b.dataset.rupt){if(!x.m)return;applyRupt(col,c,b.dataset.rupt);x.rerender(false);return}
@@ -112,7 +144,8 @@ export function wireSheet(el,ctx){
   el.addEventListener('input',e=>{
     const x=ctx();if(!x||!x.c||!x.edit)return;const {col,c}=x,t=e.target;
     if(t.dataset.field==='sanity'){if(t.value===''||!x.m)return;const v=clamp(t.value,0,100);const f=el.querySelector('[data-sanfill]');if(f)f.style.width=v+'%';writeLater(col,c.id,v>0?{sanity:v,rupture:null}:{sanity:v},'san'+c.id);renderRoster()}
-    else if(t.dataset.text){writeLater(col,c.id,{[t.dataset.text]:t.value.slice(0,60000)},t.dataset.text+c.id)}
+    else if(t.dataset.bg){if(!x.m)return;const k=t.dataset.bg,key=bgKeyOf(col);writeLater(col,c.id,{[key]:{...(c[key]||{}),[k]:t.value.slice(0,BG_LIM[k]||4000)}},'bg'+c.id)}
+    else if(t.dataset.text){if(t.dataset.text==='playerHistory'&&!x.m)return;writeLater(col,c.id,{[t.dataset.text]:t.value.slice(0,60000)},t.dataset.text+c.id)}
     else if(t.dataset.item){if(!x.m)return;const items=structuredClone(c.items||[]);const it=items.find(y=>y.id===t.dataset.id);if(!it)return;const k=t.dataset.item;
       if(k==='qty')it.qty=clamp(t.value,0,99999);else if(k==='used')it.used=t.value==='1';else it[k]=t.value.slice(0,k==='notes'?4000:160);writeLater(col,c.id,{items},'items'+c.id)}
     else if(t.dataset.skill){const k=t.dataset.skill;if(k!=='playerNote'&&!x.m)return;const skills=structuredClone(c.skills||[]);const s=skills.find(y=>y.id===t.dataset.id);if(!s)return;
