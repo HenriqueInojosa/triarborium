@@ -24,9 +24,10 @@ function iniPos(id){const ini=S.live.initiative||{};if(!ini.showNumbers||!combat
 export const HUD_W=1080,HUD_H=288,HUD_K=2172/HUD_W;
 export function hudHTML(c){
   const v=clamp(c.sanity??100,0,100),pos=iniPos(c.id);
-  const fx=(c.effects||[]).filter(e=>blob(e.image)).slice(0,4).map(e=>`<span class="hud-effect ${e.type==='debuff'?'bad':'good'}"><img src="${blob(e.image)}" alt="${esc(e.label)}"></span>`).join('');
+  const fx=(c.effects||[]).filter(e=>blob(e.image)).sort((a,b)=>(a.type==='debuff')-(b.type==='debuff')).slice(0,10).map(e=>`<span class="hud-effect ${e.type==='debuff'?'bad':'good'}"><img src="${blob(e.image)}" alt="${esc(e.label)}"></span>`).join('');
   return `<div class="hud-rune san-${sanLevel(v)}" data-id="${esc(c.id)}">
-    <div class="hud-pill"><div class="hud-label"><strong>${esc(c.name)}</strong><span>${esc(c.cls||'Aventureiro')}</span></div><div class="hud-fx">${fx}</div></div>
+    <div class="hud-pill"><div class="hud-label"><strong>${esc(c.name)}</strong><span>${esc(c.cls||'Aventureiro')}</span></div></div>
+    <div class="hud-fx">${fx}</div>
     <div class="hud-ring"><svg viewBox="0 0 288 288" fill="none" aria-hidden="true"><circle class="hud-ring-bed" cx="144" cy="144" r="125"/><circle class="hud-ring-line" cx="144" cy="144" r="125"/><circle class="hud-san-arc" cx="144" cy="144" r="125" pathLength="100" transform="rotate(-90 144 144)" style="stroke-dasharray:${v} 100"/><circle class="hud-ring-gold" cx="144" cy="144" r="139"/></svg>
       <div class="hud-photo">${blob(c.portrait)?`<img src="${face(c)}" alt="">`:''}</div>
       <div class="hud-san-value">${v}<small> / 100</small></div></div>${pos?`<div class="hud-order">${pos}</div>`:''}</div>`;

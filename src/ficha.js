@@ -91,7 +91,7 @@ export function sheetHTML(c,o){
     const k=o.notesKey;
     body=`<label class="field">Anotações<textarea rows="14" data-text="${k}" maxlength="60000" ${edit?'':'disabled'} placeholder="Escreva aqui…">${esc(c[k])}</textarea></label><p class="hint">${o.npc?'Visível só na Área do Mestre.':'Visível para todos na mesa.'}</p>`;
   }
-  const tabs=[['sheet','Ficha'],['skills','Habilidades'],['inv','Inventário'],['hist','Histórico'],['notes','Anotações']];
+  const tabs=[['sheet','Ficha'],['skills','Habilidades'],['inv','Inventário'],['hist','Background'],['notes','Anotações']];
   return `<div class="hero">${pic(c,'portrait')}<div class="grow"><h3>${esc(c.name)}</h3><div class="cls">${esc(c.cls||(o.npc?'NPC':'Aventureiro'))}${c.updatedAt?` · atualizado ${new Date(c.updatedAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:''}</div></div>
     ${o.npc||o.desk?'':`<button class="btn" data-act="mine">${c.id===ui.mine?'★ Meu personagem':'☆ Este é meu personagem'}</button>`}</div>
     <nav class="tabs">${tabs.map(([k,n])=>`<button class="${k===tab?'active':''}" data-tab="${k}">${n}</button>`).join('')}</nav>${body}
