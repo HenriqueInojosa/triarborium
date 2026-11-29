@@ -128,8 +128,10 @@ export function renderPlayer(){
 }
 async function claim(id){
   const p=S.pub.find(x=>x.id===id);if(!p||p.owner)return;
-  try{await S.db.collection('public').doc(id).update({owner:S.me.uid,ownerName:(S.me.name||S.me.email||'Jogador').slice(0,60)});toast('Você é '+p.name+'.')}
-  catch(e){toast('Esse personagem já foi escolhido por outra pessoa.')}
+  try{await S.db.collection('public').doc(id).update({owner:S.me.uid,ownerName:null});toast('Você é '+p.name+'.')}
+  catch(e){toast('Esse personagem já foi escolhido por outra pessoa.');return}
+  /* o nome da conta vai para owners/<uid>, que só o mestre lê */
+  S.db.collection('owners').doc(S.me.uid).set({name:(S.me.name||S.me.email||'Jogador').slice(0,60)}).catch(()=>{});
 }
 async function release(id){try{await S.db.collection('public').doc(id).update({owner:null,ownerName:null})}catch(e){toast('Não foi possível liberar o personagem.')}}
 document.addEventListener('click',async e=>{

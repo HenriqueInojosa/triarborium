@@ -1,6 +1,6 @@
 /* Senha do mestre, desbloqueio e troca entre Grupo e Área do Mestre. */
 import { $, esc, store, toast } from './util.js';
-import { S, data, summaryOf, ui } from './estado.js';
+import { S, data, ownerNameOf, summaryOf, ui } from './estado.js';
 import { MASTER, decObj, deriveKey } from './cripto.js';
 import { fbAssets } from './imagens.js';
 import { curChar } from './ficha.js';
@@ -31,7 +31,11 @@ function startMasterChars(){
 }
 const pubMade=new Set();
 export async function ensurePublic(){if(!S.unlocked||!S.pubLoaded)return;for(const c of data.chars){if(S.pub.some(p=>p.id===c.id)||pubMade.has(c.id))continue;pubMade.add(c.id);try{await S.db.collection('public').doc(c.id).set({...summaryOf(c),owner:null,ownerName:null})}catch(e){pubMade.delete(c.id)}}}
-export function ownerBox(c){if(!c)return'';const p=S.pub.find(x=>x.id===c.id);return `<div class="panel playerbar"><span class="hint">${p&&p.owner?`Jogador: <b>${esc(p.ownerName||'?')}</b>`:'Ninguém escolheu este personagem ainda.'}</span>${p&&p.owner?`<button class="btn sm" data-master-release="${esc(c.id)}">Liberar personagem</button>`:''}</div>`}
+/* fichas antigas guardavam o nome da conta no resumo público (que todos leem): o mestre copia para owners/ e apaga de lá */
+const ownerMoved=new Set();
+export async function hideOwnerNames(){if(!S.unlocked||!S.ownersLoaded)return;for(const p of S.pub){if(!p.ownerName||ownerMoved.has(p.id))continue;ownerMoved.add(p.id);
+  try{if(p.owner&&!S.owners[p.owner])await S.db.collection('owners').doc(p.owner).set({name:String(p.ownerName).slice(0,60)});await S.db.collection('public').doc(p.id).update({ownerName:null})}catch(e){}}}
+export function ownerBox(c){if(!c)return'';const p=S.pub.find(x=>x.id===c.id);return `<div class="panel playerbar"><span class="hint">${p&&p.owner?`Jogador: <b>${esc(ownerNameOf(p)||'?')}</b>`:'Ninguém escolheu este personagem ainda.'}</span>${p&&p.owner?`<button class="btn sm" data-master-release="${esc(c.id)}">Liberar personagem</button>`:''}</div>`}
 export async function unlock(pw){
   if(!(await registerMaster(pw))){S.mkey=null;store.set('tri-mestre',null,sessionStorage);$('pwErr').textContent='O banco não confirmou a senha. Recarregue e tente de novo.';return}
   S.unlocked=true;S.assets=fbAssets;$('gate').hidden=true;$('desk').hidden=false;$('pwErr').textContent='';$('importBox').hidden=false;startMasterChars();startMaster();pruneRolls();await decryptAll();render();renderDesk(true)}

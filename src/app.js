@@ -8,6 +8,7 @@ import { curNpc, renderDesk } from './mestre.js';
 import { chatChrome, watchThreads } from './chat.js';
 import { obsMode, ov, setOv } from './overlays.js';
 import { renderDice } from './dados.js';
+import { hideOwnerNames } from './acesso.js';
 
 /* ---------- live data ---------- */
 export function render(){if(obsMode)return;renderLive();renderPlayer();renderDice();watchThreads();chatChrome();if(S.unlocked)renderRoster();renderSheet(false);if(S.unlocked)renderDesk(false)}
@@ -20,5 +21,6 @@ export function pruneScene(){if(!S.unlocked||!npcsLoaded||!S.liveLoaded)return;c
 export function startMaster(){
   if(S.masterSubs||!S.db)return;S.masterSubs=true;
   for(const col of ['mnpcs','mrefs','marchive'])S.db.collection(col).orderBy('order').onSnapshot(async s=>{raw[col]=s.docs.map(d=>({id:d.id,d:d.data()}));if(col==='mnpcs'&&!s.metadata.fromCache){npcsLoaded=true;pruneScene()}if(!S.mkey)return;await decryptCol(col);if(col==='mnpcs'&&!curNpc())ui.npcSel=(data.mnpcs[0]||{}).id||null;renderDesk(false)},()=>{});
+  S.db.collection('owners').onSnapshot(s=>{S.owners=Object.fromEntries(s.docs.map(d=>[d.id,String(d.data().name||'')]));S.ownersLoaded=true;hideOwnerNames();render()},()=>{});
   S.db.doc('mnotes/main').onSnapshot(async s=>{raw.mnotes=s.exists?s.data():null;if(!S.mkey||!raw.mnotes)return;const n=await decObj(raw.mnotes);if(n){S.notesDoc=n;renderDesk(false)}},()=>{});
 }

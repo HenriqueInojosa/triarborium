@@ -35,7 +35,8 @@ service cloud.firestore {
       allow create, delete: if isMaster();
       allow update: if isMaster()
         || (viaGoogle() && resource.data.owner == null
-            && request.resource.data.owner == request.auth.uid && onlyKeys(['owner', 'ownerName']))
+            && request.resource.data.owner == request.auth.uid && onlyKeys(['owner', 'ownerName'])
+            && request.resource.data.get('ownerName', null) == null)
         || (signedIn() && resource.data.owner == request.auth.uid
             && request.resource.data.owner == null && onlyKeys(['owner', 'ownerName']))
         || (signedIn() && resource.data.owner == request.auth.uid && ruptureWrite());
@@ -46,7 +47,13 @@ service cloud.firestore {
       allow read: if isMaster() || ownsChar(id);
       allow create, delete: if isMaster();
       allow update: if isMaster() || (ownsChar(id)
-        && (onlyKeys(['skills', 'playerNotes', 'updatedAt']) || ruptureWrite()));
+        && (onlyKeys(['skills', 'playerNotes', 'playerBg', 'playerHistory', 'updatedAt']) || ruptureWrite()));
+    }
+
+    // Nome da conta Google de cada jogador: só o mestre lê; cada jogador grava só o próprio.
+    match /owners/{uid} {
+      allow read: if isMaster();
+      allow write: if isMaster() || (viaGoogle() && request.auth.uid == uid);
     }
 
     // Imagens e arquivos (guardados no banco em pedaços). O id é aleatório.

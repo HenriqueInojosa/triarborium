@@ -1,6 +1,6 @@
 /* Conversa privada entre jogador e mestre. */
 import { $, esc, toast, uid } from './util.js';
-import { S, ui } from './estado.js';
+import { S, ownerNameOf, ui } from './estado.js';
 import { FB_MAX, fbUrl, pic, putBlob } from './imagens.js';
 import { myPub } from './jogador.js';
 import { renderDesk } from './mestre.js';
@@ -33,7 +33,7 @@ export function openChat(cid){
   if(chatCid!==cid){if(chatUnsub)chatUnsub();chatCid=cid;chatMsgs=[];chatFirst=true;renderChatList();
     chatUnsub=S.db.collection('threads/'+cid+'/msgs').orderBy('at').onSnapshot(s=>{chatMsgs=s.docs.map(d=>({id:d.id,...d.data()}));renderChatList();markSeen()},()=>toast('Não foi possível abrir a conversa.'))}
   const p=S.pub.find(x=>x.id===cid);$('chatTitle').textContent=S.unlocked?(p?p.name:'Jogador'):'Mestre';
-  $('chatSub').textContent=S.unlocked?'Conversa privada com '+(p&&p.ownerName?p.ownerName:'o jogador'):'Conversa privada com o mestre';
+  $('chatSub').textContent=S.unlocked?'Conversa privada com '+(ownerNameOf(p)||'o jogador'):'Conversa privada com o mestre';
   $('chat').hidden=false;markSeen();setTimeout(()=>$('chatText').focus(),60);
 }
 export function closeChat(){$('chat').hidden=true;if(chatUnsub){chatUnsub();chatUnsub=null}chatCid=null;pendingAtt=[];renderPending()}
@@ -80,5 +80,5 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('lightbox').hidden)$('
 export function msgsTabHTML(){
   const rows=S.pub.map(p=>({p,t:threads[p.id]||{}})).filter(r=>r.p.owner||r.t.lastAt).sort((a,b)=>(b.t.lastAt||0)-(a.t.lastAt||0));
   return `<div class="panel sheet"><div class="row" style="justify-content:space-between"><h2>Mensagens</h2><span class="hint">Conversas privadas com cada jogador</span></div>
-    ${rows.map(({p,t})=>`<button class="pc msgrow${unreadOf(p.id)?' unread':''}" data-thread="${esc(p.id)}">${pic(p)}<span style="min-width:0"><span class="pc-name">${esc(p.name)}${unreadOf(p.id)?' <span class="mine">nova mensagem</span>':''}</span><br><span class="pc-cls">${p.owner?esc(p.ownerName||'Jogador'):'Sem jogador no momento'}${t.lastAt?' · última '+(t.lastFrom==='master'?'sua':'dele')+' '+fmtTime(t.lastAt):' · sem mensagens'}</span></span></button>`).join('')||'<p class="empty">Quando os jogadores escolherem seus personagens, as conversas aparecem aqui.</p>'}</div>`;
+    ${rows.map(({p,t})=>`<button class="pc msgrow${unreadOf(p.id)?' unread':''}" data-thread="${esc(p.id)}">${pic(p)}<span style="min-width:0"><span class="pc-name">${esc(p.name)}${unreadOf(p.id)?' <span class="mine">nova mensagem</span>':''}</span><br><span class="pc-cls">${p.owner?esc(ownerNameOf(p)||'Jogador'):'Sem jogador no momento'}${t.lastAt?' · última '+(t.lastFrom==='master'?'sua':'dele')+' '+fmtTime(t.lastAt):' · sem mensagens'}</span></span></button>`).join('')||'<p class="empty">Quando os jogadores escolherem seus personagens, as conversas aparecem aqui.</p>'}</div>`;
 }
