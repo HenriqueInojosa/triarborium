@@ -55,5 +55,5 @@ body.kz-on .shell>header,body.kz-on footer,body.kz-on #livebar{display:none}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);color:var(--ink);padding:9px 16px;border-radius:6px;box-shadow:0 8px 30px #000a;z-index:20;max-width:calc(100% - 32px)}
 footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
 @media (max-width:860px){.layout{grid-template-columns:1fr}.roster{position:static}.grid2{grid-template-columns:1fr}.reveal{grid-template-columns:1fr}.ov{grid-template-columns:1fr}}
-@media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}.item{grid-template-columns:minmax(0,1fr) 80px}.ient{grid-template-columns:32px minmax(0,1fr) 64px}.ient .acts{grid-column:1/-1}}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}.item{grid-template-columns:64px minmax(0,1fr) 80px}.ipic{grid-row:span 3}.ipic-img{width:64px;height:64px}.ient{grid-template-columns:32px minmax(0,1fr) 64px}.ient .acts{grid-column:1/-1}}
 @media (prefers-reduced-motion:no-preference){.bar i,.san-track i{transition:width .25s}}

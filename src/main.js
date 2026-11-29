@@ -4,7 +4,7 @@ import { $, setStatus, store } from './util.js';
 import { S, ui } from './estado.js';
 import { SIGIL, combatAlerts, renderLive, renderSheet, startMotes } from './jogador.js';
 import { renderDesk } from './mestre.js';
-import { ensurePublic, tryPassword, unlock } from './acesso.js';
+import { ensurePublic, hideOwnerNames, tryPassword, unlock } from './acesso.js';
 import { bootObs, obsMode } from './overlays.js';
 import { watchRolls } from './dados.js';
 import { pruneScene, render } from './app.js';
@@ -22,7 +22,7 @@ render();
   S.db.collection('public').orderBy('order').onSnapshot(snap=>{
     S.pub=snap.docs.map(d=>({id:d.id,...structuredClone(d.data())}));S.pubLoaded=true;
     if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer);setStatus('live','Ao vivo')}
-    ensurePublic();render();
+    ensurePublic();hideOwnerNames();render();
   },err=>{clearTimeout(timer);setStatus('warn','Conexão perdida, recarregue a página')});
   const saved=store.get('tri-mestre',sessionStorage);if(saved&&await tryPassword(saved))unlock(saved);
   render();

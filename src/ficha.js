@@ -3,7 +3,7 @@ import { STATS, clamp, esc, mod, store, toast, uid } from './util.js';
 import { S, SHOW_HP, ui } from './estado.js';
 import { blob, pic } from './imagens.js';
 import { find, remove, write, writeLater } from './banco.js';
-import { renderLive, renderRoster } from './jogador.js';
+import { myPub, renderLive, renderRoster } from './jogador.js';
 import { ov, setOv } from './overlays.js';
 import { canRollFor, exprOf, sheetRoll, skillParse } from './dados.js';
 import { applyRupt, ruptHTML, ruptureRoll } from './ruptura.js';
@@ -14,12 +14,14 @@ const ALIGN=['Leal e Bom','Neutro e Bom','Caótico e Bom','Leal e Neutro','Neutr
 const SIZES=['Minúsculo','Pequeno','Médio','Grande','Enorme','Imenso'];
 const CHARS=[['align','Tendência',ALIGN],['gender','Gênero'],['eyes','Olhos'],['size','Tamanho',SIZES],['height','Altura'],['faith','Fé'],['hair','Cabelo'],['skin','Pele'],['age','Idade'],['weight','Peso']];
 const PERS=[['traits','Traços de personalidade'],['ideals','Ideais'],['bonds','Vínculos'],['flaws','Defeitos']];
-const PROF=[['armor','Armaduras'],['weapons','Armas'],['tools','Ferramentas'],['langs','Idiomas']];
+const PROF=[['job','Profissão'],['extra','Conhecimento extra'],['tools','Ferramentas'],['langs','Idiomas']];
 const HSUB=[['story','História'],['car','Características'],['look','Aparência'],['prof','Proficiências']];
-const BG_LIM=Object.fromEntries([...CHARS.map(([k])=>[k,40]),...PROF.map(([k])=>[k,400])]);
+const BG_LIM=Object.fromEntries([...CHARS.map(([k])=>[k,40]),...PROF.map(([k])=>[k,k==='extra'?1000:400])]);
 const bgKeyOf=col=>col==='mnpcs'?'bg':'playerBg';
+/* o background do personagem é do jogador: o dono da ficha edita, e o mestre também */
+const bgEdit=(x,c)=>!!x.m||(x.col==='chars'&&!!x.edit&&!!c&&!S.unlocked&&myPub()?.id===c.id);
 function histHTML(c,o){
-  const edit=o.m,bg=c[bgKeyOf(o.col)]||{},sub=HSUB.some(s=>s[0]===ui.histSub)?ui.histSub:'story',show=k=>sub===k;
+  const edit=bgEdit(o,c),bg=c[bgKeyOf(o.col)]||{},sub=HSUB.some(s=>s[0]===ui.histSub)?ui.histSub:'story',show=k=>sub===k;
   const v=k=>String(bg[k]??''),none='<span class="none">—</span>';
   const text=(k,label,rows,ph)=>`<div class="hfield"><b>${label}</b>${edit?`<textarea rows="${rows}" data-bg="${k}" maxlength="4000" placeholder="${ph}" aria-label="${label}">${esc(v(k))}</textarea>`:v(k)?`<p class="desc">${esc(v(k))}</p>`:none}</div>`;
   const line=(k,label,ph='',opts)=>!edit?(v(k)?`<span class="hval">${esc(v(k))}</span>`:none)
@@ -33,10 +35,17 @@ function histHTML(c,o){
     <div class="hchars">${CHARS.map(([k,n,opts])=>`<label class="hchar"><span>${n}</span>${line(k,n,'',opts)}</label>`).join('')}</div>
     <div class="hsep"></div>${PERS.map(([k,n])=>text(k,n,2,'Adicionar '+n.toLowerCase()+'…')).join('')}</section>`;
   if(show('look'))h+=`<section class="box hsec"><h4>Aparência</h4>${text('look','Descrição física',4,'Rosto, porte, marcas, roupas, trejeitos…')}</section>`;
-  if(show('prof'))h+=`<section class="box hsec"><h4>Proficiências e idiomas</h4><div class="hprof">${PROF.map(([k,n])=>`<label class="hprow"><span>${n}</span>${line(k,n,'Separe por vírgulas')}</label>`).join('')}</div></section>`;
-  return h+`<p class="hint">${o.npc?'Visível só na Área do Mestre.':'Só o mestre edita o histórico.'}</p>`;
+  if(show('prof'))h+=`<section class="box hsec"><h4>Proficiências e idiomas</h4><div class="hprof">${PROF.map(([k,n])=>`<label class="hprow"><span>${n}</span>${line(k,n,k==='job'?'Ferreiro, escriba, caçador…':k==='extra'?'Algo que o personagem sabe além do comum…':'Separe por vírgulas')}</label>`).join('')}</div></section>`;
+  return h+`<p class="hint">${o.npc?'Visível só na Área do Mestre.':edit&&!o.m?'Este background é seu: escreva à vontade, salva sozinho.':'O jogador e o mestre editam o background.'}</p>`;
 }
 
+/* inventory picture: the master uploads it, everyone with the sheet sees it (click opens it full size) */
+function itemPic(it,m){
+  const src=blob(it.image),img=src?`<img src="${src}" alt="${esc(it.name)}">`:'<span class="ipic-ph" aria-hidden="true">✦</span>';
+  const view=src?`<a class="ipic-img" href="${src}" target="_blank" rel="noopener" title="Ver imagem">${img}</a>`:`<span class="ipic-img">${img}</span>`;
+  if(!m||!S.assets)return `<div class="ipic">${view}</div>`;
+  return `<div class="ipic">${view}<span class="ipic-acts"><label class="btn sm" title="${src?'Trocar imagem':'Adicionar imagem'}">${src?'Trocar':'+ Imagem'}<input type="file" accept="image/*" data-itemimg="${esc(it.id)}" hidden></label>${it.image?`<button class="btn sm" data-itemimgdel="${esc(it.id)}" aria-label="Tirar imagem">×</button>`:''}</span></div>`;
+}
 /* ---------- shared sheet (characters and NPCs) ---------- */
 export function sheetHTML(c,o){
   // o: {col, m (master edits), edit (may edit player fields), tab, notesKey, histKey, npc}
@@ -84,7 +93,7 @@ export function sheetHTML(c,o){
   }
   if(tab==='inv'){
     body=`<div class="row" style="justify-content:space-between">${m?'<p class="hint">Quantidades, estado e observações de cada item.</p>':''}${m?'<button class="btn gold" data-act="item-add">+ Adicionar item</button>':''}</div>`+
-    ((c.items||[]).map(it=>`<div class="item"><label class="field">Item<input data-item="name" data-id="${esc(it.id)}" value="${esc(it.name)}" maxlength="160" ${m?'':'disabled'}></label><label class="field">Qtd.<input type="number" min="0" max="99999" data-item="qty" data-id="${esc(it.id)}" value="${Number(it.qty)||0}" ${m?'':'disabled'}></label><label class="field">Estado<select data-item="used" data-id="${esc(it.id)}" ${m?'':'disabled'}><option value="0"${it.used?'':' selected'}>Disponível</option><option value="1"${it.used?' selected':''}>Utilizado</option></select></label>${m?`<button class="btn sm danger" data-itemdel="${esc(it.id)}">Remover</button>`:'<span></span>'}<label class="field notes">Observações<input data-item="notes" data-id="${esc(it.id)}" value="${esc(it.notes)}" maxlength="4000" ${m?'':'disabled'}></label></div>`).join('')||'<p class="empty">Inventário vazio.</p>');
+    ((c.items||[]).map(it=>`<div class="item">${itemPic(it,m)}<label class="field">Item<input data-item="name" data-id="${esc(it.id)}" value="${esc(it.name)}" maxlength="160" ${m?'':'disabled'}></label><label class="field">Qtd.<input type="number" min="0" max="99999" data-item="qty" data-id="${esc(it.id)}" value="${Number(it.qty)||0}" ${m?'':'disabled'}></label><label class="field">Estado<select data-item="used" data-id="${esc(it.id)}" ${m?'':'disabled'}><option value="0"${it.used?'':' selected'}>Disponível</option><option value="1"${it.used?' selected':''}>Utilizado</option></select></label>${m?`<button class="btn sm danger" data-itemdel="${esc(it.id)}">Remover</button>`:'<span></span>'}<label class="field notes">Observações<input data-item="notes" data-id="${esc(it.id)}" value="${esc(it.notes)}" maxlength="4000" ${m?'':'disabled'}></label></div>`).join('')||'<p class="empty">Inventário vazio.</p>');
   }
   if(tab==='hist')body=histHTML(c,o);
   if(tab==='notes'){
@@ -127,8 +136,9 @@ export function wireSheet(el,ctx){
     else if(b.dataset.san){const v=clamp((c.sanity??100)+Number(b.dataset.san),0,100);write(col,c.id,v>0?{sanity:v,rupture:null}:{sanity:v});re()}
     else if(b.dataset.use&&x.m){const skills=structuredClone(c.skills||[]);const s=skills.find(y=>y.id===b.dataset.use);if(!s)return;const max=clamp(s.maxUses,1,99);s.usesLeft=clamp((s.usesLeft??max)+Number(b.dataset.d),0,max);write(col,c.id,{skills});re()}
     else if(b.dataset.itemdel){write(col,c.id,{items:(c.items||[]).filter(i=>i.id!==b.dataset.itemdel)});re()}
-    else if(b.dataset.act==='item-add'){if((c.items||[]).length>=300){toast('Limite de 300 itens.');return}write(col,c.id,{items:[...(c.items||[]),{id:uid(),name:'Novo item',qty:1,used:false,notes:''}]});re()}
+    else if(b.dataset.act==='item-add'){if((c.items||[]).length>=300){toast('Limite de 300 itens.');return}write(col,c.id,{items:[...(c.items||[]),{id:uid(),name:'Novo item',qty:1,used:false,notes:'',image:''}]});re()}
     else if(!x.m)return;
+    else if(b.dataset.itemimgdel){write(col,c.id,{items:(c.items||[]).map(i=>i.id===b.dataset.itemimgdel?{...i,image:''}:i)});re()}
     else if(b.dataset.fxdel){write(col,c.id,{effects:(c.effects||[]).filter(f=>f.id!==b.dataset.fxdel)});re()}
     else if(b.dataset.skilldel){write(col,c.id,{skills:(c.skills||[]).filter(s=>s.id!==b.dataset.skilldel)});re()}
     else if(b.dataset.act==='skill-add'){write(col,c.id,{skills:[...(c.skills||[]),{id:uid(),name:'Nova habilidade',description:'',dice:'',maxUses:1,usesLeft:1,playerNote:''}]});re()}
@@ -142,8 +152,8 @@ export function wireSheet(el,ctx){
   el.addEventListener('input',e=>{
     const x=ctx();if(!x||!x.c||!x.edit)return;const {col,c}=x,t=e.target;
     if(t.dataset.field==='sanity'){if(t.value===''||!x.m)return;const v=clamp(t.value,0,100);const f=el.querySelector('[data-sanfill]');if(f)f.style.width=v+'%';writeLater(col,c.id,v>0?{sanity:v,rupture:null}:{sanity:v},'san'+c.id);renderRoster()}
-    else if(t.dataset.bg){if(!x.m)return;const k=t.dataset.bg,key=bgKeyOf(col);writeLater(col,c.id,{[key]:{...(c[key]||{}),[k]:t.value.slice(0,BG_LIM[k]||4000)}},'bg'+c.id)}
-    else if(t.dataset.text){if(t.dataset.text==='playerHistory'&&!x.m)return;writeLater(col,c.id,{[t.dataset.text]:t.value.slice(0,60000)},t.dataset.text+c.id)}
+    else if(t.dataset.bg){if(!bgEdit(x,c))return;const k=t.dataset.bg,key=bgKeyOf(col);writeLater(col,c.id,{[key]:{...(c[key]||{}),[k]:t.value.slice(0,BG_LIM[k]||4000)}},'bg'+c.id)}
+    else if(t.dataset.text){if(t.dataset.text==='playerHistory'&&!bgEdit(x,c))return;writeLater(col,c.id,{[t.dataset.text]:t.value.slice(0,60000)},t.dataset.text+c.id)}
     else if(t.dataset.item){if(!x.m)return;const items=structuredClone(c.items||[]);const it=items.find(y=>y.id===t.dataset.id);if(!it)return;const k=t.dataset.item;
       if(k==='qty')it.qty=clamp(t.value,0,99999);else if(k==='used')it.used=t.value==='1';else it[k]=t.value.slice(0,k==='notes'?4000:160);writeLater(col,c.id,{items},'items'+c.id)}
     else if(t.dataset.skill){const k=t.dataset.skill;if(k!=='playerNote'&&!x.m)return;const skills=structuredClone(c.skills||[]);const s=skills.find(y=>y.id===t.dataset.id);if(!s)return;
@@ -152,7 +162,11 @@ export function wireSheet(el,ctx){
     else if(x.m&&t.dataset.mtext){writeLater(col,c.id,{[t.dataset.mtext]:t.value.slice(0,80)},'mt'+t.dataset.mtext+c.id)}
   });
   el.addEventListener('change',async e=>{
-    const x=ctx(),t=e.target;if(!x||!x.c||!x.m||!t.matches('[data-portrait]'))return;const f=t.files[0];t.value='';if(!f)return;
+    const x=ctx(),t=e.target;if(!x||!x.c||!x.m)return;
+    if(t.matches('[data-itemimg]')){const f=t.files[0],id=t.dataset.itemimg;t.value='';if(!f||!S.assets)return;
+      try{const r=await S.assets.upload(f);const items=(x.c.items||[]).map(i=>i.id===id?{...i,image:r.id}:i);write(x.col,x.c.id,{items});toast('Imagem do item salva.');x.rerender(true)}catch(err){toast('Não foi possível enviar a imagem ('+(err&&err.code||'erro')+').')}
+      return}
+    if(!t.matches('[data-portrait]'))return;const f=t.files[0];t.value='';if(!f)return;
     try{const r=await S.assets.upload(f);write(x.col,x.c.id,{portrait:r.id});if(x.col==='mnpcs'&&S.live.reveal&&S.live.reveal.id===x.c.id)write('session','live',{reveal:{...S.live.reveal,image:r.id}});if((x.col==='mnpcs'||x.col==='chars')&&(ov().npcs||[]).some(n=>n.id===x.c.id)){setOv({npcs:(ov().npcs||[]).map(n=>n.id===x.c.id?{...n,portrait:r.id}:n)});renderLive()}toast('Retrato atualizado.');x.rerender(true)}catch(err){toast('Não foi possível enviar o retrato ('+(err&&err.code||'erro')+').')}
   });
   el.addEventListener('submit',async e=>{

@@ -1,6 +1,6 @@
 /* Mesa de dados: fórmulas, rolagens e animação. */
 import { $, STATS, clamp, esc, mod, store, toast, uid } from './util.js';
-import { S, ui } from './estado.js';
+import { S, ownerNameOf, ui } from './estado.js';
 import { pic } from './imagens.js';
 import { find, paint } from './banco.js';
 import { myPub } from './jogador.js';
@@ -104,7 +104,7 @@ async function clearRolls(){
   catch(e){toast('Não foi possível limpar a mesa.')}
   renderDice();
 }
-export const seatList=()=>[{id:'master',name:'Mestre'},...S.pub.map(p=>({id:p.id,name:p.name||'Personagem',portrait:p.portrait,sub:p.ownerName||''}))];
+export const seatList=()=>[{id:'master',name:'Mestre'},...S.pub.map(p=>({id:p.id,name:p.name||'Personagem',portrait:p.portrait,sub:ownerNameOf(p)}))];
 function diceHTML(r,fresh){
   let i=0;const n=natOf(r);
   return (r.groups||[]).slice(0,6).map(g=>{const s=clamp(g.s,2,100),d=dropOf(g);
