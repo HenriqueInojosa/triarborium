@@ -61,7 +61,7 @@ export function sheetHTML(c,o){
       <section class="box"><h4>Atributos</h4><div class="stats">${st}</div></section>
       <section class="box"><h4>Recursos</h4>
         <div class="res"><span class="lbl">Classe de Armadura</span>${m?`<input class="num" type="number" min="0" max="40" data-master="ac" value="${Number(c.ac)||0}" aria-label="CA">`:`<b class="val">${Number(c.ac)||0}</b>`}</div>
-        ${SHOW_HP?`<div class="res"><span class="lbl">Pontos de Vida</span><div class="stepper">${step('hp',Number(c.hp)||0,hpMax)}<span class="lbl">/</span>${m?`<input class="num" type="number" min="0" max="999" data-master="hpMax" value="${hpMax}" aria-label="PV máximo">`:`<b>${hpMax}</b>`}</div></div>`:''}
+        ${SHOW_HP||o.npc?`<div class="res"><span class="lbl">Pontos de Vida</span><div class="stepper">${step('hp',Number(c.hp)||0,hpMax)}<span class="lbl">/</span>${m?`<input class="num" type="number" min="0" max="999" data-master="hpMax" value="${hpMax}" aria-label="PV máximo">`:`<b>${hpMax}</b>`}</div></div>`:''}
         <div class="res"><span class="lbl">Inspiração</span>${step('inspiration',Number(c.inspiration)||0,99)}</div>
         ${o.npc?'':`<div class="res" style="flex-direction:column;align-items:stretch">
           <div class="row" style="justify-content:space-between"><span class="lbl">Sanidade</span><span class="stepper"><input class="num" type="number" min="0" max="100" data-field="sanity" value="${san}" ${m?'':'disabled'} aria-label="Sanidade"><span class="lbl">/ 100</span></span></div>
