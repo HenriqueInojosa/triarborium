@@ -46,28 +46,34 @@ html.obs .shell,html.obs .toast{display:none!important}
 #obsNpcs.fight .cbt-track{overflow:visible}
 #obsDice{position:absolute;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;width:320px;transform-origin:bottom left;font-family:var(--body);color:var(--ink)}
 #obsDice .dice-pop{pointer-events:none}
-.npc-list{flex-wrap:nowrap;gap:18px;align-items:flex-start;padding-top:24px}
-.npc-art .ini-medal{position:absolute;z-index:4;left:2%;top:4%;width:22%;height:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffe9b8;text-shadow:0 2px 4px #000;filter:drop-shadow(0 4px 8px #000a)}
-.npc-art .ini-medal img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.npc-art .ini-medal small{position:relative;z-index:1;font:600 15px Georgia,serif;letter-spacing:.14em;color:#d9b779;margin-bottom:-2px}
-.npc-art .ini-medal b{position:relative;z-index:1;font:700 44px/1 "Palatino Linotype",Georgia,serif}
-.npc-art.now{filter:drop-shadow(0 0 22px #ffcf6acc) drop-shadow(0 10px 14px #0008)}
-.npc-art.now>.frame{filter:brightness(1.18) saturate(1.15)}
-.npc-art .turn-tag{position:absolute;z-index:5;left:50%;bottom:-6%;transform:translateX(-50%);padding:4px 22px;border-radius:99px;background:linear-gradient(180deg,#f7e2ad,#b98a3e);color:#2a1606;font:700 24px Georgia,serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 4px 12px #000a;animation:turnPulse 1.6s ease-in-out infinite}
-@keyframes turnPulse{0%,100%{box-shadow:0 4px 12px #000a,0 0 0 #ffcf6a00}50%{box-shadow:0 4px 12px #000a,0 0 22px #ffcf6aaa}}
-.npc-art{position:relative;width:420px;height:420px;flex:none;isolation:isolate;animation:overlayEnter .55s ease-out both;filter:drop-shadow(0 10px 14px #0008)}
-.npc-art .face{position:absolute;z-index:1;inset:0;-webkit-mask-image:url('/assets/2a586ab5b8ecb138a6d7f879c2000fe5.png');mask-image:url('/assets/2a586ab5b8ecb138a6d7f879c2000fe5.png');-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-.npc-art .face img{position:absolute;left:25.678%;top:14.514%;width:47.927%;height:48.246%;object-fit:cover;object-position:50% 11%;display:block;clip-path:ellipse(49.3% 49% at 50% 50%)}
-.npc-art>.frame{position:absolute;z-index:2;inset:0;width:100%;height:100%;object-fit:contain;animation:frameGleam 7s ease-in-out infinite}
-.npc-art .name{position:absolute;z-index:3;left:11%;top:69.6%;width:78%;height:14.2%;display:grid;place-items:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:normal 34px/1.05 "Palatino Linotype","Book Antiqua",Georgia,serif;color:#f4dfbe;text-shadow:0 2px 4px #000b}
-.npc-art .medal{position:absolute;z-index:4;right:8.5%;top:8.5%;width:13%;height:13%;display:grid;place-items:center;color:#fff4dd;font:normal 28px Georgia;text-shadow:0 2px 4px #000}
-.npc-art .medal img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.npc-art .medal span{position:relative;z-index:1}
-.reference-art{position:absolute;width:1448px;height:1075px;transform-origin:top left;isolation:isolate;filter:drop-shadow(0 9px 15px #0008);animation:overlayEnter .55s ease-out both}
-.reference-art .window{position:absolute;z-index:1;left:8.7017%;top:9.6744%;width:82.6657%;height:74.2326%;display:grid;place-items:center;overflow:hidden}
-.reference-art .window img{display:block;width:100%;height:100%;object-fit:contain}
-.reference-art .frame{position:absolute;z-index:2;inset:0;width:100%;height:100%;object-fit:contain;animation:frameGleam 9s ease-in-out infinite}
-.reference-art .caption{position:absolute;z-index:3;left:23.3%;top:80.6%;width:53.4%;height:12.3%;display:grid;place-items:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:normal 45px/1 "Palatino Linotype","Book Antiqua",Georgia,serif;color:#f4dfbe;text-shadow:0 2px 4px #000b}
+.npc-list{flex-wrap:nowrap;gap:18px;align-items:flex-start;padding-top:0}
+/* scene NPC "medalhão" (420x470): portrait in the HUD's ring + gilded name pill */
+.npc-med{position:relative;width:420px;flex:none;display:flex;flex-direction:column;align-items:center;isolation:isolate;animation:overlayEnter .55s ease-out both;filter:drop-shadow(0 12px 18px #0009)}
+.npc-ring{position:relative;width:380px;height:380px}
+.npc-ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.npc-ring-bed{stroke:#0a0512;stroke-width:12}
+.npc-ring-arc{stroke:#c08cff;stroke-width:5;filter:drop-shadow(0 0 6px #a774ff) drop-shadow(0 0 12px #a774ff);animation:breath 4.2s ease-in-out infinite;transition:stroke .5s}
+.npc-ring-gold{stroke:#d6ae62;stroke-width:1.5}
+.npc-photo{position:absolute;inset:46px;border-radius:50%;padding:7px;background:linear-gradient(180deg,#f7e2ad,#8a6430);box-shadow:0 0 0 9px #0c0614}
+.npc-photo:empty{background:#1a0d2b}
+.npc-photo img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 20%}
+.npc-pill{position:relative;z-index:2;margin-top:-42px;max-width:470px;box-sizing:border-box;padding:14px 40px;border-radius:999px;background:linear-gradient(180deg,#1d0d33f8,#12081ff8);border:1px solid #d6ae62;box-shadow:0 0 0 7px #0c0614,0 0 0 8px #a774ff88,0 0 36px #a774ff55,inset 0 0 18px #a774ff33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.npc-pill b{font:700 32px/1.1 'Cinzel',Georgia,serif;background:linear-gradient(180deg,#fff6dc 8%,#ecc57a 52%,#a06f2c 96%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #1a0b2b)}
+.npc-order{position:absolute;z-index:3;left:0;top:0;width:96px;height:96px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#2a1645,#0c0614);border:2px solid #d6ae62;font:700 46px/1 'Cinzel',Georgia,serif;color:#f7e2ad;box-shadow:0 0 0 7px #110820,0 0 24px #a774ff88}
+.npc-turn{margin-top:14px;font:700 24px/1 'Cinzel',Georgia,serif;letter-spacing:.3em;color:#ffdf9a;text-shadow:0 0 14px #ffcf6a}
+.npc-med.now .npc-ring-arc{stroke:#ffcf6a;filter:drop-shadow(0 0 8px #ffcf6a) drop-shadow(0 0 16px #ffcf6a)}
+.npc-med.now .npc-pill{border-color:#ffcf6a;box-shadow:0 0 0 7px #0c0614,0 0 0 8px #ffcf6a,0 0 36px #ffcf6a88,inset 0 0 18px #ffcf6a33}
+/* reference "medalhão" (1448x1010): rounded window with the HUD's gold line + violet halo, name pill on the bottom edge */
+.ref-med{position:absolute;width:1448px;height:960px;transform-origin:top left;isolation:isolate;border-radius:42px;background:#0c0614;border:1px solid #d6ae62;box-shadow:0 0 0 8px #0c0614,0 0 0 9px #a774ff88,0 0 56px #a774ff66,0 18px 40px #0009;animation:overlayEnter .55s ease-out both}
+.ref-win{position:absolute;inset:20px;border-radius:28px;overflow:hidden;background:#12081f;box-shadow:inset 0 0 0 1px #6f5128}
+.ref-win img{position:absolute;inset:0;display:block;width:100%;height:100%}
+.ref-bg{object-fit:cover;filter:blur(28px) brightness(.45) saturate(1.2);transform:scale(1.1)}
+.ref-img{object-fit:contain}
+.ref-win:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 70px #12081fcc;pointer-events:none}
+.ref-pill{position:absolute;z-index:2;left:50%;bottom:-48px;translate:-50% 0;max-width:1240px;box-sizing:border-box;display:flex;align-items:center;gap:26px;padding:16px 62px;border-radius:999px;background:linear-gradient(180deg,#1d0d33f8,#12081ff8);border:1px solid #d6ae62;box-shadow:0 0 0 7px #0c0614,0 0 0 8px #a774ff88,0 0 42px #a774ff66;white-space:nowrap}
+.ref-pill b{min-width:0;overflow:hidden;text-overflow:ellipsis;font:700 56px/1.15 'Cinzel',Georgia,serif;background:linear-gradient(180deg,#fff6dc 8%,#ecc57a 52%,#a06f2c 96%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #1a0b2b)}
+.ref-pill i{flex:none;width:100px;height:1px;background:linear-gradient(90deg,transparent,#cfaeff);box-shadow:0 0 8px #a774ff}
+.ref-pill i:last-child{transform:scaleX(-1)}
 .obs-preview{position:relative;width:100%;max-width:560px;aspect-ratio:1080/288;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:#0b0705}
 .obs-preview .hud-rune{position:absolute;left:0;top:0;transform-origin:top left;animation:none}
 .linkrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -81,4 +87,4 @@ html.obs .shell,html.obs .toast{display:none!important}
 @keyframes scarPulse{0%,100%{opacity:.24}50%{opacity:.82}}
 @keyframes breath{50%{filter:brightness(1.15)}}
 @keyframes frameGleam{0%,100%{filter:brightness(1)}50%{filter:brightness(1.09)}}
-@media(prefers-reduced-motion:reduce){.hud-rune *,.npc-art *,.reference-art *,.hud-rune,.npc-art,.reference-art{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.hud-rune *,.npc-med *,.ref-med *,.hud-rune,.npc-med,.ref-med{animation:none!important;transition:none!important}}

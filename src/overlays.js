@@ -11,7 +11,6 @@ import { animateDice, freshIds, num, seatHTML, seatList } from './dados.js';
 const OBS_MODES={'overlay':'players','overlay-npcs':'npcs','overlay-cena':'npcs','overlay-dados':'dice','overlay-referencias':'refs'};
 const hashName=decodeURIComponent(location.hash.slice(1));
 export const obsMode=OBS_MODES[hashName.replace(/-verde$/,'')]||null;
-const ART={npcFrame:'assets/3bfed3aab84eccbc45db664cc3f5e66e.png',disc:'assets/1a7d6721e8b86f4a833db297514f5d59.png',refFrame:'assets/d0e40c11b9b8507352b78e6a3e6e883a.png'};
 export const ARTIFACT_URL=location.origin+location.pathname;
 const LAYOUT={players:{x:0,y:63,scale:150},npcs:{x:70,y:4,scale:100},references:{x:12,y:12,scale:250},dice:{x:2,y:96,scale:160}};
 export const ov=()=>Object.assign({visible:true,all:false,follow:true,selected:null,npcs:[]},S.live.overlay||{});
@@ -32,7 +31,12 @@ export function hudHTML(c){
       <div class="hud-photo">${blob(c.portrait)?`<img src="${face(c)}" alt="">`:''}</div>
       <div class="hud-san-value">${v}<small> / 100</small></div></div>${pos?`<div class="hud-order">${pos}</div>`:''}</div>`;
 }
-function npcArtHTML(n,info){if(typeof info==='number')info={val:info};return `<div class="npc-art${info&&info.now?' now':''}" data-id="${esc(n.id)}"><div class="face">${blob(n.portrait)?`<img src="${face(n)}" alt="">`:''}</div><img class="frame" src="${ART.npcFrame}" alt=""><div class="name">${esc(n.name)}</div>${info&&info.val!=null?`<div class="ini-medal"><img src="${ART.disc}" alt=""><small>INI</small><b>${info.val}</b></div>`:''}${info&&info.now?'<div class="turn-tag">Turno</div>':''}</div>`}
+/* scene NPC "medalhão": portrait in a violet/gold ring (same parts as the player HUD) + name pill. Native size NPC_W x NPC_H */
+const NPC_W=420,NPC_H=470,REF_W=1448,REF_H=1010;
+function npcArtHTML(n,info){if(typeof info==='number')info={val:info};const now=!!(info&&info.now);
+  return `<div class="npc-med${now?' now':''}" data-id="${esc(n.id)}"><div class="npc-ring"><svg viewBox="0 0 200 200" fill="none" aria-hidden="true"><circle class="npc-ring-bed" cx="100" cy="100" r="86"/><circle class="npc-ring-arc" cx="100" cy="100" r="86"/><circle class="npc-ring-gold" cx="100" cy="100" r="97"/></svg>
+    <div class="npc-photo">${blob(n.portrait)?`<img src="${face(n)}" alt="">`:''}</div>${info&&info.val!=null?`<div class="npc-order">${info.val}</div>`:''}</div>
+    <div class="npc-pill"><b>${esc(n.name)}</b></div>${now?'<div class="npc-turn">Turno</div>':''}</div>`}
 function obsFit(){const k=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform=`translate(${Math.max(0,(innerWidth-1920*k)/2)}px,${Math.max(0,(innerHeight-1080*k)/2)}px) scale(${k})`}
 export function renderObs(){
   const o=ov(),L=Object.assign({},LAYOUT,o.layout||{});
@@ -55,15 +59,15 @@ export function renderObs(){
     const key=fight?'C'+JSON.stringify([ini,(ini.entries||[]).map(e=>face(e))]):JSON.stringify(list.map(n=>[n.id,n.name,face(n)]));
     if(key!==S.obsLast){root.classList.toggle('fight',fight);root.innerHTML=fight?combatBar(ini,ini.entries):list.map(n=>npcArtHTML(n,null)).join('');S.obsLast=key}
     const l=L.npcs,sz=Math.max(.2,Math.min(2.5,(l.scale??100)/100));let w,h;
-    if(fight){w=Math.max(300,root.offsetWidth||1500);h=Math.max(120,root.offsetHeight||200)}else{const cnt=Math.max(1,list.length);h=470;w=cnt*420+(cnt-1)*18}
+    if(fight){w=Math.max(300,root.offsetWidth||1500);h=Math.max(120,root.offsetHeight||200)}else{const cnt=Math.max(1,list.length);h=NPC_H;w=cnt*NPC_W+(cnt-1)*18}
     const k=fight?Math.min(sz*2,1880/w,1080/h):Math.min(sz,1920/w,1080/h);
     root.style.left=Math.max(0,Math.min(l.x/100*1920,1920-w*k))+'px';root.style.top=Math.max(0,Math.min(l.y/100*1080,1080-h*k))+'px';root.style.transform=`scale(${k})`;
   }
   if(obsMode==='dice'){const l=L.dice,sz=Math.max(.2,Math.min(3,(l.scale??100)/100)),root=$('obsDice'),k=sz;root.style.left=(l.x/100*1920)+'px';root.style.top='auto';root.style.bottom=(1080-l.y/100*1080)+'px';root.style.transform=`scale(${k})`}
   if(obsMode==='refs'){
     const root=$('obsRef'),r=S.live.reveal;const key=r?JSON.stringify([r.id,r.name,r.image]):'';
-    if(key!==S.obsLast){S.obsLast=key;root.innerHTML=r?`<div class="reference-art"><div class="window">${blob(r.image)?`<img src="${blob(r.image)}" alt="">`:''}</div><img class="frame" src="${ART.refFrame}" alt=""><div class="caption">${esc(r.name||'')}</div></div>`:''}
-    const el=root.firstElementChild;if(el){const l=L.references,sz=Math.max(.2,Math.min(2.5,(l.scale??100)/100)),k=Math.min(sz,1920/1448,1080/1075);el.style.left=Math.max(0,Math.min(l.x/100*1920,1920-1448*k))+'px';el.style.top=Math.max(0,Math.min(l.y/100*1080,1080-1075*k))+'px';el.style.transform=`scale(${k})`}
+    if(key!==S.obsLast){S.obsLast=key;root.innerHTML=r?`<div class="ref-med"><div class="ref-win">${blob(r.image)?`<img class="ref-bg" src="${blob(r.image)}" alt=""><img class="ref-img" src="${blob(r.image)}" alt="">`:''}</div>${r.name?`<div class="ref-pill"><i></i><b>${esc(r.name)}</b><i></i></div>`:''}</div>`:''}
+    const el=root.firstElementChild;if(el){const l=L.references,sz=Math.max(.2,Math.min(2.5,(l.scale??100)/100)),k=Math.min(sz,1920/REF_W,1080/REF_H);el.style.left=Math.max(0,Math.min(l.x/100*1920,1920-REF_W*k))+'px';el.style.top=Math.max(0,Math.min(l.y/100*1080,1080-REF_H*k))+'px';el.style.transform=`scale(${k})`}
   }
 }
 /* dice overlay: each public roll pops in, stays a while and fades (hidden master rolls never reach the database) */
