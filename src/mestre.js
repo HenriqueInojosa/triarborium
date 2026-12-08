@@ -2,13 +2,13 @@
 import { $, clamp, esc, toast, uid } from './util.js';
 import { S, SHOW_HP, data, ui } from './estado.js';
 import { blob, pic } from './imagens.js';
-import { create, find, paint, remove, timers, write, writeLater } from './banco.js';
+import { create, find, paint, remove, setHTML, timers, write, writeLater } from './banco.js';
 import { sheetHTML, wireSheet } from './ficha.js';
 import { combatOn, renderLive } from './jogador.js';
 import { msgsTabHTML, openChat } from './chat.js';
 import { ownerBox, setView } from './acesso.js';
-import { ARTIFACT_URL, HUD_W, hudHTML, obsTabHTML, ov, setOv } from './overlays.js';
-import { rnd, statMod } from './dados.js';
+import { ARTIFACT_URL, HUD_W, obsTabHTML, ov, setOv } from './overlays.js';
+import { placeTray, renderDice, rnd, statMod } from './dados.js';
 import { isDead } from './ruptura.js';
 
 /* ---------- master desk ---------- */
@@ -42,12 +42,10 @@ export function renderDesk(force){
     if(!find('chars',ui.mpSel))ui.mpSel=(find('chars',ov().selected)||data.chars[0]||{}).id||null;
     const c=find('chars',ui.mpSel),o=ov();
     const list=data.chars.map(x=>{const hpMax=Number(x.hpMax)||0,san=clamp(x.sanity??100,0,100);return `<button class="pc${x.id===ui.mpSel?' active':''}" data-mp="${esc(x.id)}">${pic(x)}<span style="min-width:0"><span class="pc-name">${esc(x.name)}${o.selected===x.id&&o.visible!==false?'<span class="mine">no ar</span>':''}</span><br><span class="pc-cls">${esc(x.cls||'Aventureiro')}${SHOW_HP?` · PV ${Number(x.hp)||0}/${hpMax}`:''} · San ${san}${isDead(x)?' · ☠ Morto':san===0?' · Em ruptura':''}</span><span class="bars"><span class="bar hp"${SHOW_HP?'':' hidden'}><i style="width:${hpMax?Math.round((Number(x.hp)||0)/hpMax*100):0}%"></i></span><span class="bar san"><i style="width:${san}%"></i></span></span></span></button>`}).join('')||'<p class="empty">Nenhuma ficha.</p>';
-    const onAir=c&&o.selected===c.id&&o.visible!==false;
-    const prev=c?`<section class="panel sheet" style="gap:10px"><div class="row" style="justify-content:space-between"><h2>Overlay</h2><div class="row">${onAir?'<span class="hint">📺 No ar no OBS</span>':`<button class="btn gold" data-act="mp-air">📺 Mostrar no overlay</button>`}<label class="row lbl"><input type="checkbox" id="ovFollow" ${o.follow!==false?'checked':''}> Seguir a ficha aberta</label></div></div><div class="obs-preview" id="obsPreview">${hudHTML(c)}</div></section>`:'';
     const sheet=c?sheetHTML(c,{col:'chars',m:S.canWrite,edit:S.canWrite,tab:ui.mpTab,notesKey:'playerNotes',histKey:'playerHistory',desk:true}):'<div class="empty">Escolha um jogador.</div>';
     h=`<div class="layout"><aside class="panel roster"><div class="roster-head"><h2>Jogadores</h2><span class="hint">${data.chars.length}</span></div><div class="list" id="mpList">${list}</div></aside>
-      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">${S.canWrite?'':'<div class="notice"><b>Modo leitura.</b> Sua conta entrou como Visualizador: dá para ver, mas não salvar. O dono da página precisa te dar acesso de <b>Colaborador</b> ou <b>Editor</b> no menu Share.</div>'}${prev}${ownerBox(c)}<main class="panel sheet" id="mpSheet">${sheet}</main></div></div>`;
-    if(!force&&$('mpSheet')){paint($('mpSheet'),sheet);$('mpList').innerHTML=list;const p=$('obsPreview');if(p&&c){const t=document.createElement('div');t.innerHTML=hudHTML(c);p.replaceChildren(t.firstElementChild)}scalePreview();return}
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">${S.canWrite?'':'<div class="notice"><b>Modo leitura.</b> Sua conta entrou como Visualizador: dá para ver, mas não salvar. O dono da página precisa te dar acesso de <b>Colaborador</b> ou <b>Editor</b> no menu Share.</div>'}<div id="mpDiceSlot"></div>${ownerBox(c)}<main class="panel sheet" id="mpSheet">${sheet}</main></div></div>`;
+    if(!force&&$('mpSheet')){paint($('mpSheet'),sheet);$('mpList').innerHTML=list;return}
   }
   if(ui.mtab==='init'){
     const ini=S.live.initiative||{entries:[],round:1,turn:0},ents=ini.entries||[];
@@ -89,8 +87,18 @@ export function renderDesk(force){
   }
   if(ui.mtab==='scene')h=sceneTabHTML();
   if(ui.mtab==='obs')h=obsTabHTML();
-  if(force)el.innerHTML=h;else paint(el,h);
+  if(force)setHTML(el,h);else paint(el,h);
+  if(ui.mtab==='players'){placeTray();renderDice()}else placeTray();
   scalePreview();
+}
+/* ---------- initiative: d20 + DEX modifier, highest first (ties: higher DEX) ---------- */
+function rollInit(en){const c=find(en.kind==='npc'?'mnpcs':'chars',en.ref),m=statMod(c,'dex'),r=rnd(20);en.init=r+m;en.dex=m;en.roll=r}
+const byInit=(x,y)=>((Number(y.init)||0)-(Number(x.init)||0))||((y.dex||0)-(x.dex||0));
+/* someone joins a fight already running: roll for them and slot them into the order, keeping the turn on whoever is acting now */
+function joinCombat(ini,added){
+  const cur=ini.entries[ini.turn||0];for(const en of added)rollInit(en);
+  ini.entries.sort(byInit);ini.turn=Math.max(0,ini.entries.indexOf(cur));
+  toast('Iniciativa rolada (d20 + DES): '+added.map(e=>String(e.name||'').split(' ')[0]+' '+e.init).join(', '));
 }
 /* ---------- Em cena (master tab): drag characters/NPCs onto the stage; tap works on phones ---------- */
 function sceneTabHTML(){
@@ -134,7 +142,6 @@ $('mbody').addEventListener('click',async e=>{
   if(d.copy){const v=d.copy;navigator.clipboard.writeText(v).then(()=>toast('Link copiado.'),()=>{const c=b.previousElementSibling;const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selecionei o link: copie com Ctrl+C.')});return}
   if(d.thread){openChat(d.thread);return}
   if(d.mp){ui.mpSel=d.mp;ui.mpTab=ui.mpTab||'sheet';ui.confirm=null;if(S.canWrite&&ov().follow!==false&&ov().selected!==d.mp)setOv({selected:d.mp,visible:true});renderDesk(true);return}
-  if(d.act==='mp-air'){setOv({selected:ui.mpSel,visible:true});renderDesk(true);return}
   if(d.ovnpcdel){setOv({npcs:(ov().npcs||[]).filter(n=>n.id!==d.ovnpcdel)});renderDesk(true);renderLive();return}
   if(d.go){if(d.go==='group'){setView('group');return}ui.mtab=d.go;ui.confirm=null;renderDesk(true);return}
   if(d.goarch){ui.archSel=d.goarch;ui.mtab='arch';ui.confirm=null;renderDesk(true);return}
@@ -159,10 +166,11 @@ $('mbody').addEventListener('click',async e=>{
     else if(d.ini==='clear'){ini.entries=[];ini.turn=0;ini.round=1;ini.started=false}
     else if(d.ini==='start'){if(!n)return;
       /* roll initiative for everyone: d20 + DEX modifier, highest first (ties: higher DEX) */
-      for(const en of ini.entries){const c=find(en.kind==='npc'?'mnpcs':'chars',en.ref),m=statMod(c,'dex'),r=rnd(20);en.init=r+m;en.dex=m;en.roll=r}
-      ini.entries.sort((x,y)=>(y.init-x.init)||((y.dex||0)-(x.dex||0)));ini.started=true;ini.turn=0;ini.round=1;
+      for(const en of ini.entries)rollInit(en);
+      ini.entries.sort(byInit);ini.started=true;ini.turn=0;ini.round=1;
       toast('Iniciativa rolada (d20 + DES): '+ini.entries.map(e=>String(e.name||'').split(' ')[0]+' '+e.init).join(', '))}
-    else if(d.ini==='addall'){if(!n)ini.started=false;for(const c of data.chars)if(!ini.entries.some(x=>x.ref===c.id))ini.entries.push({id:uid(),ref:c.id,kind:'char',name:c.name,portrait:c.portrait||'',init:0})}
+    else if(d.ini==='addall'){const on=combatOn(ini);if(!n)ini.started=false;const added=[];for(const c of data.chars)if(!ini.entries.some(x=>x.ref===c.id)){const en={id:uid(),ref:c.id,kind:'char',name:c.name,portrait:c.portrait||'',init:0};ini.entries.push(en);added.push(en)}
+      if(on&&added.length)joinCombat(ini,added)}
     else if(d.ini==='rm'&&i>=0){ini.entries.splice(i,1);if((ini.turn||0)>=ini.entries.length)ini.turn=0}
     else if(d.ini==='up'&&i>0){[ini.entries[i-1],ini.entries[i]]=[ini.entries[i],ini.entries[i-1]]}
     else if(d.ini==='down'&&i>=0&&i<n-1){[ini.entries[i+1],ini.entries[i]]=[ini.entries[i],ini.entries[i+1]]}
@@ -179,12 +187,11 @@ $('mbody').addEventListener('input',e=>{
 $('mbody').addEventListener('change',async e=>{
   const t=e.target;if(!S.unlocked)return;
   if(t.id==='ovVis'){setOv({visible:t.checked});renderDesk(true);return}
-  if(t.id==='ovFollow'){setOv({follow:t.checked});return}
   if(t.id==='ovAll'){setOv({all:t.checked});renderDesk(true);return}
   if(t.id==='ovSel'){setOv({selected:t.value||null});t.blur();renderDesk(true);return}
   if(t.id==='ovNpcAdd'&&t.value){const n=find('mnpcs',t.value);if(n)setOv({npcs:[...(ov().npcs||[]),{id:n.id,name:n.name,portrait:n.portrait||''}]});t.blur();renderDesk(true);renderLive();return}
   if(t.dataset.task){write('mnotes','main',{checklists:(S.notesDoc.checklists||[]).map(x=>x.id===t.dataset.task?{...x,done:t.checked}:x)});t.blur();renderDesk(true);return}
-  if(t.id==='iniAdd'&&t.value){const [kind,id]=[t.value.slice(0,t.value.indexOf(':')),t.value.slice(t.value.indexOf(':')+1)];const c=find(kind==='npc'?'mnpcs':'chars',id);if(!c)return;const ini=structuredClone(S.live.initiative||{entries:[],round:1,turn:0});if(!(ini.entries||[]).length)ini.started=false;ini.entries=[...(ini.entries||[]),{id:uid(),ref:c.id,kind,name:c.name,portrait:c.portrait||'',init:0}];write('session','live',{initiative:ini});t.blur();renderDesk(true);renderLive()}
+  if(t.id==='iniAdd'&&t.value){const [kind,id]=[t.value.slice(0,t.value.indexOf(':')),t.value.slice(t.value.indexOf(':')+1)];const c=find(kind==='npc'?'mnpcs':'chars',id);if(!c)return;const ini=structuredClone(S.live.initiative||{entries:[],round:1,turn:0});const on=combatOn(ini);if(!(ini.entries||[]).length)ini.started=false;const en={id:uid(),ref:c.id,kind,name:c.name,portrait:c.portrait||'',init:0};ini.entries=[...(ini.entries||[]),en];if(on)joinCombat(ini,[en]);write('session','live',{initiative:ini});t.blur();renderDesk(true);renderLive()}
   else if(t.id==='iniNums'){write('session','live',{initiative:{...S.live.initiative,showNumbers:t.checked}});renderLive()}
   else if(t.id==='campSel'){write('mnotes','main',{activeCampaign:t.value});toast('Campanha ativa alterada.')}
   else if(t.matches('[data-refnew]')){const f=t.files[0];t.value='';if(!f)return;try{const r=await S.assets.upload(f);await create('mrefs',uid(),{name:f.name.replace(/\.[^.]+$/,'').slice(0,80),description:'',image:r.id,order:Date.now()});toast('Referência adicionada.')}catch(err){toast('Não foi possível enviar ('+(err.code||'erro')+').')}}

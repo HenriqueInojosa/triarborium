@@ -66,3 +66,9 @@
 @media(prefers-reduced-motion:reduce){.die.fresh,.seat.fresh .seat-total,.dice-pop{animation:none}}
 /* tela de entrada: não mostra os dados rolados pelos outros */
 body.kz-on .dice-feed{display:none}
+/* "Dano de sanidade": mesmo grupo de Normal/Vantagem/Desvantagem, em tom de sanidade */
+.seg button.san.on{background:linear-gradient(180deg,#4a1640,#2c0c27);color:#f0a8d8}
+.seat-expr .san-dmg{color:#e58fc8;font-style:normal;font-weight:700}
+/* na Área do Mestre a mesa fica na aba Jogadores, acima da ficha */
+#mpDiceSlot:empty{display:none}
+#mpDiceSlot #diceTray{margin:0}

@@ -27,5 +27,12 @@ export async function create(col,id,doc){try{if(MASTER.has(col)){data[col].push(
 export async function remove(col,id){try{await S.db.collection(col).doc(id).delete();if(col==='chars')await S.db.collection('public').doc(id).delete();if(col==='mnpcs'&&S.live.reveal&&S.live.reveal.id===id)write('session','live',{reveal:null});if((col==='mnpcs'||col==='chars')&&(ov().npcs||[]).some(n=>n.id===id))setOv({npcs:(ov().npcs||[]).filter(n=>n.id!==id)})}catch(e){toast('Não foi possível remover.')}}
 /* ---------- region rendering that never clobbers a field being typed in ---------- */
 const pending={};
-export function paint(el,html){const a=document.activeElement;if(a&&el.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='file'){pending[el.id]=html;return}delete pending[el.id];el.innerHTML=html}
-document.addEventListener('focusout',e=>setTimeout(()=>{for(const id in pending){const el=$(id);if(el&&!el.contains(document.activeElement)){el.innerHTML=pending[id];delete pending[id]}}},0));
+/* the dice table can sit inside a repainted region (master's Jogadores tab): park it outside while the region is rebuilt, so it keeps its listeners */
+export function setHTML(el,html){
+  const t=document.getElementById('diceTray'),had=!!t&&el.contains(t);
+  if(had)document.getElementById('groupView').insertBefore(t,document.getElementById('sheetLayout'));
+  el.innerHTML=html;
+  if(had){const s=document.getElementById('mpDiceSlot');if(s)s.appendChild(t)}
+}
+export function paint(el,html){const a=document.activeElement;if(a&&el.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='file'){pending[el.id]=html;return}delete pending[el.id];setHTML(el,html)}
+document.addEventListener('focusout',e=>setTimeout(()=>{for(const id in pending){const el=$(id);if(el&&!el.contains(document.activeElement)){setHTML(el,pending[id]);delete pending[id]}}},0));

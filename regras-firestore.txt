@@ -14,6 +14,14 @@ service cloud.firestore {
         && (resource.data.get('rupture', null) == null || resource.data.rupture.get('state', '') != 'dead');
     }
 
+    // Dano de sanidade rolado pelo próprio jogador: só pode baixar a sanidade (nunca subir), sem mexer em mais nada.
+    function sanityLoss() {
+      return onlyKeys(['sanity', 'updatedAt'])
+        && request.resource.data.sanity is int
+        && request.resource.data.sanity >= 0
+        && request.resource.data.sanity < resource.data.get('sanity', 100);
+    }
+
     // Chave da senha do mestre: criada uma vez, nunca lida nem alterada pelo site.
     match /secret/{d} { allow create: if signedIn(); }
 
@@ -39,7 +47,7 @@ service cloud.firestore {
             && request.resource.data.get('ownerName', null) == null)
         || (signedIn() && resource.data.owner == request.auth.uid
             && request.resource.data.owner == null && onlyKeys(['owner', 'ownerName']))
-        || (signedIn() && resource.data.owner == request.auth.uid && ruptureWrite());
+        || (signedIn() && resource.data.owner == request.auth.uid && (ruptureWrite() || sanityLoss()));
     }
 
     // Ficha completa: só o dono do personagem e o mestre.
@@ -47,7 +55,7 @@ service cloud.firestore {
       allow read: if isMaster() || ownsChar(id);
       allow create, delete: if isMaster();
       allow update: if isMaster() || (ownsChar(id)
-        && (onlyKeys(['skills', 'playerNotes', 'playerBg', 'playerHistory', 'updatedAt']) || ruptureWrite()));
+        && (onlyKeys(['skills', 'playerNotes', 'playerBg', 'playerHistory', 'updatedAt']) || ruptureWrite() || sanityLoss()));
     }
 
     // Nome da conta Google de cada jogador: só o mestre lê; cada jogador grava só o próprio.
