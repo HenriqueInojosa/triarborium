@@ -16,6 +16,8 @@ export const curNpc=()=>find('mnpcs',ui.npcSel);
 export function renderDesk(force){
   if(!S.unlocked)return;
   document.querySelectorAll('#mtabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.mtab===ui.mtab));
+  /* on narrow screens the tabs scroll sideways: keep the open one visible */
+  {const at=document.querySelector('#mtabs .tab.active'),bar=$('mtabs');if(at&&bar.scrollWidth>bar.clientWidth)bar.scrollLeft=Math.max(0,at.offsetLeft-bar.offsetLeft-(bar.clientWidth-at.offsetWidth)/2)}
   const el=$('mbody');let h='';
   if(ui.mtab==='over'){
     const ini=S.live.initiative||{entries:[],round:1},tasks=S.notesDoc.checklists||[],open=tasks.filter(t=>!t.done);

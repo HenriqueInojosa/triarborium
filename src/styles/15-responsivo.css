@@ -1,0 +1,72 @@
+/* Ajustes de responsividade (tablet e celular). Fica por último para valer sobre os outros arquivos. */
+
+/* Abas da Área do Mestre: uma linha só, com rolagem lateral, em vez de quebrar em várias linhas */
+@media (max-width:860px){
+  .mtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:8px}
+  .mtabs::-webkit-scrollbar{display:none}
+  .mtabs button.tab{flex:none;white-space:nowrap;scroll-snap-align:start;font-size:14px;padding:7px 11px}
+  .mtabs .grow{display:none}
+
+  /* Lista de personagens (Grupo e aba Jogadores do mestre): faixa horizontal em vez de uma coluna enorme */
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout>*{min-width:0}
+  .layout>.roster .list{flex-direction:row;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+  .layout>.roster .list>.pc{flex:none;width:200px;scroll-snap-align:start}
+  .layout>.roster .list>.empty{flex:1}
+  .layout>.roster .roster-head{padding-bottom:0}
+
+  /* Estado do grupo (Visão Geral): sem rolagem lateral, a linha quebra */
+  .prow{min-width:0;grid-template-columns:32px minmax(0,1fr) auto;row-gap:2px}
+  .prow>span:last-child{grid-column:2/-1}
+  .prow>span:last-child:empty{display:none}
+}
+
+/* Mesa de dados no celular: assentos menores (3 por linha) e os 7 dados numa linha */
+@media (max-width:640px){
+  #diceTray .seats,body.pmode #diceTray .seats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}
+  #diceTray .seat{padding:5px;gap:4px}
+  #diceTray .seat-head{gap:5px}
+  #diceTray .seat-head img,#diceTray .seat-head .ph,#diceTray .seat-gm{width:22px;height:22px}
+  #diceTray .seat-head b{font-size:11px}
+  #diceTray .seat-head small{display:none}
+  #diceTray .seat-felt{min-height:40px}
+  #diceTray .seat-idle{font-size:10.5px;text-align:center}
+  #diceTray .seat-total{font-size:20px}
+  #diceTray .seat-lbl{font-size:11px}
+  #diceTray .seat-expr{font-size:10.5px}
+  #diceTray .roller-row{gap:8px}
+  #diceTray .dbtns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%}
+  #diceTray .dbtn{min-width:0;padding:4px 2px}
+  #diceTray .dbtn svg{width:22px;height:22px}
+  #diceTray .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  #diceTray .seg button{padding:7px 4px;font-size:12px;line-height:1.15}
+  #diceTray .roller-row input#dExpr{min-width:0}
+  #diceTray .roller-row .field.inline{flex:1;min-width:0}
+
+  /* Botão de mensagens: só o ícone, para não cobrir o conteúdo */
+  .chat-fab{padding:12px 14px;font-size:0;gap:0;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .chat-fab>span[aria-hidden]{font-size:18px}
+  .chat-fab .badge{font-size:11px;margin-left:4px}
+
+  /* Em cena: 3 cards por linha */
+  .sc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .sc-card,.sc-zone.stage .sc-card{width:auto}
+}
+@media (max-width:380px){
+  #diceTray .seats,body.pmode #diceTray .seats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:640px){
+  .sc-grid>.sc-empty,.sc-grid>.hint{grid-column:1/-1}
+  /* formulário de efeitos da ficha: campos ocupam a linha toda */
+  form[data-fxform]>input[name="label"]{flex:1 1 100%}
+  form[data-fxform]>select,form[data-fxform]>.btn{flex:1}
+  form[data-fxform]>input[type="file"]{flex:1 1 100%;min-width:0}
+}
+/* atributos nunca estouram a caixa */
+.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* tela do jogador entre 1000 e 1320px: a ficha fica estreita ao lado da mesa, então Atributos/Recursos/Efeitos empilham */
+@media (min-width:1000px) and (max-width:1320px){
+  body.pmode .grid2.sheet3{grid-template-columns:minmax(0,1fr)}
+  body.pmode .grid2.sheet3>:last-child{grid-column:auto}
+}
