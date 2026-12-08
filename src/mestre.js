@@ -10,6 +10,7 @@ import { ownerBox, setView } from './acesso.js';
 import { ARTIFACT_URL, HUD_W, obsTabHTML, ov, setOv } from './overlays.js';
 import { placeTray, renderDice, rnd, statMod } from './dados.js';
 import { isDead } from './ruptura.js';
+import { leaveLiveTab, liveTabHTML, wireLiveTab } from './live.js';
 
 /* ---------- master desk ---------- */
 export const curNpc=()=>find('mnpcs',ui.npcSel);
@@ -89,6 +90,9 @@ export function renderDesk(force){
   }
   if(ui.mtab==='scene')h=sceneTabHTML();
   if(ui.mtab==='obs')h=obsTabHTML();
+  if(ui.mtab==='live')h=liveTabHTML();
+  /* the Live tab can hold a test iframe: only rebuild it when something actually changed, or the video restarts */
+  if(ui.mtab==='live'&&el._live===h&&!force)return;el._live=ui.mtab==='live'?h:null;
   if(force)setHTML(el,h);else paint(el,h);
   if(ui.mtab==='players'){placeTray();renderDice()}else placeTray();
   scalePreview();
@@ -138,7 +142,8 @@ addEventListener('resize',scalePreview);
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>scalePreview());const hp=document.querySelector('#myHud .obs-preview');if(hp)ro.observe(hp);addEventListener('load',scalePreview)}
 wireSheet($('mbody'),()=>ui.mtab==='npcs'?{col:'mnpcs',c:curNpc(),m:true,edit:true,setTab:t=>ui.npcTab=t,rerender:()=>renderDesk(true)}
   :ui.mtab==='players'?{col:'chars',c:find('chars',ui.mpSel),m:S.canWrite,edit:S.canWrite,setTab:t=>ui.mpTab=t,rerender:()=>renderDesk(true)}:null);
-$('mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-mtab]');if(b){ui.mtab=b.dataset.mtab;ui.confirm=null;renderDesk(true)}});
+wireLiveTab($('mbody'),()=>renderDesk(true));
+$('mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-mtab]');if(b){if(ui.mtab==='live'&&b.dataset.mtab!=='live')leaveLiveTab();ui.mtab=b.dataset.mtab;ui.confirm=null;renderDesk(true)}});
 $('mbody').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!S.unlocked)return;const d=b.dataset;
   if(d.copy){const v=d.copy;navigator.clipboard.writeText(v).then(()=>toast('Link copiado.'),()=>{const c=b.previousElementSibling;const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selecionei o link: copie com Ctrl+C.')});return}

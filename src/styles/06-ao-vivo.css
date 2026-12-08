@@ -9,3 +9,33 @@
 .reveal{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;padding:14px;align-items:center}
 .reveal img{width:100%;max-height:340px;object-fit:contain;border-radius:6px;background:#0005}
 .reveal h3{font:700 24px var(--display);color:var(--gold2);margin:0 0 6px}
+/* live do VDO.Ninja (topo da aba Grupo e teste na aba Live do mestre) */
+.live-stream[hidden]{display:none}
+.stream{display:flex;flex-direction:column;gap:10px;padding:12px 14px}
+.stream-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.stream-head h2{display:flex;align-items:center;gap:8px;margin:0}
+.stream .rec{width:10px;height:10px;border-radius:50%;background:#e0453a;box-shadow:0 0 0 0 #e0453a88;animation:rec-pulse 1.8s infinite}
+/* na tela do jogador a live fica na lateral direita, ao lado do retrato, e a mesa de dados desce só para a linha da ficha:
+   tudo continua cabendo em uma tela */
+@media (min-width:1000px){
+  /* sem linhas fixas, para a barra de combate continuar entrando no topo; a mesa vai por último para cair ao lado da ficha */
+  body.pmode.live-on #liveStream{grid-column:2}
+  body.pmode.live-on #diceTray{grid-row:span 1;order:1}
+  body.pmode #liveStream .stream{padding:8px 12px;gap:8px;height:100%}
+  body.pmode #liveStream .stream-frame{max-width:none;width:auto;height:clamp(180px,30vh,320px);margin:0 auto}
+}
+/* oculta: some do layout e fica só um botão flutuante acima do botão do chat */
+#liveStream.mini{display:contents}
+.stream-pill{position:fixed;z-index:45;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(132px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1px solid var(--line2);background:linear-gradient(90deg,#2a1545f2,#160b28f2);color:var(--ink);font:700 13px var(--display);letter-spacing:.06em;cursor:pointer;box-shadow:0 6px 18px #000a}
+.stream-pill:hover{border-color:var(--gold)}
+.stream-pill .rec{width:9px;height:9px;border-radius:50%;background:#e0453a}
+@keyframes rec-pulse{70%{box-shadow:0 0 0 8px #e0453a00}100%{box-shadow:0 0 0 0 #e0453a00}}
+.stream-frame{position:relative;width:100%;max-width:calc(72vh*16/9);margin:0 auto;aspect-ratio:16/9;background:#000;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.stream-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.stream .hint{margin:0}
+.live-desk{display:flex;flex-direction:column;gap:12px}
+.live-form{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.live-form .field{flex:1;min-width:220px}
+.live-form input{width:100%}
+.live-status.on{color:var(--gold2)}
+@media (prefers-reduced-motion:reduce){.stream .rec{animation:none}}

@@ -20,6 +20,7 @@
   <section id="groupView" style="display:flex;flex-direction:column;gap:16px">
     <div class="myhud" id="myHud" hidden><div class="obs-preview"></div></div>
     <div class="livebar" id="livebar"></div>
+    <div class="live-stream" id="liveStream" hidden></div>
     <section class="panel sheet" id="playerView" hidden></section>
     <div class="panel playerbar" id="playerBar" hidden></div>
     <section class="panel dicetray" id="diceTray" hidden aria-label="Mesa de dados"></section>
@@ -44,7 +45,7 @@
       <p class="err" id="pwErr"></p>
     </div>
     <div id="desk" hidden style="display:flex;flex-direction:column;gap:16px">
-      <nav class="panel mtabs" id="mtabs"><button class="tab active" data-mtab="over">Visão Geral</button><button class="tab" data-mtab="scene">Em cena</button><button class="tab" data-mtab="players">Jogadores</button><button class="tab" data-mtab="init">Iniciativa</button><button class="tab" data-mtab="npcs">NPCs</button><button class="tab" data-mtab="refs">Referências</button><button class="tab" data-mtab="arch">Arquivo do Mestre</button><button class="tab" data-mtab="obs">Overlays (OBS)</button><button class="tab" data-mtab="msgs">Mensagens <b class="badge" id="msgTabBadge" hidden></b></button><button class="tab" data-mtab="notes">Notas</button><span class="grow"></span><button class="btn sm" id="lockBtn" hidden>Sair do mestre</button></nav>
+      <nav class="panel mtabs" id="mtabs"><button class="tab active" data-mtab="over">Visão Geral</button><button class="tab" data-mtab="scene">Em cena</button><button class="tab" data-mtab="players">Jogadores</button><button class="tab" data-mtab="init">Iniciativa</button><button class="tab" data-mtab="npcs">NPCs</button><button class="tab" data-mtab="refs">Referências</button><button class="tab" data-mtab="arch">Arquivo do Mestre</button><button class="tab" data-mtab="obs">Overlays (OBS)</button><button class="tab" data-mtab="live">Live</button><button class="tab" data-mtab="msgs">Mensagens <b class="badge" id="msgTabBadge" hidden></b></button><button class="tab" data-mtab="notes">Notas</button><span class="grow"></span><button class="btn sm" id="lockBtn" hidden>Sair do mestre</button></nav>
       <div id="mbody"></div>
     </div>
   </section>

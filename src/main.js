@@ -8,6 +8,7 @@ import { ensurePublic, hideOwnerNames, tryPassword, unlock } from './acesso.js';
 import { bootObs, obsMode } from './overlays.js';
 import { watchRolls } from './dados.js';
 import { pruneScene, render } from './app.js';
+import { renderStream } from './live.js';
 
 if(!obsMode){document.body.insertAdjacentHTML('afterbegin',`<div class="kz-backdrop" aria-hidden="true"><div class="kz-sky"></div><div class="kz-tower"></div>${SIGIL}<canvas class="kz-motes"></canvas></div>`);startMotes(document.querySelector('.kz-backdrop'))}
 render();
@@ -26,5 +27,5 @@ render();
   },err=>{clearTimeout(timer);setStatus('warn','Conexão perdida, recarregue a página')});
   const saved=store.get('tri-mestre',sessionStorage);if(saved&&await tryPassword(saved))unlock(saved);
   render();
-  S.db.doc('session/live').onSnapshot(s=>{if(s.exists)S.live=structuredClone(s.data());if(!s.metadata.fromCache){S.liveLoaded=true;pruneScene()}if(!S.live.initiative)S.live.initiative={entries:[],round:1,turn:0};combatAlerts();renderLive();if(S.unlocked&&['init','refs','over','obs','players','scene'].includes(ui.mtab))renderDesk(false);if(S.unlocked)renderSheet(false)},()=>{});
+  S.db.doc('session/live').onSnapshot(s=>{if(s.exists)S.live=structuredClone(s.data());if(!s.metadata.fromCache){S.liveLoaded=true;pruneScene()}if(!S.live.initiative)S.live.initiative={entries:[],round:1,turn:0};combatAlerts();renderLive();renderStream();if(S.unlocked&&['init','refs','over','obs','players','scene'].includes(ui.mtab))renderDesk(false);if(S.unlocked)renderSheet(false)},()=>{});
 })();
