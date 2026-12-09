@@ -1,7 +1,7 @@
 /* Live do VDO.Ninja: o mestre cola o link na aba "Live" da Área do Mestre e os jogadores assistem no topo da aba Grupo.
    Fica em session/live.stream = {url, on}. Só links de VISUALIZAÇÃO são aceitos: um link de envio (push) vira link de
    visualização, e links de diretor ou de sala sem "view"/"scene" são recusados, para nenhum jogador abrir a câmera sem querer. */
-import { $, esc, store, toast } from './util.js';
+import { $, clamp, esc, store, toast } from './util.js';
 import { S, ui } from './estado.js';
 import { write } from './banco.js';
 
@@ -53,8 +53,27 @@ export function renderStream(){
     <div class="stream-head"><h2><span class="rec" aria-hidden="true"></span>Ao vivo</h2>
       <div class="row"><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener" title="Se o vídeo ficar parado ou sem som, clique nele uma vez.">Abrir em outra aba</a><button class="btn sm" data-stream-toggle>Ocultar</button></div></div>
     <div class="stream-frame"><iframe src="${esc(url)}" title="Transmissão ao vivo" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="no-referrer"></iframe></div>
+    <span class="stream-resize" title="Arraste para mudar o tamanho da live (duplo clique volta ao normal)" aria-hidden="true"></span>
   </div>`;
+  liveSize();
 }
+/* tamanho da live (tema Pergaminho): a alça no canto de baixo à esquerda muda a largura do painel e o vídeo acompanha em 16:9;
+   a borda direita fica parada e o painel cresce para a esquerda, por cima da ficha (a live fica na coluna da direita).
+   Fica guardado neste aparelho, no #liveStream (que não é recriado), em --live-w; duplo clique na alça volta ao padrão. */
+const SIZE_KEY='tri-live-w';
+function liveSize(w=Number(store.get(SIZE_KEY))||0){const b=$('liveStream');if(!b)return;
+  if(w)b.style.setProperty('--live-w',w+'px');else b.style.removeProperty('--live-w');b.classList.toggle('sized',!!w)}
+document.addEventListener('pointerdown',e=>{
+  const h=e.target.closest&&e.target.closest('#liveStream .stream-resize');if(!h||e.button!==0)return;e.preventDefault();
+  const r=h.closest('.stream').getBoundingClientRect(),w0=r.width,x0=e.clientX,max=Math.max(280,r.right-12);let w=w0;
+  try{h.setPointerCapture(e.pointerId)}catch(err){}
+  document.body.classList.add('redimensionando');
+  const mv=ev=>{w=Math.round(clamp(w0-(ev.clientX-x0),280,max));liveSize(w)};
+  const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
+    document.body.classList.remove('redimensionando');if(w!==w0)store.set(SIZE_KEY,String(w))};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+});
+document.addEventListener('dblclick',e=>{if(!e.target.closest||!e.target.closest('#liveStream .stream-resize'))return;store.set(SIZE_KEY,null);liveSize(0)});
 document.addEventListener('click',e=>{
   if(!e.target.closest('#liveStream [data-stream-toggle]'))return;
   const st=stream(),url=(viewerUrl(st.url).url)||'';

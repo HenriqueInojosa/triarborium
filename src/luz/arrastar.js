@@ -7,7 +7,7 @@
 import { store } from '../util.js';
 
 const CHAVE = 'tri-mesa-pos', ERGUE = 36, LIMITE = 4;
-const INTERATIVO = 'button,a,input,select,textarea,label,summary,details,[contenteditable],.tabs,.lampiao,.stat-roll';
+const INTERATIVO = 'button,a,input,select,textarea,label,summary,details,[contenteditable],.tabs,.lampiao,.stat-roll,.stream-resize';
 
 /* o que pode ser arrastado; "onde" é o elemento que guarda a posição (persiste entre redesenhos) */
 const ALVOS = [
