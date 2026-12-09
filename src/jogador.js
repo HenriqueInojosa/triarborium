@@ -10,6 +10,7 @@ import { hudHTML, obsMode, ov, setOv } from './overlays.js';
 import { isDead } from './ruptura.js';
 import { RUNE_CIRCLE } from './runas.js';
 import { render } from './app.js';
+import { syncMesaLuz } from './luz/index.js';
 
 /* ---------- combat: turn bar for everyone (BG3-style), splash on start, "your turn" alert ---------- */
 export function combatBar(ini,ents){
@@ -130,7 +131,7 @@ export function renderMyHud(){const w=$('myHud'),c=curChar();if(!c){w.hidden=tru
 /* no tema Pergaminho o botão de conversa com o mestre fica no cabeçalho; fora dele volta a flutuar no canto */
 function placeChatFab(){const f=$('chatFab'),pm=document.body.classList.contains('pmode'),hd=document.querySelector('header.top .top-right');if(!f||!hd)return;
   if(pm&&f.parentElement!==hd)hd.insertBefore(f,$('acct'));else if(!pm&&f.parentElement===hd)document.body.appendChild(f)}
-export function renderPlayer(){renderPlayerView();placeChatFab()}
+export function renderPlayer(){renderPlayerView();placeChatFab();syncMesaLuz()}
 function renderPlayerView(){
   renderAcct();$('myHud').hidden=true;document.body.classList.remove('pmode');
   const pv=$('playerView'),bar=$('playerBar'),lay=$('sheetLayout');
