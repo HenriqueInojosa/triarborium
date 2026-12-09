@@ -140,7 +140,9 @@ export function seatHTML(seat,r,mine){
   const ini=seat.id==='master'?'M':String(seat.name||'?').split(/\s+/).filter(w=>/^[A-ZÀ-Þ]/.test(w)).slice(0,2).map(w=>w[0]).join('')||String(seat.name||'?').charAt(0).toUpperCase();
   const head=`<div class="seat-head" data-ini="${esc(ini)}">${seat.id==='master'?'<span class="seat-gm" aria-hidden="true">♛</span>':pic(seat)}<span><b>${esc(seat.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></div>`;
   if(!r)return `<div class="seat${mine?' me':''}">${head}<div class="seat-felt"><span class="seat-idle">Nenhuma rolagem</span></div></div>`;
-  return `<div class="seat${mine?' me':''}${fresh?' fresh':''}${n>0?' crit':n<0?' fumble':''}">${head}<div class="seat-felt">${diceHTML(r,fresh)}</div>
+  /* um dado só (contando o da vantagem descartado como fora) e sem bônus: o próprio dado já é o resultado */
+  const kept=(r.groups||[]).reduce((a,g)=>a+(g.r||[]).length-(dropOf(g)>=0?1:0),0),simple=kept===1&&!num(r.flat);
+  return `<div class="seat${mine?' me':''}${fresh?' fresh':''}${simple?' simple':''}${n>0?' crit':n<0?' fumble':''}">${head}<div class="seat-felt" title="${esc(r.label||r.expr)}">${diceHTML(r,fresh)}</div>
     <div class="seat-res"><span class="seat-lbl" title="${esc(r.label)}">${r.secret?'🔒 ':''}${esc(r.label||r.expr)}</span><b class="seat-total">${num(r.total)}</b></div>
     <div class="seat-expr">${esc(r.expr)}${r.sanDmg!=null?` · <em class="san-dmg">−${num(r.sanDmg)} sanidade</em>`:''}${n>0?' · <em>Crítico!</em>':n<0?' · <em>Falha crítica</em>':''}</div></div>`;
 }

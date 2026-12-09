@@ -13,11 +13,12 @@ canvas.mesa-luz{position:fixed;inset:0;width:100%;height:100%;z-index:15;pointer
 .lampiao:focus-visible{outline:2px solid #f6e3c2;outline-offset:4px;border-radius:6px}
 body.pmode.com-lampiao .brand{margin-left:128px;max-width:calc(100% - 128px)}
 /* o pé do lampião desce um pouco abaixo do cabeçalho: a ficha começa depois dele */
-body.pmode.com-lampiao #sheetLayout{margin-top:40px}
+body.pmode.com-lampiao #sheetLayout,body.pmode.com-lampiao:not(.live-on) #diceTray{margin-top:40px}
 @media (max-width:999px){
   .lampiao{scale:.62;transform-origin:top right}
   body.pmode.com-lampiao .brand{margin-left:0;margin-right:58px;max-width:calc(100% - 58px)}
   body.pmode.com-lampiao #sheetLayout{margin-top:8px}
+  body.pmode.com-lampiao #diceTray{margin-top:0}
 }
 @media (prefers-reduced-motion:reduce){.lampiao,.lampiao-img{transition:none}}
 /* com a luz ligada, as sombras grandes e fixas da prancheta dão lugar às sombras calculadas pela luz;
