@@ -46,6 +46,13 @@ function itemPic(it,m){
   if(!m||!S.assets)return `<div class="ipic">${view}</div>`;
   return `<div class="ipic">${view}<span class="ipic-acts"><label class="btn sm" title="${src?'Trocar imagem':'Adicionar imagem'}">${src?'Trocar':'+ Imagem'}<input type="file" accept="image/*" data-itemimg="${esc(it.id)}" hidden></label>${it.image?`<button class="btn sm" data-itemimgdel="${esc(it.id)}" aria-label="Tirar imagem">×</button>`:''}</span></div>`;
 }
+/* inventário em páginas de INV_POR itens; a página de cada ficha fica em ui.invPage (só na memória) */
+const INV_POR=4;
+const invPages=c=>Math.max(1,Math.ceil((c.items||[]).length/INV_POR));
+const invPage=c=>clamp(ui.invPage[c.id]||0,0,invPages(c)-1);
+const pageItems=c=>(c.items||[]).slice(invPage(c)*INV_POR,(invPage(c)+1)*INV_POR);
+function invPager(c){const n=invPages(c),p=invPage(c);if(n<2)return '';
+  return `<nav class="inv-pager" aria-label="Páginas do inventário"><button class="btn sm" data-invpg="-1" ${p===0?'disabled':''} aria-label="Página anterior">◀</button><span>${p+1} / ${n}</span><button class="btn sm" data-invpg="1" ${p>=n-1?'disabled':''} aria-label="Próxima página">▶</button></nav>`}
 /* ---------- shared sheet (characters and NPCs) ---------- */
 export function sheetHTML(c,o){
   // o: {col, m (master edits), edit (may edit player fields), tab, notesKey, histKey, npc}
@@ -93,7 +100,7 @@ export function sheetHTML(c,o){
   }
   if(tab==='inv'){
     body=`<div class="row" style="justify-content:space-between">${m?'<p class="hint">Quantidades, estado e observações de cada item.</p>':''}${m?'<button class="btn gold" data-act="item-add">+ Adicionar item</button>':''}</div>`+
-    ((c.items||[]).map(it=>`<div class="item">${itemPic(it,m)}<label class="field">Item<input data-item="name" data-id="${esc(it.id)}" value="${esc(it.name)}" maxlength="160" ${m?'':'disabled'}></label><label class="field">Qtd.<input type="number" min="0" max="99999" data-item="qty" data-id="${esc(it.id)}" value="${Number(it.qty)||0}" ${m?'':'disabled'}></label><label class="field">Estado<select data-item="used" data-id="${esc(it.id)}" ${m?'':'disabled'}><option value="0"${it.used?'':' selected'}>Disponível</option><option value="1"${it.used?' selected':''}>Utilizado</option></select></label>${m?`<button class="btn sm danger" data-itemdel="${esc(it.id)}">Remover</button>`:'<span></span>'}<label class="field notes">Observações<input data-item="notes" data-id="${esc(it.id)}" value="${esc(it.notes)}" maxlength="4000" ${m?'':'disabled'}></label></div>`).join('')||'<p class="empty">Inventário vazio.</p>');
+    (pageItems(c).map(it=>`<div class="item">${itemPic(it,m)}<label class="field">Item<input data-item="name" data-id="${esc(it.id)}" value="${esc(it.name)}" maxlength="160" ${m?'':'disabled'}></label><label class="field">Qtd.<input type="number" min="0" max="99999" data-item="qty" data-id="${esc(it.id)}" value="${Number(it.qty)||0}" ${m?'':'disabled'}></label><label class="field">Estado<select data-item="used" data-id="${esc(it.id)}" ${m?'':'disabled'}><option value="0"${it.used?'':' selected'}>Disponível</option><option value="1"${it.used?' selected':''}>Utilizado</option></select></label>${m?`<button class="btn sm danger" data-itemdel="${esc(it.id)}">Remover</button>`:'<span></span>'}<label class="field notes">Observações<input data-item="notes" data-id="${esc(it.id)}" value="${esc(it.notes)}" maxlength="4000" ${m?'':'disabled'}></label></div>`).join('')||'<p class="empty">Inventário vazio.</p>')+invPager(c);
   }
   if(tab==='hist')body=histHTML(c,o);
   if(tab==='notes'){
@@ -118,6 +125,7 @@ export function wireSheet(el,ctx){
     const x=ctx();if(!x||!x.c)return;const {col,c}=x;const b=e.target.closest('button');if(!b||(b.type==='submit'&&b.form))return;
     if(b.dataset.tab){x.setTab(b.dataset.tab);x.rerender(true);return}
     if(b.dataset.hsub){ui.histSub=b.dataset.hsub;x.rerender(true);return}
+    if(b.dataset.invpg){ui.invPage[c.id]=clamp(invPage(c)+Number(b.dataset.invpg),0,invPages(c)-1);x.rerender(true);return}
     if(b.dataset.act==='mine'){ui.mine=c.id===ui.mine?null:c.id;store.set('tri-mine',ui.mine);render();return}
     if('ruptRoll' in b.dataset){ruptureRoll(col,c).then(()=>x.rerender(false));return}
     if(b.dataset.rupt){if(!x.m)return;applyRupt(col,c,b.dataset.rupt);x.rerender(false);return}
@@ -141,7 +149,7 @@ export function wireSheet(el,ctx){
     else if(b.dataset.san){const v=clamp((c.sanity??100)+Number(b.dataset.san),0,100);write(col,c.id,v>0?{sanity:v,rupture:null}:{sanity:v});re()}
     else if(b.dataset.use&&x.m){const skills=structuredClone(c.skills||[]);const s=skills.find(y=>y.id===b.dataset.use);if(!s)return;const max=clamp(s.maxUses,1,99);s.usesLeft=clamp((s.usesLeft??max)+Number(b.dataset.d),0,max);write(col,c.id,{skills});re()}
     else if(b.dataset.itemdel){write(col,c.id,{items:(c.items||[]).filter(i=>i.id!==b.dataset.itemdel)});re()}
-    else if(b.dataset.act==='item-add'){if((c.items||[]).length>=300){toast('Limite de 300 itens.');return}write(col,c.id,{items:[...(c.items||[]),{id:uid(),name:'Novo item',qty:1,used:false,notes:'',image:''}]});re()}
+    else if(b.dataset.act==='item-add'){if((c.items||[]).length>=300){toast('Limite de 300 itens.');return}ui.invPage[c.id]=Math.floor((c.items||[]).length/INV_POR);write(col,c.id,{items:[...(c.items||[]),{id:uid(),name:'Novo item',qty:1,used:false,notes:'',image:''}]});re()}
     else if(!x.m)return;
     else if(b.dataset.itemimgdel){write(col,c.id,{items:(c.items||[]).map(i=>i.id===b.dataset.itemimgdel?{...i,image:''}:i)});re()}
     else if(b.dataset.fxdel){write(col,c.id,{effects:(c.effects||[]).filter(f=>f.id!==b.dataset.fxdel)});re()}
