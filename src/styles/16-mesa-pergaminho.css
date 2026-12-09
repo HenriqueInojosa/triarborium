@@ -151,9 +151,12 @@ body.pmode #sheet .stat span{font:14px var(--pg-fell);color:var(--pg-ink2)}
 body.pmode #sheet .stat b{font:400 40px/1.05 var(--pg-fell);color:var(--pg-ink);text-shadow:0 1px 0 rgba(255,248,225,.6)}
 body.pmode #sheet .stat small{font:15px var(--pg-fell);color:var(--pg-ink2)}
 body.pmode #sheet .stat input{font:400 30px var(--pg-fell);width:64px}
-body.pmode #sheet .stat-roll{display:flex;align-items:center;gap:4px;min-height:30px;padding:0 8px;font:15px var(--pg-fell);color:#f6e3c2;text-shadow:0 -1px 0 rgba(0,0,0,.7);border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 20px stretch;background:none;filter:var(--sh-pds);cursor:pointer}
-body.pmode #sheet .stat-roll .sr-ic{font-size:0;width:13px;height:13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f6e3c2' stroke-width='2'%3E%3Cpath d='M12 2l9 5v10l-9 5l-9-5V7z'/%3E%3Cpath d='M12 2v20M3 7l9 5l9-5'/%3E%3C/svg%3E") center/contain no-repeat}
-body.pmode #sheet .stat-roll:hover{filter:brightness(1.1) var(--sh-pds)}
+/* botão de rolar o atributo: o mesmo d20 desenhado da mesa de dados (die-20.webp), com o modificador a tinta ao lado */
+body.pmode #sheet .stat-roll{display:flex;align-items:center;gap:5px;min-height:36px;padding:0 4px;font:400 18px var(--pg-fell);color:var(--pg-ink);text-shadow:0 1px 0 rgba(255,248,225,.6);border:0;border-radius:0;background:none;box-shadow:none;filter:none;cursor:pointer}
+body.pmode #sheet .stat-roll .sr-ic{font-size:0;width:34px;height:34px;flex:none;background:url(/assets/mesa/die-20.webp) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(60,35,10,.35));transition:transform .15s}
+body.pmode #sheet .stat-roll:hover{filter:none;background:none}
+body.pmode #sheet .stat-roll:hover .sr-ic{transform:translateY(-2px) rotate(-4deg)}
+@media (prefers-reduced-motion:reduce){body.pmode #sheet .stat-roll .sr-ic{transition:none}}
 body.pmode #sheet .res{background:none;border:0;border-radius:0;padding:2px 0 12px;border-bottom:1px solid transparent;border-image:var(--rule) 1;gap:12px}
 body.pmode #sheet .res:last-child{border-bottom:0;border-image:none;padding-bottom:0}
 body.pmode #sheet .res .lbl{display:flex;align-items:center;gap:12px;font:19px var(--pg-fell);color:var(--pg-ink)}
