@@ -97,12 +97,11 @@ function renderAcct(){
   const h=(S.unlocked?'<button class="btn sm" data-master-lock title="Sair do modo mestre neste aparelho">Sair do mestre</button>':'')+(S.me&&!S.me.anon?'<button class="btn sm" data-logout title="Sair da conta Google">Sair da conta</button>':'');
   const el=$('acct');if(el&&el._h!==h){el._h=h;el.innerHTML=h}
 }
-/* ---------- tema Pergaminho: cartão do herói na mesa do jogador (retrato, placa com nome e sanidade, emblema e CA) ---------- */
+/* ---------- tema Pergaminho: cartão do personagem na mesa do jogador (retrato, placa com nome e sanidade, emblema e CA) ---------- */
 const CLS_EMB=[['demon','demonio'],['cavaleiro','cavaleiro'],['bruxo','bruxo'],['cacador','cacador'],['evocador','evocador'],['guerreiro','guerreiro'],['ladino','ladino'],['mago','mago'],['monge','monge'],['paladino','paladino'],['sacerdote','sacerdote'],['xama','xama']];
 export const embOf=cls=>{const k=String(cls||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();const m=CLS_EMB.find(([w])=>k.includes(w));return '/assets/mesa/'+(m?'cls-'+m[1]:'leaf-gold')+'.webp'};
 const sanState=v=>v<=0?'ruptura':v<=25?'crítico':v<=50?'abalado':'estável';
 const ICON={
-  star:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="6"/><path d="M12 1l2 9l9 2l-9 2l-2 9l-2-9l-9-2l9-2z" fill="currentColor" fill-opacity=".25"/></svg>',
   mind:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21c-5-3-8-7-8-11a8 8 0 0 1 16 0c0 4-3 8-8 11z"/><path d="M9 10a3 3 0 1 1 3 3v2"/></svg>',
   insp:'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.6 5.6l6 .7l-4.5 4.1l1.2 6L12 16.4L6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
   leaf:'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19c0-8 6-14 14-14c0 8-6 14-14 14z"/><path d="M5 19l8-8"/></svg>',
@@ -110,9 +109,8 @@ const ICON={
 function heroHTML(c,dead,rup){
   const san=clamp(sanOf(c),0,100),fx=c.effects||[],cls=c.cls||'Aventureiro';
   const fxTxt=fx.length?fx.map(e=>esc(e.label)).join(' · '):'Nenhum efeito ativo';
-  return `<div class="pp-label"><i>01</i><span>Herói</span></div>
-  <div class="pp-hero">
-    <div class="pp-card"><span class="pp-pin" aria-hidden="true"></span><span class="pp-star">${ICON.star}</span><div class="scene-frame">${pic(c)}</div><b class="pp-cls">${esc(cls)}</b></div>
+  return `<div class="pp-hero">
+    <div class="pp-card"><span class="pp-pin" aria-hidden="true"></span><div class="pp-label"><i>01</i><span>Personagem</span></div><div class="scene-frame">${pic(c)}</div><b class="pp-cls">${esc(cls)}</b></div>
     <div class="pp-main">
       <div class="pp-row">
         <div class="pp-plate"><div class="pp-txt"><h3>${esc(c.name||'')}</h3><p>${esc(cls)}</p>${dead?'<p class="pp-state">☠ Morto</p>':rup?'<p class="pp-state">Em ruptura</p>':''}</div>

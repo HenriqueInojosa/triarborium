@@ -3,7 +3,7 @@ import { STATS, clamp, esc, mod, store, toast, uid } from './util.js';
 import { S, SHOW_HP, ui } from './estado.js';
 import { blob, pic } from './imagens.js';
 import { find, remove, write, writeLater } from './banco.js';
-import { embOf, myPub, renderLive, renderRoster } from './jogador.js';
+import { myPub, renderLive, renderRoster } from './jogador.js';
 import { ov, setOv } from './overlays.js';
 import { canRollFor, exprOf, sheetRoll, skillParse } from './dados.js';
 import { applyRupt, ruptHTML, ruptureRoll } from './ruptura.js';
@@ -103,7 +103,7 @@ export function sheetHTML(c,o){
   const tabs=[['sheet','Ficha'],['skills','Habilidades'],['inv','Inventário'],['hist','Background'],['notes','Anotações']];
   return `<div class="hero">${pic(c,'portrait')}<div class="grow"><h3>${esc(c.name)}</h3><div class="cls">${esc(c.cls||(o.npc?'NPC':'Aventureiro'))}${c.updatedAt?` · atualizado ${new Date(c.updatedAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:''}</div></div>
     ${o.npc||o.desk?'':`<button class="btn" data-act="mine">${c.id===ui.mine?'★ Meu personagem':'☆ Este é meu personagem'}</button>`}</div>
-    ${o.desk?`<div class="pfx" aria-hidden="true"><div class="pbody"></div><div class="ptab"></div></div><div class="pg-rib" aria-hidden="true"><img src="${embOf(c.cls)}" alt=""></div>`:''}<nav class="tabs">${tabs.map(([k,n])=>`<button class="${k===tab?'active':''}" data-tab="${k}">${n}</button>`).join('')}</nav>${body}
+    ${o.desk?`<div class="pfx" aria-hidden="true"><div class="pbody"></div><div class="ptab"></div></div>`:''}<nav class="tabs">${tabs.map(([k,n])=>`<button class="${k===tab?'active':''}" data-tab="${k}">${n}</button>`).join('')}</nav>${body}
     ${edit?'':'<p class="hint">Você está vendo em modo leitura. Para editar, peça ao mestre acesso de Colaborador.</p>'}`;
 }
 /* sheet event wiring, shared by the player sheet and the NPC sheet */

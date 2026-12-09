@@ -1,0 +1,214 @@
+From 44a2fb141f78686f22aa2fa50cb98b5469aa3c12 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 13:42:05 +0000
+Subject: [PATCH] Live do VDO.Ninja: aba Live do mestre e painel Ao vivo para
+ os jogadores
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011hewSspMKiUFAqHTGQWGAX
+---
+ index.html                |  3 +-
+ src/live.js               | 91 +++++++++++++++++++++++++++++++++++++++
+ src/main.js               |  3 +-
+ src/mestre.js             |  7 ++-
+ src/styles/06-ao-vivo.css | 17 ++++++++
+ 5 files changed, 118 insertions(+), 3 deletions(-)
+ create mode 100644 src/live.js
+
+diff --git a/index.html b/index.html
+index 0fa1251..3ac5e94 100644
+--- a/index.html
++++ b/index.html
+@@ -19,6 +19,7 @@
+ 
+   <section id="groupView" style="display:flex;flex-direction:column;gap:16px">
+     <div class="myhud" id="myHud" hidden><div class="obs-preview"></div></div>
++    <div class="live-stream" id="liveStream" hidden></div>
+     <div class="livebar" id="livebar"></div>
+     <section class="panel sheet" id="playerView" hidden></section>
+     <div class="panel playerbar" id="playerBar" hidden></div>
+@@ -44,7 +45,7 @@
+       <p class="err" id="pwErr"></p>
+     </div>
+     <div id="desk" hidden style="display:flex;flex-direction:column;gap:16px">
+-      <nav class="panel mtabs" id="mtabs"><button class="tab active" data-mtab="over">Visão Geral</button><button class="tab" data-mtab="scene">Em cena</button><button class="tab" data-mtab="players">Jogadores</button><button class="tab" data-mtab="init">Iniciativa</button><button class="tab" data-mtab="npcs">NPCs</button><button class="tab" data-mtab="refs">Referências</button><button class="tab" data-mtab="arch">Arquivo do Mestre</button><button class="tab" data-mtab="obs">Overlays (OBS)</button><button class="tab" data-mtab="msgs">Mensagens <b class="badge" id="msgTabBadge" hidden></b></button><button class="tab" data-mtab="notes">Notas</button><span class="grow"></span><button class="btn sm" id="lockBtn" hidden>Sair do mestre</button></nav>
++      <nav class="panel mtabs" id="mtabs"><button class="tab active" data-mtab="over">Visão Geral</button><button class="tab" data-mtab="scene">Em cena</button><button class="tab" data-mtab="players">Jogadores</button><button class="tab" data-mtab="init">Iniciativa</button><button class="tab" data-mtab="npcs">NPCs</button><button class="tab" data-mtab="refs">Referências</button><button class="tab" data-mtab="arch">Arquivo do Mestre</button><button class="tab" data-mtab="obs">Overlays (OBS)</button><button class="tab" data-mtab="live">Live</button><button class="tab" data-mtab="msgs">Mensagens <b class="badge" id="msgTabBadge" hidden></b></button><button class="tab" data-mtab="notes">Notas</button><span class="grow"></span><button class="btn sm" id="lockBtn" hidden>Sair do mestre</button></nav>
+       <div id="mbody"></div>
+     </div>
+   </section>
+diff --git a/src/live.js b/src/live.js
+new file mode 100644
+index 0000000..e869773
+--- /dev/null
++++ b/src/live.js
+@@ -0,0 +1,91 @@
++/* Live do VDO.Ninja: o mestre cola o link na aba "Live" da Área do Mestre e os jogadores assistem no topo da aba Grupo.
++   Fica em session/live.stream = {url, on}. Só links de VISUALIZAÇÃO são aceitos: um link de envio (push) vira link de
++   visualização, e links de diretor ou de sala sem "view"/"scene" são recusados, para nenhum jogador abrir a câmera sem querer. */
++import { $, esc, store, toast } from './util.js';
++import { S, ui } from './estado.js';
++import { write } from './banco.js';
++
++const HOSTS=/(^|\.)(vdo\.ninja|obs\.ninja)$/i;
++const first=(p,keys)=>{for(const k of keys)if(p.has(k))return p.get(k)||'';return null};
++
++/* recebe o que o mestre colou e devolve {url} pronto para o iframe dos jogadores, ou {err} explicando o problema */
++export function viewerUrl(input){
++  let s=String(input||'').trim();
++  if(!s)return {err:'Cole o link do VDO.Ninja.'};
++  /* só o ID da transmissão (ex.: abc123): monta o link de visualização */
++  if(/^[\w-]{1,80}$/.test(s))return {url:'https://vdo.ninja/?view='+encodeURIComponent(s)};
++  if(!/^https?:\/\//i.test(s))s='https://'+s;
++  let u;try{u=new URL(s)}catch(e){return {err:'Esse link não parece válido.'}}
++  if(!HOSTS.test(u.hostname))return {err:'O link precisa ser do VDO.Ninja (vdo.ninja).'};
++  u.protocol='https:';
++  const p=u.searchParams;
++  if(first(p,['director','dir'])!==null)return {err:'Esse é o link do diretor. Use o link de visualização (o que tem "view=" ou "scene=").'};
++  const view=first(p,['view','v','pull']),scene=first(p,['scene','scn']),room=first(p,['room','r','roomid']),push=first(p,['push','id','permaid']);
++  if(view===null&&scene===null){
++    if(push){/* link de quem transmite: troca pelo link de quem assiste, mantendo a senha se houver */
++      const out=new URL('https://'+u.hostname+u.pathname);out.searchParams.set('view',push);
++      for(const k of ['password','pw','audience','room','r'])if(p.has(k))out.searchParams.set(k,p.get(k));
++      return {url:out.toString(),converted:true};
++    }
++    if(room!==null)return {err:'Esse é o link para entrar na sala (ele abre a câmera de quem clicar). Use o link de visualização ("view=" ou "scene=").'};
++    return {err:'Não achei o ID da transmissão no link. Use o link que tem "view=".'};
++  }
++  /* link de visualização: tira qualquer parâmetro de envio por segurança */
++  for(const k of ['push','id','permaid','webcam','screenshare','director','dir'])p.delete(k);
++  return {url:u.toString()};
++}
++
++const stream=()=>S.live.stream||{};
++const hiddenKey='tri-live-oculta';
++
++/* ---------- jogadores: painel no topo da aba Grupo ---------- */
++export function renderStream(){
++  const box=$('liveStream');if(!box)return;
++  const st=stream(),v=st.on&&st.url?viewerUrl(st.url):{},url=v.url||'',hide=store.get(hiddenKey)===url&&!!url;
++  const key=url+'|'+hide;if(box._k===key)return;box._k=key;
++  box.hidden=!url;
++  if(!url){box.innerHTML='';return}
++  box.innerHTML=`<div class="panel stream${hide?' closed':''}">
++    <div class="stream-head"><h2><span class="rec" aria-hidden="true"></span>Ao vivo</h2>
++      <div class="row"><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Abrir em outra aba</a><button class="btn sm" data-stream-toggle>${hide?'Mostrar':'Ocultar'}</button></div></div>
++    ${hide?'':`<div class="stream-frame"><iframe src="${esc(url)}" title="Transmissão ao vivo" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="no-referrer"></iframe></div>
++    <p class="hint">Se o vídeo ficar parado ou sem som, clique nele uma vez.</p>`}
++  </div>`;
++}
++document.addEventListener('click',e=>{
++  if(!e.target.closest('#liveStream [data-stream-toggle]'))return;
++  const st=stream(),url=(viewerUrl(st.url).url)||'';
++  store.set(hiddenKey,store.get(hiddenKey)===url?null:url);renderStream();
++});
++
++/* ---------- mestre: aba "Live" ---------- */
++let testing=false;
++export function liveTabHTML(){
++  const st=stream(),v=st.url?viewerUrl(st.url):{};
++  const status=!st.url?'Nenhum link configurado.':v.err?'O link salvo tem um problema: '+v.err:st.on?'Os jogadores estão vendo a live no topo da aba Grupo.':'A live está desligada para os jogadores.';
++  return `<div class="panel sheet live-desk"><h2>Live (VDO.Ninja)</h2>
++    ${S.canWrite?'':'<div class="notice">Você está só como Visualizador: dá para ver, mas as mudanças não salvam.</div>'}
++    <p class="hint">No VDO.Ninja, comece a transmitir e copie o link de <b>visualização</b> (o que tem <code>?view=</code>). Pode colar também o seu link de envio (<code>?push=</code>): o site troca para o de visualização. Nunca use o link de diretor.</p>
++    <form class="live-form" data-liveform><label class="field">Link do VDO.Ninja<input id="liveUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://vdo.ninja/?view=…" value="${esc(st.url||'')}"></label>
++      <button class="btn gold" type="submit">Salvar link</button></form>
++    ${v.url&&v.url!==st.url?`<div class="field"><b style="color:var(--ink)">Link que os jogadores vão abrir</b><div class="linkrow"><code>${esc(v.url)}</code></div></div>`:''}
++    <label class="row lbl"><input type="checkbox" id="liveOn" ${st.on?'checked':''} ${v.url?'':'disabled'}> Mostrar a live para os jogadores</label>
++    <p class="hint live-status${st.on&&v.url?' on':''}">${esc(status)}</p>
++    ${v.url?`<div class="row"><button class="btn" data-live-test>${testing?'Fechar teste':'Testar aqui'}</button><span class="hint">O teste toca o áudio da live: se for você transmitindo, abaixe o volume para não dar eco.</span></div>`:''}
++    ${v.url&&testing?`<div class="stream-frame"><iframe src="${esc(v.url)}" title="Teste da live" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="no-referrer"></iframe></div>`:''}
++  </div>`;
++}
++function saveUrl(rerender){
++  const inp=$('liveUrl');if(!inp)return;const val=inp.value.trim().slice(0,1000);
++  if(!val){write('session','live',{stream:{url:'',on:false}});testing=false;toast('Link removido. A live saiu da tela dos jogadores.');rerender();renderStream();return}
++  const v=viewerUrl(val);if(v.err){toast(v.err);return}
++  write('session','live',{stream:{...stream(),url:val}});
++  toast(v.converted?'Link salvo. Troquei o link de envio pelo de visualização.':'Link salvo.');rerender();renderStream();
++}
++export function wireLiveTab(mb,rerender){
++  mb.addEventListener('submit',e=>{if(!S.unlocked||ui.mtab!=='live'||!e.target.matches('[data-liveform]'))return;e.preventDefault();saveUrl(rerender)});
++  mb.addEventListener('change',e=>{if(!S.unlocked||ui.mtab!=='live'||e.target.id!=='liveOn')return;
++    const on=e.target.checked;write('session','live',{stream:{...stream(),on}});toast(on?'Live ligada para os jogadores.':'Live desligada para os jogadores.');rerender();renderStream()});
++  mb.addEventListener('click',e=>{if(!S.unlocked||ui.mtab!=='live')return;if(e.target.closest('[data-live-test]')){testing=!testing;rerender()}});
++}
++export const leaveLiveTab=()=>{testing=false};
+diff --git a/src/main.js b/src/main.js
+index 6f381c4..71d79a9 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -8,6 +8,7 @@ import { ensurePublic, hideOwnerNames, tryPassword, unlock } from './acesso.js';
+ import { bootObs, obsMode } from './overlays.js';
+ import { watchRolls } from './dados.js';
+ import { pruneScene, render } from './app.js';
++import { renderStream } from './live.js';
+ 
+ if(!obsMode){document.body.insertAdjacentHTML('afterbegin',`<div class="kz-backdrop" aria-hidden="true"><div class="kz-sky"></div><div class="kz-tower"></div>${SIGIL}<canvas class="kz-motes"></canvas></div>`);startMotes(document.querySelector('.kz-backdrop'))}
+ render();
+@@ -26,5 +27,5 @@ render();
+   },err=>{clearTimeout(timer);setStatus('warn','Conexão perdida, recarregue a página')});
+   const saved=store.get('tri-mestre',sessionStorage);if(saved&&await tryPassword(saved))unlock(saved);
+   render();
+-  S.db.doc('session/live').onSnapshot(s=>{if(s.exists)S.live=structuredClone(s.data());if(!s.metadata.fromCache){S.liveLoaded=true;pruneScene()}if(!S.live.initiative)S.live.initiative={entries:[],round:1,turn:0};combatAlerts();renderLive();if(S.unlocked&&['init','refs','over','obs','players','scene'].includes(ui.mtab))renderDesk(false);if(S.unlocked)renderSheet(false)},()=>{});
++  S.db.doc('session/live').onSnapshot(s=>{if(s.exists)S.live=structuredClone(s.data());if(!s.metadata.fromCache){S.liveLoaded=true;pruneScene()}if(!S.live.initiative)S.live.initiative={entries:[],round:1,turn:0};combatAlerts();renderLive();renderStream();if(S.unlocked&&['init','refs','over','obs','players','scene'].includes(ui.mtab))renderDesk(false);if(S.unlocked)renderSheet(false)},()=>{});
+ })();
+diff --git a/src/mestre.js b/src/mestre.js
+index 493797d..5b76dfd 100644
+--- a/src/mestre.js
++++ b/src/mestre.js
+@@ -10,6 +10,7 @@ import { ownerBox, setView } from './acesso.js';
+ import { ARTIFACT_URL, HUD_W, obsTabHTML, ov, setOv } from './overlays.js';
+ import { placeTray, renderDice, rnd, statMod } from './dados.js';
+ import { isDead } from './ruptura.js';
++import { leaveLiveTab, liveTabHTML, wireLiveTab } from './live.js';
+ 
+ /* ---------- master desk ---------- */
+ export const curNpc=()=>find('mnpcs',ui.npcSel);
+@@ -89,6 +90,9 @@ export function renderDesk(force){
+   }
+   if(ui.mtab==='scene')h=sceneTabHTML();
+   if(ui.mtab==='obs')h=obsTabHTML();
++  if(ui.mtab==='live')h=liveTabHTML();
++  /* the Live tab can hold a test iframe: only rebuild it when something actually changed, or the video restarts */
++  if(ui.mtab==='live'&&el._live===h&&!force)return;el._live=ui.mtab==='live'?h:null;
+   if(force)setHTML(el,h);else paint(el,h);
+   if(ui.mtab==='players'){placeTray();renderDice()}else placeTray();
+   scalePreview();
+@@ -138,7 +142,8 @@ addEventListener('resize',scalePreview);
+ if(window.ResizeObserver){const ro=new ResizeObserver(()=>scalePreview());const hp=document.querySelector('#myHud .obs-preview');if(hp)ro.observe(hp);addEventListener('load',scalePreview)}
+ wireSheet($('mbody'),()=>ui.mtab==='npcs'?{col:'mnpcs',c:curNpc(),m:true,edit:true,setTab:t=>ui.npcTab=t,rerender:()=>renderDesk(true)}
+   :ui.mtab==='players'?{col:'chars',c:find('chars',ui.mpSel),m:S.canWrite,edit:S.canWrite,setTab:t=>ui.mpTab=t,rerender:()=>renderDesk(true)}:null);
+-$('mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-mtab]');if(b){ui.mtab=b.dataset.mtab;ui.confirm=null;renderDesk(true)}});
++wireLiveTab($('mbody'),()=>renderDesk(true));
++$('mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-mtab]');if(b){if(ui.mtab==='live'&&b.dataset.mtab!=='live')leaveLiveTab();ui.mtab=b.dataset.mtab;ui.confirm=null;renderDesk(true)}});
+ $('mbody').addEventListener('click',async e=>{
+   const b=e.target.closest('button');if(!b||!S.unlocked)return;const d=b.dataset;
+   if(d.copy){const v=d.copy;navigator.clipboard.writeText(v).then(()=>toast('Link copiado.'),()=>{const c=b.previousElementSibling;const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selecionei o link: copie com Ctrl+C.')});return}
+diff --git a/src/styles/06-ao-vivo.css b/src/styles/06-ao-vivo.css
+index 63a9b80..00a7c4a 100644
+--- a/src/styles/06-ao-vivo.css
++++ b/src/styles/06-ao-vivo.css
+@@ -9,3 +9,20 @@
+ .reveal{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;padding:14px;align-items:center}
+ .reveal img{width:100%;max-height:340px;object-fit:contain;border-radius:6px;background:#0005}
+ .reveal h3{font:700 24px var(--display);color:var(--gold2);margin:0 0 6px}
++/* live do VDO.Ninja (topo da aba Grupo e teste na aba Live do mestre) */
++.live-stream[hidden]{display:none}
++.stream{display:flex;flex-direction:column;gap:10px;padding:12px 14px}
++.stream-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
++.stream-head h2{display:flex;align-items:center;gap:8px;margin:0}
++.stream .rec{width:10px;height:10px;border-radius:50%;background:#e0453a;box-shadow:0 0 0 0 #e0453a88;animation:rec-pulse 1.8s infinite}
++.stream.closed .rec{animation:none;opacity:.6}
++@keyframes rec-pulse{70%{box-shadow:0 0 0 8px #e0453a00}100%{box-shadow:0 0 0 0 #e0453a00}}
++.stream-frame{position:relative;width:100%;max-width:calc(72vh*16/9);margin:0 auto;aspect-ratio:16/9;background:#000;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
++.stream-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
++.stream .hint{margin:0}
++.live-desk{display:flex;flex-direction:column;gap:12px}
++.live-form{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
++.live-form .field{flex:1;min-width:220px}
++.live-form input{width:100%}
++.live-status.on{color:var(--gold2)}
++@media (prefers-reduced-motion:reduce){.stream .rec{animation:none}}
+-- 
+2.43.0
+

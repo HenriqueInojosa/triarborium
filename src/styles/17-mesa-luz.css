@@ -11,12 +11,13 @@ canvas.mesa-luz{position:fixed;inset:0;width:100%;height:100%;z-index:15;pointer
 .lampiao:hover{transform:translateY(-2px)}
 .lampiao:active{transform:translateY(0) rotate(-2deg)}
 .lampiao:focus-visible{outline:2px solid #f6e3c2;outline-offset:4px;border-radius:6px}
-body.pmode.com-lampiao .brand{padding-left:128px}
-body.pmode.com-lampiao .pp-label{padding-left:118px}
+body.pmode.com-lampiao .brand{margin-left:128px;max-width:calc(100% - 128px)}
+/* o pé do lampião desce um pouco abaixo do cabeçalho: o cartão do personagem começa depois dele */
+body.pmode.com-lampiao .pportrait{padding-top:40px}
 @media (max-width:999px){
   .lampiao{scale:.62;transform-origin:top right}
-  body.pmode.com-lampiao .brand{padding-left:0;padding-right:58px}
-  body.pmode.com-lampiao .pp-label{padding-left:0}
+  body.pmode.com-lampiao .brand{margin-left:0;margin-right:58px;max-width:calc(100% - 58px)}
+  body.pmode.com-lampiao .pportrait{padding-top:0}
 }
 @media (prefers-reduced-motion:reduce){.lampiao,.lampiao-img{transition:none}}
 /* com a luz ligada, as sombras grandes e fixas da prancheta dão lugar às sombras calculadas pela luz;
@@ -29,14 +30,22 @@ body.pmode.luz-ativa{
 }
 /* folhas arrastáveis (src/luz/arrastar.js) */
 body.pmode .pp-card{translate:var(--mv-retrato,0 0)}
-body.pmode .pp-card,body.pmode #sheetLayout,body.pmode #diceTray,body.pmode #dSeats>div{transition:scale .15s ease-out}
+body.pmode .pp-card,body.pmode #sheetLayout,body.pmode #diceTray{transition:scale .15s ease-out}
 body.pmode .erguida{position:relative;z-index:12!important;scale:1.012;cursor:grabbing}
-body.pmode #dSeats>div:has(.erguida){position:relative;z-index:12}
 body.pmode.arrastando,body.pmode.arrastando *{cursor:grabbing!important;user-select:none}
 body.pmode .voltando{transition:translate .4s cubic-bezier(.2,.8,.2,1),scale .15s!important}
 body.pmode img{-webkit-user-drag:none}
 @media (prefers-reduced-motion:reduce){body.pmode .erguida{scale:1}body.pmode .voltando{transition:none!important}}
 body.pmode .voltando .pp-card{transition:translate .4s cubic-bezier(.2,.8,.2,1)}
+/* botão "Arrumar a mesa" no cabeçalho: devolve todas as folhas ao lugar */
+.mesa-arrumar{display:none}
+body.pmode header.top .mesa-arrumar{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;cursor:pointer;
+  border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 18px stretch;background:none;box-shadow:none;filter:var(--sh-pds);
+  font:400 17px var(--pg-sc);letter-spacing:.06em;color:#e2cfa6;text-shadow:0 -1px 0 rgba(0,0,0,.7);transition:color .2s,opacity .2s}
+body.pmode header.top .mesa-arrumar>span{width:18px;height:18px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2cfa6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 2.4-5.7'/%3E%3Cpath d='M4 3v5h5'/%3E%3C/svg%3E") center/contain no-repeat}
+body.pmode header.top .mesa-arrumar:hover:not(:disabled){color:#fff}
+body.pmode header.top .mesa-arrumar:focus-visible{outline:2px solid #f6e3c2;outline-offset:3px}
+body.pmode header.top .mesa-arrumar:disabled{opacity:.45;cursor:default}
 /* ajuste da qualidade da luz, ao lado do lampião */
 .luz-ajuste{position:absolute;left:128px;bottom:-16px;z-index:16}
 .luz-ajuste .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

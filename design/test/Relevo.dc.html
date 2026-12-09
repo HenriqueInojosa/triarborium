@@ -51,6 +51,7 @@ a{color:#e8dcc2}a:hover{color:#fff}
 .tuck::before{content:"";position:absolute;top:-4px;left:-6px;right:-6px;height:6px;border-radius:3px;background:rgba(40,22,8,.78);box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 1px 0 rgba(255,246,222,.55)}
 .tuck::after{content:"";position:absolute;top:0;left:0;right:0;height:18px;background:linear-gradient(rgba(20,8,2,.55),rgba(20,8,2,0))}
 .bd{position:relative}.candle{position:absolute;inset:0;z-index:50;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(ellipse 70% 55% at 10% 0%,rgba(255,214,150,.6),rgba(255,214,150,0) 72%),linear-gradient(135deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.42))}
+.scr{position:relative;box-sizing:border-box;border-style:solid;border-color:transparent;border-width:0 89px;border-image:url(/_blob/c735d4529db8042409598e192f45f80e) 0 230 fill / 0 89px stretch;filter:drop-shadow(1px 2px 1px rgba(20,10,2,.5)) drop-shadow(6px 12px 12px rgba(0,0,0,.45))}
 </style>
 </helmet>
 <div class="bd" style="min-height: 1280px; box-sizing: border-box; padding: 26px 30px 60px">
@@ -58,12 +59,10 @@ a{color:#e8dcc2}a:hover{color:#fff}
 
 <header style="display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
-<div style="display: flex; align-items: center; gap: 14px">
-<div class="seal" style="width: 70px; height: 70px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 40 40" fill="none" stroke="rgba(40,6,4,.85)" stroke-width="2.4"><path d="M20 5c6 6 6 14 0 20c-6-6-6-14 0-20z"></path><path d="M7 28c2-8 9-12 17-10c-2 8-9 12-17 10z"></path><path d="M33 28c-2-8-9-12-17-10c2 8 9 12 17 10z"></path></svg></div>
-<div>
-<div class="sc dk" style="font-size: 40px; line-height: 1; color: #f1e3c4">Triarborium <span class="fe" style="font-style: italic; font-size: 30px; color: #cdb48a">· Grupo</span></div>
-<div class="fe" style="font-style: italic; font-size: 16px; color: #d2c3a3; margin-top: 4px">Crônicas da mesa, escritas à mão</div>
-</div>
+<div class="scr" style="width: min(700px, 100%); height: 140px; display: flex; align-items: center; padding: 4px 26px 0 104px">
+<div class="rib" style="position: absolute; left: 16px; top: 14px; width: 40px; height: 172px"></div>
+<div class="seal" style="position: absolute; left: -12px; top: 22px; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="rgba(40,6,4,.85)" stroke-width="2.4"><path d="M20 5c6 6 6 14 0 20c-6-6-6-14 0-20z"></path><path d="M7 28c2-8 9-12 17-10c-2 8-9 12-17 10z"></path><path d="M33 28c-2-8-9-12-17-10c2 8 9 12 17 10z"></path></svg></div>
+<h1 class="sc" style="margin: 0; font-weight: 400; font-size: 56px; line-height: 1; letter-spacing: .05em; color: #3b2412; text-shadow: 0 1px 0 rgba(255,240,205,.55), 0 -1px 0 rgba(60,30,10,.25)">Triarborium</h1>
 </div>
 <nav style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
 <a href="#" class="pp sc" style="text-decoration: none; padding: 8px 16px; font-size: 17px; color: #3a2a1a">Grupo</a>
@@ -91,7 +90,7 @@ a{color:#e8dcc2}a:hover{color:#fff}
 <div style="display: flex; gap: 8px; align-items: stretch">
 <div class="pd" style="flex: 1; min-width: 0; padding: 12px 18px 16px 26px; display: flex; flex-direction: column; gap: 12px">
 <div>
-<h1 class="fe dk" style="margin: 0; font-size: 50px; font-weight: 400; line-height: 1; color: #f4e6c8">Bjarki</h1>
+<h2 class="fe dk" style="margin: 0; font-size: 50px; font-weight: 400; line-height: 1; color: #f4e6c8">Bjarki</h2>
 <div class="fe" style="font-size: 17px; color: #c8b691; margin-top: 4px; font-style: italic">Druida</div>
 </div>
 <div style="display: flex; align-items: center; gap: 10px">

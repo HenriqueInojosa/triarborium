@@ -4,12 +4,16 @@
    assim o navegador só recompõe as camadas, sem recalcular o estilo nem o layout da página a cada quadro.
    Só anima enquanto o mouse ainda está "chegando" na posição nova; parado, não gasta nada. */
 const MOUSE_X = 18, MOUSE_Y = 12, ROLAGEM = 0.15;
+/* sobra da camada de madeira fora da tela (inset:-40px no CSS), menos uma margem: a camada nunca passa
+   disso, senão a borda dela aparece numa página longa (a rolagem sozinha passaria de 40px). */
+const FOLGA = 36;
+const lim = v => Math.max(-FOLGA, Math.min(FOLGA, v)).toFixed(2);
 const reduz = matchMedia('(prefers-reduced-motion: reduce)');
 let ligado = false, camadas = [], alvoX = 0, alvoY = 0, x = 0, y = 0, sy = 0, quadro = 0;
 
 function aplicar() {
   for (const c of camadas) c.el.style.transform =
-    `translate3d(${(-x * c.prof * MOUSE_X).toFixed(2)}px,${(-y * c.prof * MOUSE_Y - sy * c.prof * ROLAGEM).toFixed(2)}px,0)`;
+    `translate3d(${lim(-x * c.prof * MOUSE_X)}px,${lim(-y * c.prof * MOUSE_Y - sy * c.prof * ROLAGEM)}px,0)`;
 }
 function animar() {
   x += (alvoX - x) * 0.08; y += (alvoY - y) * 0.08;

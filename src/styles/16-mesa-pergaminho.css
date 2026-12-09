@@ -39,12 +39,26 @@ body.pmode header.top::after{content:"";position:absolute;left:0;right:0;bottom:
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14' viewBox='0 0 60 14' fill='none' stroke='%23cdb48a' stroke-width='1.2'%3E%3Cpath d='M30 1l6 6l-6 6l-6-6z'/%3E%3Cpath d='M2 7h18M40 7h18'/%3E%3Ccircle cx='30' cy='7' r='1.5' fill='%23cdb48a'/%3E%3C/svg%3E") center/60px 14px no-repeat,
     linear-gradient(90deg,rgba(225,205,165,0),rgba(225,205,165,.45)) left center/calc(50% - 40px) 1px no-repeat,
     linear-gradient(90deg,rgba(225,205,165,.45),rgba(225,205,165,0)) right center/calc(50% - 40px) 1px no-repeat}
-body.pmode .brand{gap:14px}
+/* a marca é uma folha do mesmo papel do cartão do personagem e das fichas (sheet-b.webp), meio torta sobre a mesa,
+   lacrada com selo de cera e fita na borda esquerda, como uma carta.
+   --s escala o conjunto inteiro nas telas menores (1 = 600 × 116 px). */
+body.pmode .brand{--s:1;position:relative;box-sizing:border-box;flex:0 1 auto;width:calc(600px * var(--s));max-width:100%;min-width:0;min-height:calc(116px * var(--s));gap:0;
+  padding:calc(8px * var(--s)) calc(28px * var(--s)) calc(10px * var(--s)) calc(96px * var(--s));
+  border:10px solid transparent;border-image:url(/assets/mesa/sheet-b.webp) 130 fill / calc(34px * var(--s)) stretch;
+  transform:rotate(-.8deg);filter:var(--sh-slip)}
+body.pmode .brand::before{content:"";position:absolute;left:calc(6px * var(--s));top:calc(40px * var(--s));width:calc(36px * var(--s));height:calc(118px * var(--s));
+  background:url(/assets/mesa/ribbon2.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
 body.pmode .brand img{display:none}
-body.pmode .pg-seal{display:flex;align-items:center;justify-content:center;width:70px;height:70px;flex:none;background:url(/assets/mesa/seal2.webp) center/contain no-repeat}
-body.pmode .brand h1{font:400 40px/1 var(--pg-sc);letter-spacing:.06em;color:#f1e3c4;background:none;-webkit-background-clip:initial;background-clip:initial;filter:none;text-shadow:0 -1px 0 rgba(0,0,0,.85)}
-body.pmode .brand h1 .pg-sub{font:italic 30px var(--pg-fell);letter-spacing:0;color:#cdb48a}
-body.pmode .pg-tag{display:block;margin:4px 0 0;font:italic 16px var(--pg-fell);color:#d2c3a3}
+body.pmode .pg-seal{position:absolute;left:calc(-34px * var(--s));top:50%;margin-top:calc(-44px * var(--s));display:flex;align-items:center;justify-content:center;width:calc(88px * var(--s));height:calc(88px * var(--s));
+  background:url(/assets/mesa/seal2.webp) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+body.pmode .pg-seal svg{width:calc(36px * var(--s));height:calc(36px * var(--s))}
+body.pmode .brand>div{min-width:0}
+body.pmode .brand h1{font:400 calc(50px * var(--s))/1 var(--pg-sc);letter-spacing:.05em;color:var(--pg-ink);white-space:nowrap;background:none;-webkit-background-clip:initial;background-clip:initial;filter:none;
+  text-shadow:0 1px 0 rgba(255,248,225,.6)}
+body.pmode .brand h1 .pg-sub{display:none}
+/* subtítulo escrito à mão, separado do nome por um fio de tinta (o mesmo das fichas) */
+body.pmode .pg-tag{display:block;margin:calc(8px * var(--s)) 0 0;padding-top:calc(6px * var(--s));background:var(--rule) top/100% 1px no-repeat;
+  font:italic calc(17px * var(--s))/1.2 var(--pg-fell);color:var(--pg-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.pmode .top-right{gap:10px}
 body.pmode .views,body.pmode .status{background:none;border:0;padding:0;gap:10px;box-shadow:none}
 body.pmode .status{display:none}
@@ -59,10 +73,14 @@ body.pmode header.top .chat-fab .badge{position:absolute;top:-10px;right:-10px}
 body.pmode #acct .btn{border:0;border-image:none;filter:none;background:none;box-shadow:none;font:400 16px var(--pg-fell);letter-spacing:0;color:#e8dcc2;text-decoration:underline;text-underline-offset:4px;padding:10px 6px}
 body.pmode #acct .btn:hover{color:#fff;background:none}
 
-/* ---------- rótulos "01 Herói" / "02 Mesa de Dados" ---------- */
+/* ---------- rótulos "01 Personagem" / "02 Mesa de Dados": escritos dentro do próprio papel,
+   para acompanhar a folha quando ela é arrastada ---------- */
 body.pmode .pp-label,body.pmode #dHead h2{display:flex;align-items:baseline;gap:12px;margin:0;background:none;text-transform:none}
-body.pmode .pp-label i,body.pmode #dHead h2::before{font:italic 30px var(--pg-fell);letter-spacing:0;color:#cdb48a}
-body.pmode .pp-label span,body.pmode #dHead h2::after{font:400 17px var(--pg-sc);letter-spacing:.06em;color:#efe2c6;border-bottom:1px solid rgba(225,205,165,.45);padding-bottom:4px}
+body.pmode #dHead h2::before{font:italic 30px var(--pg-fell);letter-spacing:0;color:#cdb48a}
+body.pmode #dHead h2::after{font:400 17px var(--pg-sc);letter-spacing:.06em;color:#efe2c6;border-bottom:1px solid rgba(225,205,165,.45);padding-bottom:4px}
+body.pmode .pp-card .pp-label{align-self:stretch;justify-content:center;gap:7px;margin-top:4px}
+body.pmode .pp-card .pp-label i{font:italic 21px/1 var(--pg-fell);color:#6b4a1f}
+body.pmode .pp-card .pp-label span{font:400 14px/1 var(--pg-sc);letter-spacing:.04em;color:var(--pg-ink);text-shadow:0 1px 0 rgba(255,248,225,.6);border-bottom:1px solid rgba(80,52,25,.5);padding-bottom:3px}
 body.pmode #dHead h2{font-size:0}
 body.pmode #dHead h2::before{content:"02"}
 body.pmode #dHead h2::after{content:"Mesa de Dados"}
@@ -70,14 +88,13 @@ body.pmode #dHead h2::after{content:"Mesa de Dados"}
 body.pmode .dt-live{display:flex;align-items:center;gap:7px;font:400 14px var(--pg-sc);letter-spacing:.06em;color:#f6e3c2;padding:3px 10px;border:6px solid transparent;border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 20px stretch;filter:var(--sh-pds);text-shadow:0 -1px 0 rgba(0,0,0,.7);margin-left:auto}
 body.pmode .dt-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#ffcf9e;box-shadow:0 0 6px #ffb070}
 
-/* ---------- 01 · Herói ---------- */
+/* ---------- 01 · Personagem ---------- */
 body.pmode #myHud{display:block}
 body.pmode .pportrait{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:0}
 body.pmode .pp-hero{display:flex;align-items:flex-start}
 body.pmode .pp-card{box-sizing:content-box;width:150px;flex:none;position:relative;z-index:2;margin-right:-12px;transform:rotate(-1.2deg);padding:8px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--pg-ink);
   border:10px solid transparent;border-image:url(/assets/mesa/sheet-b.webp) 130 fill / 34px stretch;filter:var(--sh-slip)}
 body.pmode .pp-pin{box-sizing:content-box;position:absolute;top:-12px;left:50%;width:14px;height:20px;margin-left:-13px;border:6px solid transparent;border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 20px stretch;filter:var(--sh-pds)}
-body.pmode .pp-star{display:flex;color:#5a3d22}
 body.pmode .pp-card .scene-frame{box-sizing:content-box;width:112px;height:140px;aspect-ratio:auto;animation:none;border-radius:0;background:rgba(120,85,40,.1);border:1px solid rgba(80,52,25,.5);outline:1px solid rgba(80,52,25,.25);outline-offset:2px;box-shadow:inset 0 1px 5px rgba(60,35,10,.3);overflow:hidden;display:flex;align-items:center;justify-content:center}
 body.pmode .pp-card .scene-frame::before,body.pmode .pp-card .scene-frame::after{display:none}
 body.pmode .pp-card .scene-frame img{width:100%;height:100%;object-fit:cover;border:0;border-radius:0;filter:sepia(.25) contrast(1.05)}
@@ -110,7 +127,7 @@ body.pmode .pp-strip span+span{border-left:1px solid rgba(214,186,132,.25);font-
 body.pmode .pp-strip span.on{font-style:normal;color:#e2cfa6}
 
 /* ---------- a ficha: papel único com abas (filtro #paperfx: borda rasgada e queimada), duas folhas tortas por baixo ---------- */
-.pfx,.pg-rib{display:none}
+.pfx{display:none}
 body.pmode #sheetLayout{margin-top:8px}
 body.pmode #sheet{
   --ink:var(--pg-ink); --muted:var(--pg-ink2); --line:rgba(80,52,25,.45); --line2:rgba(80,52,25,.6); --inset:rgba(120,85,40,.1); --panel:rgba(120,85,40,.12); --panel2:transparent;
@@ -140,9 +157,6 @@ body.pmode #sheet:has(.tabs button:nth-child(2).active) .ptab{left:calc(24px + 1
 body.pmode #sheet:has(.tabs button:nth-child(3).active) .ptab{left:calc(24px + 2 * var(--tw));background-position:calc(-24px - 2 * var(--tw)) 0}
 body.pmode #sheet:has(.tabs button:nth-child(4).active) .ptab{left:calc(24px + 3 * var(--tw));background-position:calc(-24px - 3 * var(--tw)) 0}
 body.pmode #sheet:has(.tabs button:nth-child(5).active) .ptab{left:calc(24px + 4 * var(--tw));background-position:calc(-24px - 4 * var(--tw)) 0}
-/* fita com o emblema no canto da folha */
-body.pmode #sheet>.pg-rib{display:flex;position:absolute;top:52px;right:40px;z-index:3;box-sizing:border-box;width:46px;height:112px;justify-content:center;padding-top:46px;background:url(/assets/mesa/ribbon2.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));pointer-events:none}
-body.pmode #sheet>.pg-rib img{height:40px;width:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
 
 /* conteúdo da ficha em tinta sobre papel */
 body.pmode #sheet .grid2{gap:20px 28px}
@@ -203,9 +217,10 @@ body.pmode #sheet a{color:var(--pg-ox)}
 
 /* ---------- 02 · Mesa de Dados: tábua escura com bilhetes de papel ---------- */
 body.pmode #diceTray{--ink:var(--pg-ink);--muted:var(--pg-ink2);--line:rgba(80,52,25,.45);
-  position:relative;isolation:isolate;padding:74px 16px 14px!important;gap:22px;font-family:var(--pg-body)}
-body.pmode #diceTray::before{content:"";position:absolute;inset:56px 0 0 0;z-index:-1;border:12px solid transparent;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 30px stretch;filter:var(--sh-pd)}
-body.pmode #dHead{position:absolute;left:0;right:0;top:0;height:38px;align-items:baseline}
+  position:relative;isolation:isolate;padding:72px 16px 14px!important;gap:22px;font-family:var(--pg-body)}
+body.pmode #diceTray::before{content:"";position:absolute;inset:0;z-index:-1;border:12px solid transparent;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 30px stretch;filter:var(--sh-pd)}
+/* o título fica dentro da tábua (e vai junto quando ela é arrastada) */
+body.pmode #dHead{position:absolute;left:24px;right:24px;top:16px;height:38px;align-items:baseline}
 body.pmode #dHead .hint{color:#f0c9a8}
 body.pmode #dHead .btn{font:400 15px var(--pg-sc);color:#e2cfa6;border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 18px stretch;background:none}
 body.pmode #diceTray .seats{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:auto;align-items:start;gap:12px 10px}
@@ -287,21 +302,22 @@ body.pmode #dLog .dlog[open] summary::before{content:"▾ "}
 body.pmode #dLog .dlog ol{color:#d8c8a6;font:15px var(--pg-body)}
 
 /* ---------- telas menores ---------- */
+@media (max-width:760px){body.pmode .brand{--s:.8}}
+@media (max-width:620px){body.pmode .brand{--s:.66}}
+@media (max-width:520px){body.pmode .brand{--s:.54}body.pmode .pg-tag{display:none}}
+@media (max-width:440px){body.pmode .brand{--s:.46}}
+@media (max-width:380px){body.pmode .brand{--s:.4}}
 @media (max-width:999px){
   body.pmode .shell{padding:20px 16px 60px}
   body.pmode .pp-txt h3{font-size:40px}
 }
 @media (max-width:640px){
-  body.pmode .brand h1{font-size:28px}
-  body.pmode .brand h1 .pg-sub{font-size:22px}
-  body.pmode .pg-seal{width:54px;height:54px}
   body.pmode .pp-hero{flex-direction:column;align-items:center}
   body.pmode .pp-card{margin:0 0 -10px}
   body.pmode .pp-main{width:100%}
   body.pmode .pp-side{width:96px}
   body.pmode .pp-txt h3{font-size:34px}
   body.pmode #sheet{--px:26px;padding:86px var(--px) 34px!important}
-  body.pmode #sheet>.pg-rib{right:20px}
   body.pmode #diceTray .seats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   body.pmode #dRoller .dbtns{flex:1 1 100%;grid-template-columns:repeat(4,minmax(0,1fr))}
   body.pmode #dRoller .dbtn{height:76px}
