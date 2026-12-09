@@ -107,9 +107,9 @@ export function sheetHTML(c,o){
     const k=o.notesKey;
     body=`<label class="field">Anotações<textarea rows="14" data-text="${k}" maxlength="60000" ${edit?'':'disabled'} placeholder="Escreva aqui…">${esc(c[k])}</textarea></label><p class="hint">${o.npc?'Visível só na Área do Mestre.':'Visível para todos na mesa.'}</p>`;
   }
-  /* tema Pergaminho: nome e classe escritos no topo do papel em todas as abas; o retrato só na aba Ficha (fora do tema, display:none) */
-  const dead=o.desk&&isDead(c),cls=c.cls||'Aventureiro';
-  const head=o.desk?`<header class="pg-head${dead?' dead':''}${tab==='sheet'?'':' sem-foto'}">${tab==='sheet'?`<div class="ph-frame">${pic(c)}</div>`:''}
+  /* tema Pergaminho: retrato, nome e classe escritos no topo do papel, só na aba Ficha (fora do tema, display:none) */
+  const dead=o.desk&&tab==='sheet'&&isDead(c),cls=c.cls||'Aventureiro';
+  const head=o.desk&&tab==='sheet'?`<header class="pg-head${dead?' dead':''}"><div class="ph-frame">${pic(c)}</div>
     <div class="ph-txt"><h3>${esc(c.name||'')}</h3><p class="ph-cls">${esc(cls)}</p>${dead?'<p class="ph-state">☠ Morto</p>':sanOf(c)<=0?'<p class="ph-state">Em ruptura</p>':''}</div>
     <div class="ph-emb"><img src="${embOf(cls)}" alt=""></div></header>`:'';
   const tabs=[['sheet','Ficha'],['skills','Habilidades'],['inv','Inventário'],['hist','Background'],['notes','Anotações']];
