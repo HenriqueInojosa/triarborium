@@ -8,7 +8,7 @@ import { store } from '../util.js';
    brilho: quanto de cor quente ela soma por cima · tremor: oscilação natural (0 = luz parada)
    altura: altura da chama sobre a mesa, em px; usada nas sombras (parte 3) */
 export const TIPOS_LUZ = {
-  lampiao: { cor: 0xffb45e, raio: 1400, intensidade: 1, brilho: 0.34, tremor: 1, altura: 260 },
+  lampiao: { cor: 0xffa452, raio: 2100, intensidade: 1, brilho: 0.46, tremor: 1, altura: 140 },
   vela:    { cor: 0xffc27a, raio: 520,  intensidade: 0.8, brilho: 0.22, tremor: 1.4, altura: 120 },
   tocha:   { cor: 0xff8a3a, raio: 1300, intensidade: 1, brilho: 0.38, tremor: 1.8, altura: 320 },
   magica:  { cor: 0x8fb8ff, raio: 700,  intensidade: 0.85, brilho: 0.35, tremor: 0.35, altura: 200 },
@@ -16,7 +16,7 @@ export const TIPOS_LUZ = {
 
 /* Ambiente: a cor e a força da escuridão onde nenhuma luz alcança. */
 export const AMBIENTES = {
-  noite: { cor: 0x0a0603, escuridao: 0.64 },
+  noite: { cor: 0x0c0603, escuridao: 0.84 },
   dia:   { cor: 0x1a1208, escuridao: 0.18 },
 };
 

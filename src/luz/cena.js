@@ -14,11 +14,12 @@ import { AMBIENTES, QUALIDADES, qualidadeAtual, reduzMovimento } from './config.
 import { FonteLuz } from './fonte.js';
 import { Particulas } from './particulas.js';
 import { texChama, texLuz, texPonto } from './texturas.js';
-import { PONTO_CHAMA, criarLampiao } from './lampiao.js';
+import { criarLampiao, PALCO } from './lampiao.js';
+import { store } from '../util.js';
 import { Objetos, sombraDe } from './objetos.js';
 
 export class MesaDeLuz {
-  constructor() { this.objetos = new Objetos(); this.fontes = []; this.sujo = true; this.ambiente = AMBIENTES.noite; this._fumacaAte = 0; this.forcaSombra = 0.88; this._acumBrasa = 0; this._acumCalor = 0; }
+  constructor() { this.objetos = new Objetos(); this.fontes = []; this.sujo = true; this.ambiente = AMBIENTES.noite; this._fumacaAte = 0; this.forcaSombra = 0.9; this._acumBrasa = 0; this._acumCalor = 0; this.animados = []; }
 
   async iniciar() {
     const q = this.q = QUALIDADES[qualidadeAtual()] || QUALIDADES.media;
@@ -56,7 +57,7 @@ export class MesaDeLuz {
   }
 
   /* fonte presa a um elemento do HTML (acompanha rolagem e mudanças de layout) */
-  adicionarFonte(fonte, ancora, ponto = { x: 0.5, y: 0.5 }) {
+  adicionarFonte(fonte, ancora, ponto = { x: 0.5, y: 0.5 }, { semChama = false } = {}) {
     const luz = new Sprite(this.texLuz); luz.anchor.set(0.5);
     const sombra = new Container();
     const blur = new BlurFilter({ strength: this.q.suave, quality: this.q.mapa >= 0.5 ? 3 : 2 });
@@ -67,9 +68,13 @@ export class MesaDeLuz {
     const item = { fonte, ancora, ponto, luz, sombra, cont, rt, spr };
     if (fonte.tipo !== 'magica') {
       item.halo = new Sprite(this.texPonto); item.halo.anchor.set(0.5); item.halo.blendMode = 'add'; item.halo.tint = fonte.cor;
+      this.camadaChama.addChild(item.halo);
+    }
+    // a chama desenhada pela cena só aparece se a fonte não tiver chama própria (o lampião 3D tem)
+    if (fonte.tipo !== 'magica' && !semChama) {
       item.fora = new Sprite(this.texChamaFora); item.fora.anchor.set(0.5, 0.78); item.fora.blendMode = 'add';
       item.dentro = new Sprite(this.texChamaDentro); item.dentro.anchor.set(0.5, 0.78);
-      this.camadaChama.addChild(item.halo, item.fora, item.dentro);
+      this.camadaChama.addChild(item.fora, item.dentro);
     }
     this.fontes.push(item); this.sujo = true; this.acordar();
     return item;
@@ -119,7 +124,7 @@ export class MesaDeLuz {
     const niveis = [...new Set(rects.map(r => r.altura))].sort((a, b) => a - b);
     for (const nv of niveis) {
       const sg = new Graphics();
-      for (const r of rects) if (r.altura === nv) for (const fr of [0.34, 0.67, 1]) sg.poly(sombraDe(r, f.x, f.y, H, r.altura * fr)).fill({ color: 0x000000, alpha: 0.47 });
+      for (const r of rects) if (r.altura === nv) for (const fr of [0.34, 0.67, 1]) sg.poly(sombraDe(r, f.x, f.y, H, r.altura * fr)).fill({ color: 0x000000, alpha: 0.55 });
       const corte = new Graphics(); corte.blendMode = 'erase';
       for (const r of rects) if (r.altura >= nv) corte.rect(r.x, r.y, r.w, r.h).fill({ color: 0x000000, alpha: 1 });
       g.addChild(sg, corte);
@@ -144,7 +149,7 @@ export class MesaDeLuz {
     for (const it of this.fontes) if (it.fonte.passo(dt, { semTremor: this.parado })) mudou = true;
     if (!this.parado) {
       for (const it of this.fontes) {
-        const f = it.fonte; if (!it.fora || !it.visivel) continue;
+        const f = it.fonte; if (!it.halo || !it.visivel) continue;
         const topo = f.y - 18 * Math.max(0.2, f.nivel);
         if (f.nivel > 0.6 && this.q.particulas) {
           this._acumBrasa += dt * (this.q.particulas / 6) * f.nivel;
@@ -155,6 +160,7 @@ export class MesaDeLuz {
       }
       if (this.particulas.passo(dt)) mudou = true;
     }
+    for (const anima of this.animados) if (anima(dt)) mudou = true;
     if (!mudou) { this.app.ticker.stop(); return; }
     this._desenhar();
   }
@@ -164,12 +170,12 @@ export class MesaDeLuz {
       const f = it.fonte, l = it.luz, x = f.x + f.dx * 0.6, y = f.y + f.dy * 0.6;
       it.spr.visible = l.visible = !!it.visivel && f.nivel > 0.001; l.position.set(x, y); l.tint = f.cor; l.alpha = Math.min(1, f.forca);
       l.scale.set((f.alcance * 2) / 256);
+      const s = Math.pow(f.nivel, 0.7), ch = f.chama, vis = !!it.visivel && s > 0.02, rot = f.dx * 0.03;
+      if (it.halo) { it.halo.visible = vis; it.halo.position.set(f.x, f.y - 4); it.halo.scale.set((it.fora ? 2.3 : 1.7) * (0.7 + 0.3 * s) * ch); it.halo.alpha = (it.fora ? 0.32 : 0.22) * s; }
       if (it.fora) {
-        const s = Math.pow(f.nivel, 0.7), ch = f.chama, vis = !!it.visivel && s > 0.02, rot = f.dx * 0.03;
-        for (const sp of [it.halo, it.fora, it.dentro]) sp.visible = vis;
+        it.fora.visible = it.dentro.visible = vis;
         it.fora.position.set(f.x + f.dx * 0.5, f.y + 2); it.fora.rotation = rot; it.fora.scale.set(0.24 * s, 0.27 * s * ch); it.fora.alpha = 0.95;
         it.dentro.position.set(f.x + f.dx * 0.3, f.y + 2); it.dentro.rotation = rot * 0.6; it.dentro.scale.set(0.12 * s, 0.15 * s * (0.9 + 0.1 * ch)); it.dentro.alpha = 0.9;
-        it.halo.position.set(f.x, f.y - 6); it.halo.scale.set(2.3 * (0.7 + 0.3 * s) * ch); it.halo.alpha = 0.32 * s;
       }
     }
     const brilho = this.fontes.reduce((m, it) => Math.max(m, it.fonte.brilho || 0), 0);
@@ -188,13 +194,39 @@ export class MesaDeLuz {
   }
 }
 
-/* monta a mesa: a cena + o lampião no cabeçalho */
+/* monta a mesa: a cena + o lampião no canto do cabeçalho.
+   Em qualidade alta ou média, num aparelho com tela larga, o lampião é o modelo 3D (Three.js, arquivo
+   separado no build); nos demais casos, a imagem do mesmo modelo. */
 export async function iniciarMesa() {
   const mesa = await new MesaDeLuz().iniciar();
-  const lamp = criarLampiao(a => mesa.alternar(item, a));
-  (document.querySelector('header.top') || document.body).appendChild(lamp.el);
-  const item = mesa.adicionarFonte(new FonteLuz('lampiao', { acesa: lamp.acesa }), lamp.el, PONTO_CHAMA);
+  let palco = null;
+  const quer3d = mesa.q !== QUALIDADES.baixa && matchMedia('(min-width:1000px)').matches;
+  if (quer3d) {
+    try {
+      const { PalcoLampiao } = await import('./palco-lampiao.js');
+      if (!mesa.app) return mesa; // a mesa foi desmontada enquanto o 3D carregava
+      palco = new PalcoLampiao({ ...PALCO, acesa: store.get('tri-lampiao') !== 'apagado', resolucao: Math.min(devicePixelRatio || 1, mesa.q === QUALIDADES.alta ? 2 : 1.25) });
+    } catch (e) { console.warn('Lampião 3D indisponível, usando imagem:', e); palco = null; }
+  }
+  const lamp = criarLampiao(a => mesa.alternar(item, a), { palco });
+  // O lampião fica no <body>, acima da camada de luz (a página inteira está num contexto de empilhamento
+  // abaixo dela), e é posicionado sobre o canto do cabeçalho; acompanha mudanças de tamanho e layout.
+  document.body.appendChild(lamp.el);
+  document.body.classList.add('com-lampiao');
+  const cab = document.querySelector('header.top');
+  const posicionar = () => {
+    if (!cab || !lamp.el.isConnected) return;
+    const r = cab.getBoundingClientRect(), estreito = innerWidth < 1000;
+    const w = lamp.el.offsetWidth, h = lamp.el.offsetHeight;
+    const x = estreito ? r.right - w - 4 : r.left + 4, y = estreito ? r.top - 6 : r.bottom + 46 - h;
+    lamp.el.style.left = `${Math.round(x + scrollX)}px`; lamp.el.style.top = `${Math.round(y + scrollY)}px`;
+  };
+  posicionar();
+  const roCab = new ResizeObserver(posicionar); if (cab) roCab.observe(cab);
+  addEventListener('resize', posicionar);
+  const item = mesa.adicionarFonte(new FonteLuz('lampiao', { acesa: lamp.acesa }), lamp.el, lamp.ponto, { semChama: true });
+  if (palco) mesa.animados.push(dt => { const mudando = palco.passo(dt); return mesa.parado ? palco.emTransicao : mudando; });
   const destruir = mesa.destruir.bind(mesa);
-  mesa.destruir = () => { lamp.el.remove(); destruir(); };
+  mesa.destruir = () => { roCab.disconnect(); removeEventListener('resize', posicionar); palco?.destruir(); lamp.el.remove(); document.body.classList.remove('com-lampiao'); destruir(); };
   return mesa;
 }
