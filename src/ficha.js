@@ -65,7 +65,7 @@ export function sheetHTML(c,o){
         <div class="res"><span class="lbl">Inspiração</span>${step('inspiration',Number(c.inspiration)||0,99)}</div>
         ${o.npc?'':`<div class="res" style="flex-direction:column;align-items:stretch">
           <div class="row" style="justify-content:space-between"><span class="lbl">Sanidade</span><span class="stepper"><input class="num" type="number" min="0" max="100" data-field="sanity" value="${san}" ${m?'':'disabled'} aria-label="Sanidade"><span class="lbl">/ 100</span></span></div>
-          <div class="san-track"><i data-sanfill style="width:${san}%"></i></div>
+          <div class="san-track ${san>50?'s-ok':san>25?'s-mid':'s-low'}"><i data-sanfill style="width:${san}%"></i></div>
           ${m?`<div class="row">${[-10,-5,-1,1,5,10].map(d=>`<button class="btn sm" data-san="${d}">${d>0?'+':''}${d}</button>`).join('')}</div>`:''}
           <p class="hint">51–100 estável · 26–50 abalado · 1–25 crítico · 0 ruptura</p>${san===0?ruptHTML(c,m,R):''}</div>`}
       </section>${m?'</div>':''}
@@ -151,7 +151,7 @@ export function wireSheet(el,ctx){
   });
   el.addEventListener('input',e=>{
     const x=ctx();if(!x||!x.c||!x.edit)return;const {col,c}=x,t=e.target;
-    if(t.dataset.field==='sanity'){if(t.value===''||!x.m)return;const v=clamp(t.value,0,100);const f=el.querySelector('[data-sanfill]');if(f)f.style.width=v+'%';writeLater(col,c.id,v>0?{sanity:v,rupture:null}:{sanity:v},'san'+c.id);renderRoster()}
+    if(t.dataset.field==='sanity'){if(t.value===''||!x.m)return;const v=clamp(t.value,0,100);const f=el.querySelector('[data-sanfill]');if(f){f.style.width=v+'%';f.parentElement.className='san-track '+(v>50?'s-ok':v>25?'s-mid':'s-low')}writeLater(col,c.id,v>0?{sanity:v,rupture:null}:{sanity:v},'san'+c.id);renderRoster()}
     else if(t.dataset.bg){if(!bgEdit(x,c))return;const k=t.dataset.bg,key=bgKeyOf(col);writeLater(col,c.id,{[key]:{...(c[key]||{}),[k]:t.value.slice(0,BG_LIM[k]||4000)}},'bg'+c.id)}
     else if(t.dataset.text){if(t.dataset.text==='playerHistory'&&!bgEdit(x,c))return;writeLater(col,c.id,{[t.dataset.text]:t.value.slice(0,60000)},t.dataset.text+c.id)}
     else if(t.dataset.item){if(!x.m)return;const items=structuredClone(c.items||[]);const it=items.find(y=>y.id===t.dataset.id);if(!it)return;const k=t.dataset.item;
