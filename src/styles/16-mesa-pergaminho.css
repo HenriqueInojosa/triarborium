@@ -69,7 +69,7 @@ body.pmode .top-right{gap:10px}
 body.pmode .views,body.pmode .status{background:none;border:0;padding:0;gap:10px;box-shadow:none}
 body.pmode .status{display:none}
 body.pmode .views button{font:400 17px var(--pg-sc);letter-spacing:.06em;padding:8px 16px;border:6px solid transparent;border-radius:0;
-  border-image:url(/assets/mesa/plate-metal.webp) 60 fill / 18px stretch;color:#e2cfa6;background:none;box-shadow:none;filter:var(--sh-pds)}
+  border-image:url(/assets/mesa/plate-metal-4.webp) 60 fill / 18px stretch;color:#e2cfa6;background:none;box-shadow:none;filter:var(--sh-pds)}
 body.pmode .views button.active{border-image:url(/assets/mesa/plate-parch.webp) 60 fill / 20px stretch;color:var(--pg-ink);background:none;box-shadow:none;filter:var(--sh-pp)}
 body.pmode header.top .chat-fab{position:relative;inset:auto;right:auto;bottom:auto;z-index:auto;display:flex;align-items:center;gap:8px;padding:8px 16px;min-height:44px;border-radius:0;
   border:6px solid transparent;border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 20px stretch;background:none;box-shadow:none;filter:var(--sh-pds);
@@ -177,7 +177,7 @@ body.pmode #sheet .san-track.s-low i{background-image:url(/assets/mesa/wash-red.
 body.pmode #sheet .btn{font:400 16px var(--pg-fell);color:var(--pg-ink);border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-parch.webp) 60 fill / 20px stretch;background:none;filter:var(--sh-pp);padding:2px 10px}
 body.pmode #sheet .btn:hover:not(:disabled){background:none;filter:brightness(1.06) var(--sh-pp)}
 body.pmode #sheet .btn.gold{border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 20px stretch;color:#f6e3c2;text-shadow:0 -1px 0 rgba(0,0,0,.7)}
-body.pmode #sheet .btn.danger{border-image:url(/assets/mesa/plate-metal.webp) 60 fill / 20px stretch;color:#f0c9b8}
+body.pmode #sheet .btn.danger{border-image:url(/assets/mesa/plate-metal-5.webp) 60 fill / 20px stretch;color:#f0c9b8}
 body.pmode #sheet .skill,body.pmode #sheet .item{background:rgba(120,85,40,.1);border:1px solid rgba(80,52,25,.5);border-radius:0;outline:1px solid rgba(80,52,25,.25);outline-offset:2px;box-shadow:inset 0 1px 5px rgba(60,35,10,.3)}
 body.pmode #sheet .inv-pager span{font:italic 19px var(--pg-fell);color:var(--pg-ink2)}
 body.pmode #sheet .inv-pager .btn{min-width:44px;min-height:36px;font-size:15px}
@@ -204,11 +204,11 @@ body.pmode #sheet a{color:var(--pg-ox)}
 /* ---------- 02 · Mesa de Dados: tábua escura com bilhetes de papel ---------- */
 body.pmode #diceTray{--ink:var(--pg-ink);--muted:var(--pg-ink2);--line:rgba(80,52,25,.45);
   position:relative;isolation:isolate;padding:72px 16px 14px!important;gap:22px;font-family:var(--pg-body)}
-body.pmode #diceTray::before{content:"";position:absolute;inset:0;z-index:-1;border:12px solid transparent;border-image:url(/assets/mesa/plate-metal.webp) 60 fill / 30px stretch;filter:var(--sh-pd)}
+body.pmode #diceTray::before{content:"";position:absolute;inset:0;z-index:-1;border:12px solid transparent;border-image:url(/assets/mesa/plate-metal-1.webp) 60 fill / 30px stretch;filter:var(--sh-pd)}
 /* o título fica dentro da tábua (e vai junto quando ela é arrastada) */
 body.pmode #dHead{position:absolute;left:24px;right:24px;top:16px;height:38px;align-items:baseline}
 body.pmode #dHead .hint{color:#f0c9a8}
-body.pmode #dHead .btn{font:400 15px var(--pg-sc);color:#e2cfa6;border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-metal.webp) 60 fill / 18px stretch;background:none}
+body.pmode #dHead .btn{font:400 15px var(--pg-sc);color:#e2cfa6;border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-metal-6.webp) 60 fill / 18px stretch;background:none}
 body.pmode #diceTray .seats{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:auto;align-items:start;gap:12px 10px}
 body.pmode #diceTray #dSeats>div{display:block}
 body.pmode #diceTray .seat{box-sizing:content-box;position:relative;border:10px solid transparent;border-radius:0;border-image:url(/assets/mesa/papel-folha.webp) 130 fill / 34px stretch;background:none;box-shadow:none;filter:var(--sh-slip);padding:4px 6px 6px;gap:6px;color:var(--pg-ink)}
@@ -315,13 +315,13 @@ body.pmode #dLog .dlog ol{color:#d8c8a6;font:15px var(--pg-body)}
 }
 
 /* ---------- live (painel "Ao vivo", src/live.js): placa escura como as do herói, vídeo emoldurado a tinta ---------- */
-body.pmode #liveStream .stream{padding:10px 16px 16px;gap:10px;border:12px solid transparent;border-image:url(/assets/mesa/plate-metal.webp) 60 fill / 30px stretch;filter:var(--sh-pd);color:#eadcbf}
+body.pmode #liveStream .stream{padding:10px 16px 16px;gap:10px;border:12px solid transparent;border-image:url(/assets/mesa/plate-metal-2.webp) 60 fill / 30px stretch;filter:var(--sh-pd);color:#eadcbf}
 body.pmode #liveStream .stream-head{gap:12px}
 body.pmode #liveStream .stream-head h2{font:400 22px/1 var(--pg-sc);letter-spacing:.06em;color:#f4e6c8;text-shadow:0 -1px 0 rgba(0,0,0,.85);text-transform:none;background:none;-webkit-background-clip:initial;background-clip:initial;filter:none;gap:10px}
 body.pmode #liveStream .stream .rec{width:9px;height:9px;background:#ffcf9e;box-shadow:0 0 6px #ffb070;animation:pg-rec 1.8s ease-in-out infinite}
 body.pmode #liveStream .stream-head .row{gap:8px}
 body.pmode #liveStream .stream-head .btn{font:400 15px var(--pg-sc);letter-spacing:.04em;color:#e2cfa6;padding:3px 12px;min-height:0;border:6px solid transparent;border-radius:0;
-  border-image:url(/assets/mesa/plate-metal.webp) 60 fill / 18px stretch;background:none;box-shadow:none;filter:var(--sh-pds);text-decoration:none;cursor:pointer}
+  border-image:url(/assets/mesa/plate-metal-3.webp) 60 fill / 18px stretch;background:none;box-shadow:none;filter:var(--sh-pds);text-decoration:none;cursor:pointer}
 body.pmode #liveStream .stream-head .btn:hover{color:#fff;background:none;filter:brightness(1.12) var(--sh-pds)}
 body.pmode #liveStream .stream-head [data-stream-toggle]{border-image-source:url(/assets/mesa/plate-ox.webp);color:#f6e3c2;text-shadow:0 -1px 0 rgba(0,0,0,.7)}
 body.pmode #liveStream .stream-frame{border-radius:0;border:1px solid rgba(214,186,132,.45);outline:1px solid rgba(214,186,132,.2);outline-offset:3px;box-shadow:inset 0 0 0 1px #000,0 2px 6px rgba(0,0,0,.6);background:#0b0805}
@@ -344,3 +344,8 @@ body.pmode #liveStream.sized .stream{box-sizing:border-box;position:absolute;top
 body.pmode #liveStream.sized .stream-frame{width:100%;height:auto;max-width:none;aspect-ratio:16/9}
 body.redimensionando iframe{pointer-events:none}
 body.redimensionando,body.redimensionando *{cursor:nesw-resize!important;user-select:none}
+
+/* placas de metal: cada botão pega um recorte diferente da chapa, para não parecerem clones */
+body.pmode .views button:not(.active):nth-child(3n+2),body.pmode #dHead .btn:nth-of-type(3n+2),body.pmode #liveStream .stream-head .btn:nth-of-type(2n){border-image-source:url(/assets/mesa/plate-metal-5.webp)}
+body.pmode .views button:not(.active):nth-child(3n+3),body.pmode #dHead .btn:nth-of-type(3n+3){border-image-source:url(/assets/mesa/plate-metal-6.webp)}
+body.pmode #dHead .btn:nth-of-type(3n+1){border-image-source:url(/assets/mesa/plate-metal-4.webp)}
