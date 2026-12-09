@@ -30,13 +30,17 @@ body.pmode.luz-ativa{
 }
 /* folhas arrastáveis (src/luz/arrastar.js) */
 body.pmode .pp-card{translate:var(--mv-retrato,0 0)}
-body.pmode .pp-card,body.pmode #sheetLayout,body.pmode #diceTray{transition:scale .15s ease-out}
+body.pmode .pp-main{translate:var(--mv-placas,0 0)}
+body.pmode #liveStream .stream{translate:var(--mv-live,0 0)}
+/* o vídeo da live engoliria o mouse no meio do arraste */
+body.pmode.arrastando iframe{pointer-events:none}
+body.pmode .pp-card,body.pmode .pp-main,body.pmode #liveStream .stream,body.pmode #sheetLayout,body.pmode #diceTray{transition:scale .15s ease-out}
 body.pmode .erguida{position:relative;z-index:12!important;scale:1.012;cursor:grabbing}
 body.pmode.arrastando,body.pmode.arrastando *{cursor:grabbing!important;user-select:none}
 body.pmode .voltando{transition:translate .4s cubic-bezier(.2,.8,.2,1),scale .15s!important}
 body.pmode img{-webkit-user-drag:none}
 @media (prefers-reduced-motion:reduce){body.pmode .erguida{scale:1}body.pmode .voltando{transition:none!important}}
-body.pmode .voltando .pp-card{transition:translate .4s cubic-bezier(.2,.8,.2,1)}
+body.pmode .voltando .pp-card,body.pmode .voltando .pp-main,body.pmode .voltando .stream{transition:translate .4s cubic-bezier(.2,.8,.2,1)}
 /* botão "Arrumar a mesa" no cabeçalho: devolve todas as folhas ao lugar */
 .mesa-arrumar{display:none}
 body.pmode header.top .mesa-arrumar{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;cursor:pointer;

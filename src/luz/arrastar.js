@@ -12,6 +12,10 @@ const INTERATIVO = 'button,a,input,select,textarea,label,summary,details,[conten
 /* o que pode ser arrastado; "onde" é o elemento que guarda a posição (persiste entre redesenhos) */
 const ALVOS = [
   { sel: 'body.pmode .pp-card', chave: () => 'retrato', onde: el => el.closest('#myHud'), aplicar: (o, x, y) => o.style.setProperty('--mv-retrato', `${x}px ${y}px`) },
+  /* placas do herói (nome/sanidade, emblema, CA e faixa de inspiração) se movem juntas, como uma peça só */
+  { sel: 'body.pmode .pp-main', chave: () => 'placas', onde: el => el.closest('#myHud'), aplicar: (o, x, y) => o.style.setProperty('--mv-placas', `${x}px ${y}px`) },
+  /* painel da live (só existe quando o mestre liga a transmissão; o HTML interno é recriado, a posição fica no #liveStream) */
+  { sel: 'body.pmode #liveStream .stream', chave: () => 'live', fixo: '#liveStream', onde: el => el.closest('#liveStream'), aplicar: (o, x, y) => o.style.setProperty('--mv-live', `${x}px ${y}px`) },
   { sel: 'body.pmode #sheetLayout', chave: () => 'ficha' },
   { sel: 'body.pmode #diceTray', chave: () => 'dados' },
 ];
@@ -32,6 +36,8 @@ function alvoDe(t) {
 function por(alvo, x, y) { (alvo.a.aplicar || padrao)(alvo.onde, x, y); }
 /* reaplica posições guardadas (partes da página são recriadas a cada redesenho) */
 export function aplicarPosicoes() {
+  /* contêineres fixos recebem a posição mesmo antes do conteúdo existir (ex.: a live ligada depois) */
+  for (const a of ALVOS) if (a.fixo) { const o = document.querySelector(a.fixo); if (o) { const p = pos[a.chave()] || [0, 0]; a.aplicar(o, p[0], p[1]); } }
   for (const a of ALVOS) for (const el of document.querySelectorAll(a.sel)) {
     const onde = a.onde ? a.onde(el) : el; if (!onde) continue;
     const p = pos[a.chave(el)] || [0, 0]; (a.aplicar || padrao)(onde, p[0], p[1]);
@@ -68,7 +74,7 @@ function porBotao() {
   const hd = document.querySelector('header.top .top-right'); if (!hd) return;
   if (!botao) {
     botao = document.createElement('button'); botao.type = 'button'; botao.className = 'mesa-arrumar';
-    botao.title = 'Devolve o retrato, a ficha e a mesa de dados ao lugar padrão';
+    botao.title = 'Devolve o retrato, as placas do herói, a live, a ficha e a mesa de dados ao lugar padrão';
     botao.innerHTML = '<span aria-hidden="true"></span>Arrumar a mesa';
     botao.addEventListener('click', arrumarMesa);
   }

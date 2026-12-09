@@ -7,7 +7,7 @@
 /* recorte: partes do elemento que não são o objeto (ex.: o rótulo acima da tábua de dados) */
 export const OCLUSORES = [
   { sel: '[data-luz-altura]' },
-  { sel: 'body.pmode .pg-seal', altura: 5 },
+  { sel: 'body.pmode .brand', altura: 4 },
   { sel: 'body.pmode .views button', altura: 6 },
   { sel: 'body.pmode header.top .chat-fab', altura: 6 },
   { sel: 'body.pmode .pp-card', altura: 9 },

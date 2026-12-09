@@ -39,26 +39,25 @@ body.pmode header.top::after{content:"";position:absolute;left:0;right:0;bottom:
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14' viewBox='0 0 60 14' fill='none' stroke='%23cdb48a' stroke-width='1.2'%3E%3Cpath d='M30 1l6 6l-6 6l-6-6z'/%3E%3Cpath d='M2 7h18M40 7h18'/%3E%3Ccircle cx='30' cy='7' r='1.5' fill='%23cdb48a'/%3E%3C/svg%3E") center/60px 14px no-repeat,
     linear-gradient(90deg,rgba(225,205,165,0),rgba(225,205,165,.45)) left center/calc(50% - 40px) 1px no-repeat,
     linear-gradient(90deg,rgba(225,205,165,.45),rgba(225,205,165,0)) right center/calc(50% - 40px) 1px no-repeat}
-/* a marca é uma folha do mesmo papel do cartão do personagem e das fichas (sheet-b.webp), meio torta sobre a mesa,
-   lacrada com selo de cera e fita na borda esquerda, como uma carta.
-   --s escala o conjunto inteiro nas telas menores (1 = 600 × 116 px). */
-body.pmode .brand{--s:1;position:relative;box-sizing:border-box;flex:0 1 auto;width:calc(600px * var(--s));max-width:100%;min-width:0;min-height:calc(116px * var(--s));gap:0;
-  padding:calc(8px * var(--s)) calc(28px * var(--s)) calc(10px * var(--s)) calc(96px * var(--s));
-  border:10px solid transparent;border-image:url(/assets/mesa/sheet-b.webp) 130 fill / calc(34px * var(--s)) stretch;
-  transform:rotate(-.8deg);filter:var(--sh-slip)}
-body.pmode .brand::before{content:"";position:absolute;left:calc(6px * var(--s));top:calc(40px * var(--s));width:calc(36px * var(--s));height:calc(118px * var(--s));
-  background:url(/assets/mesa/ribbon2.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+/* a marca é o pergaminho lacrado (pergaminho-selo.webp, 1266 × 440, recortado de texturas/):
+   selo com fita à esquerda (242 px) e a borda rasgada da direita (90 px) ficam inteiras; só o papel do meio estica com o texto.
+   A caixa cobre só a faixa de papel (y 12–224 da imagem): o resto da imagem sai por border-image-outset,
+   então a fita pendura para baixo sem empurrar a página e a luz da mesa só faz sombra do papel.
+   --k = escala da imagem (0.5 na tela cheia; --s diminui tudo nas telas pequenas). */
+body.pmode .brand{--s:1;--k:calc(.5 * var(--s));position:relative;z-index:2;box-sizing:border-box;flex:0 1 auto;max-width:100%;min-width:0;
+  height:calc(212px * var(--k));display:flex;align-items:center;justify-content:center;gap:0;padding:0 calc(30px * var(--s)) 0 calc(14px * var(--s));
+  border-style:solid;border-color:transparent;border-width:0 calc(90px * var(--k)) 0 calc(242px * var(--k));
+  border-image-source:url(/assets/mesa/pergaminho-selo.webp);border-image-slice:0 90 0 242 fill;border-image-width:0 calc(90px * var(--k)) 0 calc(242px * var(--k));
+  border-image-outset:calc(12px * var(--k)) 0 calc(216px * var(--k)) 0;border-image-repeat:stretch;
+  margin-bottom:calc(72px * var(--s));transform:rotate(-.6deg);filter:var(--sh-slip)}
+/* o espaço de baixo é da fita (a ponta dela cruza o fio do cabeçalho); os botões ficam na altura do papel */
+body.pmode header.top{align-items:flex-start}
+body.pmode .top-right{margin-top:calc(106px * var(--brand-s,1) / 2 - 22px)}
 body.pmode .brand img{display:none}
-body.pmode .pg-seal{position:absolute;left:calc(-34px * var(--s));top:50%;margin-top:calc(-44px * var(--s));display:flex;align-items:center;justify-content:center;width:calc(88px * var(--s));height:calc(88px * var(--s));
-  background:url(/assets/mesa/seal2.webp) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
-body.pmode .pg-seal svg{width:calc(36px * var(--s));height:calc(36px * var(--s))}
 body.pmode .brand>div{min-width:0}
-body.pmode .brand h1{font:400 calc(50px * var(--s))/1 var(--pg-sc);letter-spacing:.05em;color:var(--pg-ink);white-space:nowrap;background:none;-webkit-background-clip:initial;background-clip:initial;filter:none;
-  text-shadow:0 1px 0 rgba(255,248,225,.6)}
-body.pmode .brand h1 .pg-sub{display:none}
-/* subtítulo escrito à mão, separado do nome por um fio de tinta (o mesmo das fichas) */
-body.pmode .pg-tag{display:block;margin:calc(8px * var(--s)) 0 0;padding-top:calc(6px * var(--s));background:var(--rule) top/100% 1px no-repeat;
-  font:italic calc(17px * var(--s))/1.2 var(--pg-fell);color:var(--pg-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.pmode .brand h1{font:400 calc(48px * var(--s))/1 var(--pg-sc);letter-spacing:.05em;color:#3b2412;white-space:nowrap;background:none;-webkit-background-clip:initial;background-clip:initial;filter:none;
+  text-shadow:0 1px 0 rgba(255,240,205,.55),0 -1px 0 rgba(60,30,10,.25)}
+body.pmode .brand h1 .pg-rpg{color:var(--pg-ox);font-size:.6em;letter-spacing:.14em;margin-left:.25em;vertical-align:.2em}
 body.pmode .top-right{gap:10px}
 body.pmode .views,body.pmode .status{background:none;border:0;padding:0;gap:10px;box-shadow:none}
 body.pmode .status{display:none}
@@ -302,11 +301,11 @@ body.pmode #dLog .dlog[open] summary::before{content:"▾ "}
 body.pmode #dLog .dlog ol{color:#d8c8a6;font:15px var(--pg-body)}
 
 /* ---------- telas menores ---------- */
-@media (max-width:760px){body.pmode .brand{--s:.8}}
-@media (max-width:620px){body.pmode .brand{--s:.66}}
-@media (max-width:520px){body.pmode .brand{--s:.54}body.pmode .pg-tag{display:none}}
-@media (max-width:440px){body.pmode .brand{--s:.46}}
-@media (max-width:380px){body.pmode .brand{--s:.4}}
+@media (max-width:760px){body.pmode .brand{--s:.8}body.pmode .top-right{--brand-s:.8}}
+@media (max-width:620px){body.pmode .brand{--s:.66}body.pmode .top-right{--brand-s:.66}}
+@media (max-width:520px){body.pmode .brand{--s:.54}body.pmode .top-right{--brand-s:.54}body.pmode .pg-tag{display:none}}
+@media (max-width:440px){body.pmode .brand{--s:.46}body.pmode .top-right{--brand-s:.46}}
+@media (max-width:380px){body.pmode .brand{--s:.4}body.pmode .top-right{--brand-s:.4}}
 @media (max-width:999px){
   body.pmode .shell{padding:20px 16px 60px}
   body.pmode .pp-txt h3{font-size:40px}
@@ -325,3 +324,22 @@ body.pmode #dLog .dlog ol{color:#d8c8a6;font:15px var(--pg-body)}
 @media (prefers-reduced-motion:reduce){
   body.pmode #dRoller .dbtn::before{transition:none}
 }
+
+/* ---------- live (painel "Ao vivo", src/live.js): placa escura como as do herói, vídeo emoldurado a tinta ---------- */
+body.pmode #liveStream .stream{padding:10px 16px 16px;gap:10px;border:12px solid transparent;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 30px stretch;filter:var(--sh-pd);color:#eadcbf}
+body.pmode #liveStream .stream-head{gap:12px}
+body.pmode #liveStream .stream-head h2{font:400 22px/1 var(--pg-sc);letter-spacing:.06em;color:#f4e6c8;text-shadow:0 -1px 0 rgba(0,0,0,.85);text-transform:none;background:none;-webkit-background-clip:initial;background-clip:initial;filter:none;gap:10px}
+body.pmode #liveStream .stream .rec{width:9px;height:9px;background:#ffcf9e;box-shadow:0 0 6px #ffb070;animation:pg-rec 1.8s ease-in-out infinite}
+body.pmode #liveStream .stream-head .row{gap:8px}
+body.pmode #liveStream .stream-head .btn{font:400 15px var(--pg-sc);letter-spacing:.04em;color:#e2cfa6;padding:3px 12px;min-height:0;border:6px solid transparent;border-radius:0;
+  border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 18px stretch;background:none;box-shadow:none;filter:var(--sh-pds);text-decoration:none;cursor:pointer}
+body.pmode #liveStream .stream-head .btn:hover{color:#fff;background:none;filter:brightness(1.12) var(--sh-pds)}
+body.pmode #liveStream .stream-head [data-stream-toggle]{border-image-source:url(/assets/mesa/plate-ox.webp);color:#f6e3c2;text-shadow:0 -1px 0 rgba(0,0,0,.7)}
+body.pmode #liveStream .stream-frame{border-radius:0;border:1px solid rgba(214,186,132,.45);outline:1px solid rgba(214,186,132,.2);outline-offset:3px;box-shadow:inset 0 0 0 1px #000,0 2px 6px rgba(0,0,0,.6);background:#0b0805}
+/* oculta: o botão flutuante vira uma plaquinha de cera, como o "Ao vivo" da mesa de dados */
+body.pmode .stream-pill{border-radius:0;border:6px solid transparent;border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 18px stretch;background:none;box-shadow:none;filter:var(--sh-pds);
+  font:400 15px var(--pg-sc);letter-spacing:.06em;color:#f6e3c2;text-shadow:0 -1px 0 rgba(0,0,0,.7);padding:5px 12px}
+body.pmode .stream-pill:hover{border-color:transparent;filter:brightness(1.1) var(--sh-pds)}
+body.pmode .stream-pill .rec{background:#ffcf9e;box-shadow:0 0 6px #ffb070}
+@keyframes pg-rec{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){body.pmode #liveStream .stream .rec{animation:none}}
