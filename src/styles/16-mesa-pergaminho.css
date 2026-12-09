@@ -113,13 +113,13 @@ body.pmode #sheet{
   --gold:#6b4a1f; --gold2:#3a2a1a; --sel:rgba(110,75,35,.2); --arc:#6b4a1f; --display:var(--pg-fell); --body:var(--pg-body);
   container-type:inline-size;position:relative;isolation:isolate;background:none;color:var(--pg-ink);font:17px/1.45 var(--pg-body);
   --px:40px;padding:90px var(--px) 38px!important;gap:20px}
-body.pmode #sheet::before,body.pmode #sheet::after{content:"";position:absolute;inset:58px 0 0 0;z-index:-1;border:26px solid transparent;border-image:url(/assets/mesa/sheet-b.webp) 130 fill / 70px stretch;pointer-events:none}
+body.pmode #sheet::before,body.pmode #sheet::after{content:"";position:absolute;inset:58px 0 0 0;z-index:-1;border:26px solid transparent;border-image:url(/assets/mesa/papel-folha.webp) 130 fill / 70px stretch;pointer-events:none}
 body.pmode #sheet::before{transform:translate(-9px,7px) rotate(-1.3deg);filter:brightness(.82) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
 body.pmode #sheet::after{transform:translate(9px,12px) rotate(.9deg);filter:brightness(.68) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
 body.pmode #sheet>*{position:relative;z-index:2}
 body.pmode #sheet>.pfx{display:block;position:absolute;inset:0;z-index:1;filter:url(#paperfx) var(--sh-sheet);pointer-events:none}
-body.pmode #sheet .pbody{position:absolute;left:8px;right:8px;top:52px;bottom:8px;background:url(/assets/mesa/parchment.jpg) -8px -52px/700px}
-body.pmode #sheet .ptab{position:absolute;top:0;left:24px;width:calc(var(--tw) - 2px);height:80px;background:url(/assets/mesa/parchment.jpg) -24px 0/700px}
+body.pmode #sheet .pbody{position:absolute;left:8px;right:8px;top:52px;bottom:8px;background:url(/assets/mesa/papel-ficha.jpg) -8px -52px/700px}
+body.pmode #sheet .ptab{position:absolute;top:0;left:24px;width:calc(var(--tw) - 2px);height:80px;background:url(/assets/mesa/papel-ficha.jpg) -24px 0/700px}
 body.pmode #sheet>.tabs,body.pmode #sheet>.pfx{--tw:calc((100cqw + 2 * var(--px) - 48px) / 5)}
 body.pmode #sheet>.tabs{position:absolute;inset:0 0 auto 0;height:68px;z-index:auto;display:block;border:0;padding:0;margin:0}
 body.pmode #sheet>.tabs button{position:absolute;top:2px;z-index:0;box-sizing:border-box;width:calc(var(--tw) - 2px);height:66px;border-style:solid;border-color:transparent;border-width:12px 6px 16px;border-radius:0;
@@ -211,7 +211,7 @@ body.pmode #dHead .hint{color:#f0c9a8}
 body.pmode #dHead .btn{font:400 15px var(--pg-sc);color:#e2cfa6;border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 18px stretch;background:none}
 body.pmode #diceTray .seats{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:auto;align-items:start;gap:12px 10px}
 body.pmode #diceTray #dSeats>div{display:block}
-body.pmode #diceTray .seat{box-sizing:content-box;position:relative;border:10px solid transparent;border-radius:0;border-image:url(/assets/mesa/sheet-b.webp) 130 fill / 34px stretch;background:none;box-shadow:none;filter:var(--sh-slip);padding:4px 6px 6px;gap:6px;color:var(--pg-ink)}
+body.pmode #diceTray .seat{box-sizing:content-box;position:relative;border:10px solid transparent;border-radius:0;border-image:url(/assets/mesa/papel-folha.webp) 130 fill / 34px stretch;background:none;box-shadow:none;filter:var(--sh-slip);padding:4px 6px 6px;gap:6px;color:var(--pg-ink)}
 body.pmode #dSeats>div:nth-child(5n+1) .seat{transform:rotate(-.9deg)}
 body.pmode #dSeats>div:nth-child(5n+2) .seat{transform:rotate(.6deg)}
 body.pmode #dSeats>div:nth-child(5n+3) .seat{transform:rotate(-.3deg)}
@@ -247,10 +247,10 @@ body.pmode #diceTray .seat.fumble .seat-total{color:var(--pg-ox)}
 body.pmode #diceTray .seat-expr{display:none}
 /* rolador: folha de papel (com duas por baixo) e os dados desenhados */
 body.pmode #dRoller{position:relative;isolation:isolate}
-body.pmode #dRoller::before,body.pmode #dRoller::after{content:"";position:absolute;inset:0;z-index:-1;border:26px solid transparent;border-image:url(/assets/mesa/sheet-b.webp) 130 fill / 70px stretch}
+body.pmode #dRoller::before,body.pmode #dRoller::after{content:"";position:absolute;inset:0;z-index:-1;border:26px solid transparent;border-image:url(/assets/mesa/papel-folha.webp) 130 fill / 70px stretch}
 body.pmode #dRoller::before{transform:translate(-9px,7px) rotate(-1.3deg);filter:brightness(.82) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
 body.pmode #dRoller::after{transform:translate(9px,12px) rotate(.9deg);filter:brightness(.68) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
-body.pmode #dRoller .roller{position:relative;border:26px solid transparent;border-image:url(/assets/mesa/sheet-b.webp) 130 fill / 70px stretch;filter:var(--sh-sheet);padding:6px 10px 8px;margin:0;gap:14px;color:var(--pg-ink)}
+body.pmode #dRoller .roller{position:relative;border:26px solid transparent;border-image:url(/assets/mesa/papel-folha.webp) 130 fill / 70px stretch;filter:var(--sh-sheet);padding:6px 10px 8px;margin:0;gap:14px;color:var(--pg-ink)}
 body.pmode #dRoller .roller-row{gap:12px}
 body.pmode #dRoller .roller-row:nth-child(2){gap:10px 12px}
 body.pmode #dRoller .qty{background:rgba(120,85,40,.1);border:1px solid rgba(80,52,25,.5);outline:1px solid rgba(80,52,25,.25);outline-offset:2px;box-shadow:inset 0 1px 5px rgba(60,35,10,.3);gap:0}

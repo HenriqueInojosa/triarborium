@@ -9,14 +9,14 @@
 
 <!-- borda rasgada e queimada da folha da ficha (tema Pergaminho), igual à prancheta -->
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><filter id="paperfx" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
-<feGaussianBlur in="SourceAlpha" stdDeviation="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 16 -7" result="goo"/>
+<feGaussianBlur in="SourceAlpha" stdDeviation="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 -3.9" result="goo"/>
 <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="4" result="n1"/><feDisplacementMap in="goo" in2="n1" scale="16" xChannelSelector="R" yChannelSelector="G" result="d1"/>
-<feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="9" result="n2"/><feDisplacementMap in="d1" in2="n2" scale="5" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="9" result="n2"/><feDisplacementMap in="d1" in2="n2" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="shp"/><feGaussianBlur in="shp" stdDeviation=".8" result="shape"/>
 <feMorphology in="SourceGraphic" operator="dilate" radius="9" result="dil"/><feMerge result="src"><feMergeNode in="dil"/><feMergeNode in="SourceGraphic"/></feMerge>
 <feComposite in="src" in2="shape" operator="in" result="paper"/><feGaussianBlur in="shape" stdDeviation="26" result="bw"/>
-<feComposite in="shape" in2="bw" operator="arithmetic" k1="0" k2="1" k3="-1" k4="0" result="bandW"/><feFlood flood-color="#7a4f1e" flood-opacity=".5" result="fw"/><feComposite in="fw" in2="bandW" operator="in" result="age"/>
+<feComposite in="shape" in2="bw" operator="arithmetic" k1="0" k2="1" k3="-1" k4="0" result="bandW"/><feFlood flood-color="#7a4f1e" flood-opacity=".3" result="fw"/><feComposite in="fw" in2="bandW" operator="in" result="age"/>
 <feGaussianBlur in="shape" stdDeviation="5" result="bn"/><feComposite in="shape" in2="bn" operator="arithmetic" k1="0" k2="1.6" k3="-1.6" k4="0" result="bandN"/>
-<feFlood flood-color="#3a1f0c" flood-opacity=".9" result="fn"/><feComposite in="fn" in2="bandN" operator="in" result="burn"/>
+<feFlood flood-color="#5a3415" flood-opacity=".6" result="fn"/><feComposite in="fn" in2="bandN" operator="in" result="burn"/>
 <feMerge><feMergeNode in="paper"/><feMergeNode in="age"/><feMergeNode in="burn"/></feMerge></filter></defs></svg>
 <!-- Fundo da mesa do jogador (só aparece com body.pmode): camadas para o parallax.
      data-prof = profundidade (0 = parado, 1 = acompanha o movimento por inteiro). A lanterna está em cima
