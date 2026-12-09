@@ -1,20 +1,48 @@
 name: Publicar no Firebase Hosting
 
+# O site oficial (raiz) sempre sai da main.
+# A branch v2 sai junto, em /v2secreto/, para mostrar a versão nova sem mexer no oficial.
+# Este arquivo precisa ser igual na main e na v2 (cada push usa o arquivo da própria branch).
 on:
   push:
-    branches: [main]
+    branches: [main, v2]
   workflow_dispatch:
+
+# um deploy por vez, para um não sobrescrever o outro no meio
+concurrency:
+  group: firebase-hosting-live
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      # site oficial: sempre a main, mesmo quando quem disparou foi um push na v2
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci && npm run build
+
+      # versão secreta: a v2, montada em dist/v2secreto/
+      # se a v2 não compilar, o site oficial sai mesmo assim (só fica sem a /v2secreto)
+      - uses: actions/checkout@v4
+        with:
+          ref: v2
+          path: v2src
+      - name: Build da v2 em /v2secreto/
+        continue-on-error: true
+        run: |
+          cd v2src
+          npm ci
+          npx vite build --base=/v2secreto/ --outDir ../dist/v2secreto
+          # o código da v2 usa caminhos fixos /assets/...: copia as imagens novas para a raiz,
+          # sem substituir nenhuma imagem do site oficial
+          cp -rn ../dist/v2secreto/assets/. ../dist/assets/
+
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
