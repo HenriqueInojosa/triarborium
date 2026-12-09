@@ -29,6 +29,8 @@ export const QUALIDADES = {
 };
 
 export function qualidadeAuto() {
+  // se nesta sessão a luz já ficou pesada e foi rebaixada sozinha, mantém o nível mais leve
+  const rebaixada = store.get('tri-luz-rebaixada', sessionStorage); if (rebaixada) return rebaixada;
   const cpu = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 8;
   if (mem <= 2 || cpu <= 2) return 'baixa';
   if (mem <= 4 || cpu <= 4 || matchMedia('(max-width:640px)').matches) return 'media';

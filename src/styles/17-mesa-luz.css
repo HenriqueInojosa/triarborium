@@ -32,3 +32,20 @@ body.pmode .voltando{transition:translate .4s cubic-bezier(.2,.8,.2,1),scale .15
 body.pmode img{-webkit-user-drag:none}
 @media (prefers-reduced-motion:reduce){body.pmode .erguida{scale:1}body.pmode .voltando{transition:none!important}}
 body.pmode .voltando .pp-card{transition:translate .4s cubic-bezier(.2,.8,.2,1)}
+/* ajuste da qualidade da luz, ao lado do lampião */
+.luz-ajuste{position:absolute;left:calc(50% + 40px);bottom:6px;z-index:3}
+.luz-ajuste .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.luz-ajuste-btn{width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;cursor:pointer;color:#e8cf8f;
+  background:radial-gradient(circle at 35% 30%,#8a6327,#3a2410 75%);box-shadow:inset 0 1px 0 rgba(255,230,170,.35),0 2px 4px rgba(0,0,0,.55);opacity:.75;transition:opacity .2s}
+.luz-ajuste-btn:hover,.luz-ajuste-btn[aria-expanded="true"]{opacity:1}
+.luz-ajuste-btn:focus-visible{outline:2px solid #f6e3c2;outline-offset:3px}
+.luz-ajuste-menu{position:absolute;left:50%;top:calc(100% + 10px);translate:-50% 0;z-index:30;min-width:200px;display:flex;flex-direction:column;gap:2px;padding:12px 10px;
+  border:12px solid transparent;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 30px stretch;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));font:16px 'EB Garamond',Georgia,serif;color:#e2cfa6}
+.luz-ajuste-menu p{margin:0 4px 6px;font:400 14px 'IM Fell English SC',Georgia,serif;letter-spacing:.06em;color:#cdb48a}
+.luz-ajuste-menu .luz-ajuste-dica{margin:8px 4px 0;font:italic 14px 'EB Garamond',Georgia,serif;letter-spacing:0;color:#c3b190;max-width:220px}
+.luz-ajuste-menu button{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 8px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:2px}
+.luz-ajuste-menu button::before{content:"";width:10px;height:10px;flex:none;border-radius:50%;border:1.5px solid #c9a45a}
+.luz-ajuste-menu button[aria-checked="true"]::before{background:#c9a45a;box-shadow:0 0 6px #ffb070}
+.luz-ajuste-menu button:hover,.luz-ajuste-menu button:focus-visible{background:rgba(214,186,132,.12);outline:none}
+.luz-ajuste-menu small{color:#a8977a}
+@media (max-width:999px){.luz-ajuste{left:auto;right:62px;bottom:auto;top:44px}.luz-ajuste-menu{left:auto;right:0;translate:none}}

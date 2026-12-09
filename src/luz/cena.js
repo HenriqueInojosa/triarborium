@@ -126,7 +126,18 @@ export class MesaDeLuz {
     }
   }
 
+  /* qualidade automática: se os quadros ficam lentos por alguns segundos, avisa para baixar um nível */
+  _medirPeso(ms) {
+    if (!this.aoPesar) return;
+    this._ema = this._ema == null ? ms : this._ema * 0.95 + ms * 0.05;
+    const limite = 1000 / this.q.fps * 1.6;
+    if (this._ema > limite) { this._pesado = (this._pesado || 0) + ms; if (this._pesado > 4000) { const f = this.aoPesar; this.aoPesar = null; setTimeout(f, 0); } }
+    else this._pesado = 0;
+  }
+
   _quadro(dt) {
+    if (!this.app) return;
+    this._medirPeso(dt * 1000);
     let mudou = this.sujo;
     if (this.sujo) this._medir();
     const agora = performance.now();
@@ -169,6 +180,7 @@ export class MesaDeLuz {
   }
 
   destruir() {
+    this.app?.ticker.stop();
     removeEventListener('scroll', this._marca); removeEventListener('resize', this._resize);
     this._ro?.disconnect(); this._mo?.disconnect(); this._mq?.removeEventListener('change', this._mqf);
     this.app?.destroy({ removeView: true }, { children: true, texture: true, textureSource: true });
