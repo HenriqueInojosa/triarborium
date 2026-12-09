@@ -332,14 +332,15 @@ body.pmode .stream-pill:hover{border-color:transparent;filter:brightness(1.1) va
 body.pmode .stream-pill .rec{background:#ffcf9e;box-shadow:0 0 6px #ffb070}
 @keyframes pg-rec{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){body.pmode #liveStream .stream .rec{animation:none}}
-/* alça para mudar o tamanho da live (src/live.js): com tamanho escolhido o painel pode passar da coluna e fica por cima */
+/* alça para mudar o tamanho da live (src/live.js): com tamanho escolhido o painel flutua por cima (cresce para a esquerda),
+   e o lugar dele na coluna mantém a altura padrão, para a mesa de dados não sair do lugar */
 .stream-resize{display:none}
 body.pmode #liveStream .stream{position:relative}
 body.pmode #liveStream .stream-resize{display:block;position:absolute;left:-8px;bottom:-8px;width:24px;height:24px;cursor:nesw-resize;touch-action:none;z-index:2;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2cfa6' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M3 9l12 12M3 14l7 7M3 19l2 2'/%3E%3C/svg%3E") center/18px no-repeat;opacity:.75}
 body.pmode #liveStream .stream-resize:hover{opacity:1}
-body.pmode #liveStream.sized:not(.mini){display:flex;justify-content:flex-end}
-body.pmode #liveStream.sized .stream{box-sizing:border-box;flex:none;width:var(--live-w);max-width:none;z-index:5}
+body.pmode #liveStream.sized:not(.mini){position:relative;height:var(--live-h0)}
+body.pmode #liveStream.sized .stream{box-sizing:border-box;position:absolute;top:0;right:0;width:var(--live-w);height:auto;max-width:none;z-index:5}
 body.pmode #liveStream.sized .stream-frame{width:100%;height:auto;max-width:none;aspect-ratio:16/9}
 body.redimensionando iframe{pointer-events:none}
 body.redimensionando,body.redimensionando *{cursor:nesw-resize!important;user-select:none}
