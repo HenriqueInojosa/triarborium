@@ -11,9 +11,6 @@ const INTERATIVO = 'button,a,input,select,textarea,label,summary,details,[conten
 
 /* o que pode ser arrastado; "onde" é o elemento que guarda a posição (persiste entre redesenhos) */
 const ALVOS = [
-  { sel: 'body.pmode .pp-card', chave: () => 'retrato', onde: el => el.closest('#myHud'), aplicar: (o, x, y) => o.style.setProperty('--mv-retrato', `${x}px ${y}px`) },
-  /* placas do herói (nome/sanidade, emblema, CA e faixa de inspiração) se movem juntas, como uma peça só */
-  { sel: 'body.pmode .pp-main', chave: () => 'placas', onde: el => el.closest('#myHud'), aplicar: (o, x, y) => o.style.setProperty('--mv-placas', `${x}px ${y}px`) },
   /* painel da live (só existe quando o mestre liga a transmissão; o HTML interno é recriado, a posição fica no #liveStream) */
   { sel: 'body.pmode #liveStream .stream', chave: () => 'live', fixo: '#liveStream', onde: el => el.closest('#liveStream'), aplicar: (o, x, y) => o.style.setProperty('--mv-live', `${x}px ${y}px`) },
   { sel: 'body.pmode #sheetLayout', chave: () => 'ficha' },
@@ -74,7 +71,6 @@ function porBotao() {
   const hd = document.querySelector('header.top .top-right'); if (!hd) return;
   if (!botao) {
     botao = document.createElement('button'); botao.type = 'button'; botao.className = 'mesa-arrumar';
-    botao.title = 'Devolve o retrato, as placas do herói, a live, a ficha e a mesa de dados ao lugar padrão';
     botao.innerHTML = '<span aria-hidden="true"></span>Arrumar a mesa';
     botao.addEventListener('click', arrumarMesa);
   }

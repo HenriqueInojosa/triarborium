@@ -12,12 +12,12 @@ canvas.mesa-luz{position:fixed;inset:0;width:100%;height:100%;z-index:15;pointer
 .lampiao:active{transform:translateY(0) rotate(-2deg)}
 .lampiao:focus-visible{outline:2px solid #f6e3c2;outline-offset:4px;border-radius:6px}
 body.pmode.com-lampiao .brand{margin-left:128px;max-width:calc(100% - 128px)}
-/* o pé do lampião desce um pouco abaixo do cabeçalho: o cartão do personagem começa depois dele */
-body.pmode.com-lampiao .pportrait{padding-top:40px}
+/* o pé do lampião desce um pouco abaixo do cabeçalho: a ficha começa depois dele */
+body.pmode.com-lampiao #sheetLayout{margin-top:40px}
 @media (max-width:999px){
   .lampiao{scale:.62;transform-origin:top right}
   body.pmode.com-lampiao .brand{margin-left:0;margin-right:58px;max-width:calc(100% - 58px)}
-  body.pmode.com-lampiao .pportrait{padding-top:0}
+  body.pmode.com-lampiao #sheetLayout{margin-top:8px}
 }
 @media (prefers-reduced-motion:reduce){.lampiao,.lampiao-img{transition:none}}
 /* com a luz ligada, as sombras grandes e fixas da prancheta dão lugar às sombras calculadas pela luz;
@@ -29,18 +29,16 @@ body.pmode.luz-ativa{
   --sh-pds:drop-shadow(0 1px 2px rgba(0,0,0,.5));
 }
 /* folhas arrastáveis (src/luz/arrastar.js) */
-body.pmode .pp-card{translate:var(--mv-retrato,0 0)}
-body.pmode .pp-main{translate:var(--mv-placas,0 0)}
 body.pmode #liveStream .stream{translate:var(--mv-live,0 0)}
 /* o vídeo da live engoliria o mouse no meio do arraste */
 body.pmode.arrastando iframe{pointer-events:none}
-body.pmode .pp-card,body.pmode .pp-main,body.pmode #liveStream .stream,body.pmode #sheetLayout,body.pmode #diceTray{transition:scale .15s ease-out}
+body.pmode #liveStream .stream,body.pmode #sheetLayout,body.pmode #diceTray{transition:scale .15s ease-out}
 body.pmode .erguida{position:relative;z-index:12!important;scale:1.012;cursor:grabbing}
 body.pmode.arrastando,body.pmode.arrastando *{cursor:grabbing!important;user-select:none}
 body.pmode .voltando{transition:translate .4s cubic-bezier(.2,.8,.2,1),scale .15s!important}
 body.pmode img{-webkit-user-drag:none}
 @media (prefers-reduced-motion:reduce){body.pmode .erguida{scale:1}body.pmode .voltando{transition:none!important}}
-body.pmode .voltando .pp-card,body.pmode .voltando .pp-main,body.pmode .voltando .stream{transition:translate .4s cubic-bezier(.2,.8,.2,1)}
+body.pmode .voltando .stream{transition:translate .4s cubic-bezier(.2,.8,.2,1)}
 /* botão "Arrumar a mesa" no cabeçalho: devolve todas as folhas ao lugar */
 .mesa-arrumar{display:none}
 body.pmode header.top .mesa-arrumar{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;cursor:pointer;

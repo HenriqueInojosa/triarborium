@@ -72,14 +72,10 @@ body.pmode header.top .chat-fab .badge{position:absolute;top:-10px;right:-10px}
 body.pmode #acct .btn{border:0;border-image:none;filter:none;background:none;box-shadow:none;font:400 16px var(--pg-fell);letter-spacing:0;color:#e8dcc2;text-decoration:underline;text-underline-offset:4px;padding:10px 6px}
 body.pmode #acct .btn:hover{color:#fff;background:none}
 
-/* ---------- rótulos "01 Personagem" / "02 Mesa de Dados": escritos dentro do próprio papel,
-   para acompanhar a folha quando ela é arrastada ---------- */
-body.pmode .pp-label,body.pmode #dHead h2{display:flex;align-items:baseline;gap:12px;margin:0;background:none;text-transform:none}
+/* ---------- rótulo "02 Mesa de Dados" (o "01 Personagem" fica no cabeçalho da ficha) ---------- */
+body.pmode #dHead h2{display:flex;align-items:baseline;gap:12px;margin:0;background:none;text-transform:none}
 body.pmode #dHead h2::before{font:italic 30px var(--pg-fell);letter-spacing:0;color:#cdb48a}
 body.pmode #dHead h2::after{font:400 17px var(--pg-sc);letter-spacing:.06em;color:#efe2c6;border-bottom:1px solid rgba(225,205,165,.45);padding-bottom:4px}
-body.pmode .pp-card .pp-label{align-self:stretch;justify-content:center;gap:7px;margin-top:4px}
-body.pmode .pp-card .pp-label i{font:italic 21px/1 var(--pg-fell);color:#6b4a1f}
-body.pmode .pp-card .pp-label span{font:400 14px/1 var(--pg-sc);letter-spacing:.04em;color:var(--pg-ink);text-shadow:0 1px 0 rgba(255,248,225,.6);border-bottom:1px solid rgba(80,52,25,.5);padding-bottom:3px}
 body.pmode #dHead h2{font-size:0}
 body.pmode #dHead h2::before{content:"02"}
 body.pmode #dHead h2::after{content:"Mesa de Dados"}
@@ -87,43 +83,23 @@ body.pmode #dHead h2::after{content:"Mesa de Dados"}
 body.pmode .dt-live{display:flex;align-items:center;gap:7px;font:400 14px var(--pg-sc);letter-spacing:.06em;color:#f6e3c2;padding:3px 10px;border:6px solid transparent;border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 20px stretch;filter:var(--sh-pds);text-shadow:0 -1px 0 rgba(0,0,0,.7);margin-left:auto}
 body.pmode .dt-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#ffcf9e;box-shadow:0 0 6px #ffb070}
 
-/* ---------- 01 · Personagem ---------- */
-body.pmode #myHud{display:block}
-body.pmode .pportrait{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:0}
-body.pmode .pp-hero{display:flex;align-items:flex-start}
-body.pmode .pp-card{box-sizing:content-box;width:150px;flex:none;position:relative;z-index:2;margin-right:-12px;transform:rotate(-1.2deg);padding:8px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--pg-ink);
-  border:10px solid transparent;border-image:url(/assets/mesa/sheet-b.webp) 130 fill / 34px stretch;filter:var(--sh-slip)}
-body.pmode .pp-pin{box-sizing:content-box;position:absolute;top:-12px;left:50%;width:14px;height:20px;margin-left:-13px;border:6px solid transparent;border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 20px stretch;filter:var(--sh-pds)}
-body.pmode .pp-card .scene-frame{box-sizing:content-box;width:112px;height:140px;aspect-ratio:auto;animation:none;border-radius:0;background:rgba(120,85,40,.1);border:1px solid rgba(80,52,25,.5);outline:1px solid rgba(80,52,25,.25);outline-offset:2px;box-shadow:inset 0 1px 5px rgba(60,35,10,.3);overflow:hidden;display:flex;align-items:center;justify-content:center}
-body.pmode .pp-card .scene-frame::before,body.pmode .pp-card .scene-frame::after{display:none}
-body.pmode .pp-card .scene-frame img{width:100%;height:100%;object-fit:cover;border:0;border-radius:0;filter:sepia(.25) contrast(1.05)}
-body.pmode .pp-card .scene-frame .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:none;border:0;font:italic 15px var(--pg-body);color:#5a4430;font-size:0}
-body.pmode .pp-card .scene-frame .ph::before{content:"Retrato";font-size:15px}
-body.pmode .pportrait.dead .pp-card .scene-frame img{filter:grayscale(1) brightness(.6)}
-body.pmode .pp-cls{font:400 15px var(--pg-sc);letter-spacing:.06em;color:#4a3622;text-shadow:0 1px 0 rgba(255,248,225,.6);text-align:center}
-body.pmode .pp-main{flex:1;min-width:0;margin-top:14px;display:flex;flex-direction:column}
-body.pmode .pp-row{display:flex;gap:8px;align-items:stretch}
-body.pmode .pp-plate{flex:1;min-width:0;padding:12px 18px 16px 26px;display:flex;flex-direction:column;gap:12px;border:12px solid transparent;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 30px stretch;filter:var(--sh-pd);color:#eadcbf}
-body.pmode .pp-txt h3{margin:0;font:400 50px/1 var(--pg-fell);color:#f4e6c8;background:none;-webkit-background-clip:initial;background-clip:initial;filter:none;text-shadow:0 -1px 0 rgba(0,0,0,.85);overflow-wrap:anywhere}
-body.pmode .pp-txt p{margin:4px 0 0;font:italic 17px var(--pg-fell);color:#c8b691}
-body.pmode .pp-txt .pp-state{font:400 15px var(--pg-sc);font-style:normal;color:#e8836f}
-body.pmode .pp-san{display:flex;align-items:center;gap:10px;color:#c9b48c}
-body.pmode .pp-san>div{flex:1;display:flex;flex-direction:column;gap:4px}
-body.pmode .pp-san-top{display:flex;justify-content:space-between;font-size:15px;color:#d8c8a6}
-body.pmode .pp-san-top span:first-child{font:400 14px var(--pg-sc);letter-spacing:.06em}
-body.pmode .pp-bar{height:8px;background:rgba(0,0,0,.45);box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 1px 0 rgba(214,186,132,.15)}
-body.pmode .pp-bar i{display:block;height:100%;background:linear-gradient(180deg,#c9a45a,#8a6327);box-shadow:inset 0 1px 0 rgba(255,235,190,.35);transition:width .4s}
-body.pmode .pp-side{width:118px;flex:none;display:flex;flex-direction:column;gap:8px}
-body.pmode .pp-emb{box-sizing:border-box;height:116px;display:flex;align-items:center;justify-content:center;border:12px solid transparent;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 30px stretch;filter:var(--sh-pd)}
-body.pmode .pp-emb img{height:86px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.7))}
-body.pmode .pp-ca{padding:6px 4px;display:flex;flex-direction:column;align-items:center;border:6px solid transparent;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 18px stretch;filter:var(--sh-pds)}
-body.pmode .pp-ca small{font:400 13px var(--pg-sc);letter-spacing:.06em;color:#c8b691}
-body.pmode .pp-ca b{font:400 34px/1 var(--pg-fell);color:#f2e2bf;text-shadow:0 -1px 0 rgba(0,0,0,.85)}
-body.pmode .pp-strip{display:flex;align-self:flex-start;margin:-2px 0 0 26px;font-size:15px;color:#e2cfa6;border:6px solid transparent;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 18px stretch;filter:var(--sh-pds);max-width:calc(100% - 26px)}
-body.pmode .pp-strip span{display:flex;align-items:center;gap:8px;padding:6px 14px;min-width:0}
-body.pmode .pp-strip svg{flex:none;color:#c9b48c}
-body.pmode .pp-strip span+span{border-left:1px solid rgba(214,186,132,.25);font-style:italic;color:#c3b190}
-body.pmode .pp-strip span.on{font-style:normal;color:#e2cfa6}
+/* ---------- 01 · Personagem: escrito no topo do papel da ficha (ficha.js, só com o tema; o #myHud fica escondido) ---------- */
+body.pmode #myHud{display:none}
+.pg-head{display:none}
+body.pmode #sheet .pg-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:26px;align-items:center;padding:4px 4px 22px;border-bottom:1px solid transparent;border-image:var(--rule) 1}
+body.pmode .pg-head .ph-frame{box-sizing:content-box;width:118px;height:148px;padding:5px;background:rgba(120,85,40,.1);border:1px solid rgba(80,52,25,.5);outline:1px solid rgba(80,52,25,.25);outline-offset:3px;box-shadow:inset 0 1px 5px rgba(60,35,10,.3),0 3px 6px rgba(60,35,10,.25);transform:rotate(-1.6deg)}
+body.pmode .pg-head .ph-frame img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;filter:sepia(.3) contrast(1.05)}
+body.pmode .pg-head .ph-frame .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:0;font-size:0}
+body.pmode .pg-head .ph-frame .ph::before{content:"Retrato";font:italic 15px var(--pg-body);color:#5a4430}
+body.pmode .pg-head.dead .ph-frame img{filter:grayscale(1) brightness(.6)}
+body.pmode .pg-head .ph-lbl{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}
+body.pmode .pg-head .ph-lbl i{font:italic 20px/1 var(--pg-fell);color:#6b4a1f}
+body.pmode .pg-head .ph-lbl span{font:400 14px/1 var(--pg-sc);letter-spacing:.05em;color:var(--pg-ink);border-bottom:1px solid rgba(80,52,25,.5);padding-bottom:3px}
+body.pmode .pg-head h3{margin:0;font:400 58px/1 var(--pg-fell);color:var(--pg-ink);text-shadow:0 1px 0 rgba(255,248,225,.6);background:none;-webkit-background-clip:initial;background-clip:initial;filter:none;overflow-wrap:anywhere}
+body.pmode .pg-head .ph-cls{margin:6px 0 0;font:italic 20px var(--pg-fell);color:var(--pg-ink2)}
+body.pmode .pg-head .ph-state{margin:6px 0 0;font:400 16px var(--pg-sc);letter-spacing:.05em;color:var(--pg-ox)}
+body.pmode .pg-head .ph-emb{width:120px;display:flex;align-items:center;justify-content:center}
+body.pmode .pg-head .ph-emb img{height:104px;width:auto;max-width:100%;object-fit:contain;filter:sepia(.35) drop-shadow(0 3px 2px rgba(60,35,10,.45))}
 
 /* ---------- a ficha: papel único com abas (filtro #paperfx: borda rasgada e queimada), duas folhas tortas por baixo ---------- */
 .pfx{display:none}
@@ -308,14 +284,13 @@ body.pmode #dLog .dlog ol{color:#d8c8a6;font:15px var(--pg-body)}
 @media (max-width:380px){body.pmode .brand{--s:.4}body.pmode .top-right{--brand-s:.4}}
 @media (max-width:999px){
   body.pmode .shell{padding:20px 16px 60px}
-  body.pmode .pp-txt h3{font-size:40px}
+  body.pmode .pg-head h3{font-size:46px}
 }
 @media (max-width:640px){
-  body.pmode .pp-hero{flex-direction:column;align-items:center}
-  body.pmode .pp-card{margin:0 0 -10px}
-  body.pmode .pp-main{width:100%}
-  body.pmode .pp-side{width:96px}
-  body.pmode .pp-txt h3{font-size:34px}
+  body.pmode #sheet .pg-head{grid-template-columns:auto minmax(0,1fr);gap:18px}
+  body.pmode .pg-head .ph-frame{width:84px;height:106px;padding:4px}
+  body.pmode .pg-head h3{font-size:36px}
+  body.pmode .pg-head .ph-emb{display:none}
   body.pmode #sheet{--px:26px;padding:86px var(--px) 34px!important}
   body.pmode #diceTray .seats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   body.pmode #dRoller .dbtns{flex:1 1 100%;grid-template-columns:repeat(4,minmax(0,1fr))}

@@ -1,12 +1,12 @@
 /* Ficha do personagem: HTML e eventos de edição. */
 import { STATS, clamp, esc, mod, store, toast, uid } from './util.js';
 import { S, SHOW_HP, ui } from './estado.js';
-import { blob, pic } from './imagens.js';
+import { blob, pic, sanOf } from './imagens.js';
 import { find, remove, write, writeLater } from './banco.js';
-import { myPub, renderLive, renderRoster } from './jogador.js';
+import { embOf, myPub, renderLive, renderRoster } from './jogador.js';
 import { ov, setOv } from './overlays.js';
 import { canRollFor, exprOf, sheetRoll, skillParse } from './dados.js';
-import { applyRupt, ruptHTML, ruptureRoll } from './ruptura.js';
+import { applyRupt, isDead, ruptHTML, ruptureRoll } from './ruptura.js';
 import { render } from './app.js';
 
 /* ---------- history tab: background, characteristics, appearance, proficiencies ---------- */
@@ -100,10 +100,15 @@ export function sheetHTML(c,o){
     const k=o.notesKey;
     body=`<label class="field">Anotações<textarea rows="14" data-text="${k}" maxlength="60000" ${edit?'':'disabled'} placeholder="Escreva aqui…">${esc(c[k])}</textarea></label><p class="hint">${o.npc?'Visível só na Área do Mestre.':'Visível para todos na mesa.'}</p>`;
   }
+  /* tema Pergaminho: retrato, nome e classe escritos no topo do papel, em todas as abas (fora dele, display:none) */
+  const dead=o.desk&&isDead(c),cls=c.cls||'Aventureiro';
+  const head=o.desk?`<header class="pg-head${dead?' dead':''}"><div class="ph-frame">${pic(c)}</div>
+    <div class="ph-txt"><div class="ph-lbl"><i>01</i><span>Personagem</span></div><h3>${esc(c.name||'')}</h3><p class="ph-cls">${esc(cls)}</p>${dead?'<p class="ph-state">☠ Morto</p>':sanOf(c)<=0?'<p class="ph-state">Em ruptura</p>':''}</div>
+    <div class="ph-emb"><img src="${embOf(cls)}" alt=""></div></header>`:'';
   const tabs=[['sheet','Ficha'],['skills','Habilidades'],['inv','Inventário'],['hist','Background'],['notes','Anotações']];
   return `<div class="hero">${pic(c,'portrait')}<div class="grow"><h3>${esc(c.name)}</h3><div class="cls">${esc(c.cls||(o.npc?'NPC':'Aventureiro'))}${c.updatedAt?` · atualizado ${new Date(c.updatedAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:''}</div></div>
     ${o.npc||o.desk?'':`<button class="btn" data-act="mine">${c.id===ui.mine?'★ Meu personagem':'☆ Este é meu personagem'}</button>`}</div>
-    ${o.desk?`<div class="pfx" aria-hidden="true"><div class="pbody"></div><div class="ptab"></div></div>`:''}<nav class="tabs">${tabs.map(([k,n])=>`<button class="${k===tab?'active':''}" data-tab="${k}">${n}</button>`).join('')}</nav>${body}
+    ${o.desk?`<div class="pfx" aria-hidden="true"><div class="pbody"></div><div class="ptab"></div></div>`:''}<nav class="tabs">${tabs.map(([k,n])=>`<button class="${k===tab?'active':''}" data-tab="${k}">${n}</button>`).join('')}</nav>${head}${body}
     ${edit?'':'<p class="hint">Você está vendo em modo leitura. Para editar, peça ao mestre acesso de Colaborador.</p>'}`;
 }
 /* sheet event wiring, shared by the player sheet and the NPC sheet */
