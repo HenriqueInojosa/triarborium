@@ -97,7 +97,7 @@ function renderAcct(){
 }
 /* ---------- tema Pergaminho: cartão do herói na mesa do jogador (retrato, placa com nome e sanidade, emblema e CA) ---------- */
 const CLS_EMB=[['demon','demonio'],['cavaleiro','cavaleiro'],['bruxo','bruxo'],['cacador','cacador'],['evocador','evocador'],['guerreiro','guerreiro'],['ladino','ladino'],['mago','mago'],['monge','monge'],['paladino','paladino'],['sacerdote','sacerdote'],['xama','xama']];
-const embOf=cls=>{const k=String(cls||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();const m=CLS_EMB.find(([w])=>k.includes(w));return '/assets/mesa/'+(m?'cls-'+m[1]:'leaf-gold')+'.webp'};
+export const embOf=cls=>{const k=String(cls||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();const m=CLS_EMB.find(([w])=>k.includes(w));return '/assets/mesa/'+(m?'cls-'+m[1]:'leaf-gold')+'.webp'};
 const sanState=v=>v<=0?'ruptura':v<=25?'crítico':v<=50?'abalado':'estável';
 const ICON={
   star:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="6"/><path d="M12 1l2 9l9 2l-9 2l-2 9l-2-9l-9-2l9-2z" fill="currentColor" fill-opacity=".25"/></svg>',
@@ -127,7 +127,11 @@ export function renderMyHud(){const w=$('myHud'),c=curChar();if(!c){w.hidden=tru
   let pp=w.querySelector('.pportrait');const solo=document.body.classList.contains('pmode');
   if(solo){if(!pp){pp=document.createElement('div');pp.className='pportrait';w.appendChild(pp)}w.firstElementChild.hidden=true;pp.hidden=false;const dead=isDead(c),rup=!dead&&sanOf(c)<=0;pp.classList.toggle('dead',dead);const ph=heroHTML(c,dead,rup);if(pp._h!==ph){pp._h=ph;pp.innerHTML=ph}return}
   if(pp)pp.hidden=true;w.firstElementChild.hidden=false;const box=w.firstElementChild,h=hudHTML(c);if(box._h!==h){box._h=h;box.innerHTML=h}scalePreview()}
-export function renderPlayer(){
+/* no tema Pergaminho o botão de conversa com o mestre fica no cabeçalho; fora dele volta a flutuar no canto */
+function placeChatFab(){const f=$('chatFab'),pm=document.body.classList.contains('pmode'),hd=document.querySelector('header.top .top-right');if(!f||!hd)return;
+  if(pm&&f.parentElement!==hd)hd.insertBefore(f,$('acct'));else if(!pm&&f.parentElement===hd)document.body.appendChild(f)}
+export function renderPlayer(){renderPlayerView();placeChatFab()}
+function renderPlayerView(){
   renderAcct();$('myHud').hidden=true;document.body.classList.remove('pmode');
   const pv=$('playerView'),bar=$('playerBar'),lay=$('sheetLayout');
   const gateOn=ui.view==='group'&&!S.unlocked&&!!S.me&&S.pubLoaded&&(S.me.anon||!myPub());

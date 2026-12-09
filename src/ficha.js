@@ -3,7 +3,7 @@ import { STATS, clamp, esc, mod, store, toast, uid } from './util.js';
 import { S, SHOW_HP, ui } from './estado.js';
 import { blob, pic } from './imagens.js';
 import { find, remove, write, writeLater } from './banco.js';
-import { myPub, renderLive, renderRoster } from './jogador.js';
+import { embOf, myPub, renderLive, renderRoster } from './jogador.js';
 import { ov, setOv } from './overlays.js';
 import { canRollFor, exprOf, sheetRoll, skillParse } from './dados.js';
 import { applyRupt, ruptHTML, ruptureRoll } from './ruptura.js';
@@ -54,7 +54,7 @@ export function sheetHTML(c,o){
   let body='';
   if(tab==='sheet'){
     const san=clamp(c.sanity??100,0,100),hpMax=Number(c.hpMax)||0;
-    const st=STATS.map(([k,n])=>`<div class="stat"><span>${n}</span>${m?`<input type="number" min="1" max="30" data-master="${k}" value="${Number(c[k])||10}" aria-label="${n}">`:`<b>${Number(c[k])||10}</b>`}${R?`<button class="stat-roll" data-roll-stat="${k}" title="Rolar 1d20 ${mod(c[k]??10)} (${n})">🎲 ${mod(c[k]??10)}</button>`:`<small>${mod(c[k]??10)}</small>`}</div>`).join('');
+    const st=STATS.map(([k,n])=>`<div class="stat"><span>${n}</span>${m?`<input type="number" min="1" max="30" data-master="${k}" value="${Number(c[k])||10}" aria-label="${n}">`:`<b>${Number(c[k])||10}</b>`}${R?`<button class="stat-roll" data-roll-stat="${k}" title="Rolar 1d20 ${mod(c[k]??10)} (${n})"><span class="sr-ic">🎲</span> ${mod(c[k]??10)}</button>`:`<small>${mod(c[k]??10)}</small>`}</div>`).join('');
     const step=(k,v,max)=>!m?`<b class="val" title="Definido pelo mestre">${v}</b>`:`<div class="stepper"><button class="btn sm" data-step="${k}" data-d="-1" ${!edit||v<=0?'disabled':''} aria-label="Diminuir">−</button><span class="val">${v}</span><button class="btn sm" data-step="${k}" data-d="1" ${!edit||v>=max?'disabled':''} aria-label="Aumentar">+</button></div>`;
     const fx=(c.effects||[]).map(e=>`<div class="fx ${e.type==='debuff'?'debuff':''}">${blob(e.image)?`<img src="${blob(e.image)}" alt="">`:''}<span><small>${e.type==='debuff'?'Debuff':'Buff'}</small>${esc(e.label)}</span>${m?`<button class="btn sm" data-fxdel="${esc(e.id)}" aria-label="Remover efeito">×</button>`:''}</div>`).join('');
     body=`<div class="grid2${m?'':' sheet3'}">
@@ -103,7 +103,7 @@ export function sheetHTML(c,o){
   const tabs=[['sheet','Ficha'],['skills','Habilidades'],['inv','Inventário'],['hist','Background'],['notes','Anotações']];
   return `<div class="hero">${pic(c,'portrait')}<div class="grow"><h3>${esc(c.name)}</h3><div class="cls">${esc(c.cls||(o.npc?'NPC':'Aventureiro'))}${c.updatedAt?` · atualizado ${new Date(c.updatedAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:''}</div></div>
     ${o.npc||o.desk?'':`<button class="btn" data-act="mine">${c.id===ui.mine?'★ Meu personagem':'☆ Este é meu personagem'}</button>`}</div>
-    <nav class="tabs">${tabs.map(([k,n])=>`<button class="${k===tab?'active':''}" data-tab="${k}">${n}</button>`).join('')}</nav>${body}
+    ${o.desk?`<div class="pfx" aria-hidden="true"><div class="pbody"></div><div class="ptab"></div></div><div class="pg-rib" aria-hidden="true"><img src="${embOf(c.cls)}" alt=""></div>`:''}<nav class="tabs">${tabs.map(([k,n])=>`<button class="${k===tab?'active':''}" data-tab="${k}">${n}</button>`).join('')}</nav>${body}
     ${edit?'':'<p class="hint">Você está vendo em modo leitura. Para editar, peça ao mestre acesso de Colaborador.</p>'}`;
 }
 /* sheet event wiring, shared by the player sheet and the NPC sheet */
