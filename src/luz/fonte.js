@@ -22,6 +22,8 @@ export class FonteLuz {
   alternar(acesa = !this.acesa) { this.acesa = acesa; this._rajada = acesa ? 0.35 : 0; }
   /* avança dt segundos; devolve true enquanto algo muda (a cena pode parar de desenhar quando tudo para) */
   passo(dt, { semTremor = false } = {}) {
+    // apagada e já escura: nada muda, a cena pode parar de desenhar
+    if (!this.acesa && this.nivel === 0) return false;
     const alvo = this.acesa ? 1 : 0, antes = this.nivel;
     // acender é mais rápido que apagar; apagar some aos poucos, como chama ficando sem ar
     const vel = this.acesa ? 1.5 : 0.75;

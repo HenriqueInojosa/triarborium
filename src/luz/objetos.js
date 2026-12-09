@@ -44,7 +44,9 @@ export class Objetos {
       let x = r.left, y = r.top, w = r.width, h = r.height;
       if (it.recorte) { const c = it.recorte; x += c.left || 0; y += c.top || 0; w -= (c.left || 0) + (c.right || 0); h -= (c.top || 0) + (c.bottom || 0); }
       if (x > W + m || y > H + m || x + w < -m || y + h < -m || w <= 0 || h <= 0) continue;
-      out.push({ x, y, w, h, altura: it.altura });
+      // folha levantada (sendo arrastada): sobe junto com o que está em cima dela
+      const ergue = it.el.closest('[data-luz-ergue]'), extra = ergue ? Number(ergue.dataset.luzErgue) || 0 : 0;
+      out.push({ x, y, w, h, altura: it.altura + extra });
     }
     this.rects = out; return out;
   }

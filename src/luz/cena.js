@@ -90,7 +90,7 @@ export class MesaDeLuz {
     this._ro = new ResizeObserver(marca); this._ro.observe(document.body);
     // o HTML da ficha e da mesa é redesenhado: refaz a lista de objetos (no máximo uma vez por quadro)
     this._mo = new MutationObserver(() => { this.objetos.listaSuja = true; marca(); });
-    this._mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+    this._mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'data-luz-ergue'] });
     this._mq = matchMedia('(prefers-reduced-motion: reduce)');
     this._mq.addEventListener('change', this._mqf = () => { this.parado = this._mq.matches; if (this.parado) this.particulas.limpar(); marca(); });
   }

@@ -22,3 +22,13 @@ body.pmode.luz-ativa{
   --sh-pd:drop-shadow(0 1px 2px rgba(0,0,0,.55)) drop-shadow(0 3px 4px rgba(0,0,0,.25));
   --sh-pds:drop-shadow(0 1px 2px rgba(0,0,0,.5));
 }
+/* folhas arrastáveis (src/luz/arrastar.js) */
+body.pmode .pp-card{translate:var(--mv-retrato,0 0)}
+body.pmode .pp-card,body.pmode #sheetLayout,body.pmode #diceTray,body.pmode #dSeats>div{transition:scale .15s ease-out}
+body.pmode .erguida{position:relative;z-index:12!important;scale:1.012;cursor:grabbing}
+body.pmode #dSeats>div:has(.erguida){position:relative;z-index:12}
+body.pmode.arrastando,body.pmode.arrastando *{cursor:grabbing!important;user-select:none}
+body.pmode .voltando{transition:translate .4s cubic-bezier(.2,.8,.2,1),scale .15s!important}
+body.pmode img{-webkit-user-drag:none}
+@media (prefers-reduced-motion:reduce){body.pmode .erguida{scale:1}body.pmode .voltando{transition:none!important}}
+body.pmode .voltando .pp-card{transition:translate .4s cubic-bezier(.2,.8,.2,1)}
