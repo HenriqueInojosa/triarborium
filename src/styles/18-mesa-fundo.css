@@ -7,23 +7,17 @@ body.pmode .mesa-fundo{display:block;position:fixed;inset:0;z-index:0;overflow:h
 body.pmode .mesa-camada{position:absolute;will-change:transform;
   transform:translate3d(calc(var(--mx,0) * var(--prof) * -18px),calc(var(--my,0) * var(--prof) * -12px - var(--sy,0) * var(--prof) * .15px),0)}
 
-/* Mesa de madeira rústica e envelhecida.
-   ASSET PENDENTE: salvar a imagem em public/assets/mesa/bg-mesa-madeira.jpg (sugestão: 2560px de largura,
-   vista de cima, tábuas na horizontal) e descomentar o background-image abaixo.
-   Enquanto isso, um tom de madeira escura com vinheta segura o lugar. A camada é maior que a tela
-   (inset negativo) para sobrar borda quando ela se mexe. */
-body.pmode .mesa-madeira{--prof:.25;inset:-40px;
-  /* background-image:url(/assets/mesa/bg-mesa-madeira.jpg); background-size:cover; background-position:center; */
-  background-color:#2a1c12;
-  background-image:radial-gradient(ellipse at 50% 35%,rgba(0,0,0,0) 40%,rgba(0,0,0,.6) 100%),
-    repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 3px,rgba(0,0,0,0) 3px 180px),
-    linear-gradient(180deg,#3a2718,#24170e)}
+/* Mesa de madeira rústica e envelhecida (original em design/texturas/).
+   A camada é maior que a tela (inset negativo) para sobrar borda quando ela se mexe.
+   A vinheta escurece as bordas e deixa os papéis em destaque. */
+body.pmode .mesa-madeira{--prof:.25;inset:-40px;background-color:#1c0f05;
+  background-image:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%),url(/assets/mesa/bg-mesa-madeira.jpg);
+  background-size:100% 100%,cover;background-position:center}
 
-/* Lanterna steampunk no canto superior direito.
-   ASSET PENDENTE: salvar a imagem (PNG/WebP com fundo transparente) em
-   public/assets/mesa/lanterna-steampunk.webp e descomentar o background-image abaixo. */
-body.pmode .mesa-lanterna{--prof:.6;top:-10px;right:-10px;width:clamp(180px,22vw,340px);aspect-ratio:3/4;
-  /* background-image:url(/assets/mesa/lanterna-steampunk.webp); background-size:contain; background-repeat:no-repeat; background-position:top right; */
-}
+/* Lanterna steampunk no canto superior direito (original em design/texturas/), meio saindo da tela,
+   como se estivesse na beira da mesa. */
+body.pmode .mesa-lanterna{--prof:.6;top:-6vh;right:-3vw;width:clamp(200px,24vw,380px);aspect-ratio:1210/1212;
+  background:url(/assets/mesa/lanterna-steampunk.webp) top right/contain no-repeat;
+  filter:drop-shadow(-14px 22px 18px rgba(0,0,0,.6))}
 
 @media (prefers-reduced-motion:reduce){body.pmode .mesa-camada{transform:none}}
