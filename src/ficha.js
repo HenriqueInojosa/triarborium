@@ -123,9 +123,11 @@ export function wireSheet(el,ctx){
   // ctx(): {col, c, m, edit, setTab(t), rerender()}
   el.addEventListener('click',async e=>{
     const x=ctx();if(!x||!x.c)return;const {col,c}=x;const b=e.target.closest('button');if(!b||(b.type==='submit'&&b.form))return;
-    if(b.dataset.tab){x.setTab(b.dataset.tab);x.rerender(true);return}
+    if(b.dataset.tab){document.documentElement.style.minHeight='';x.setTab(b.dataset.tab);x.rerender(true);return}
     if(b.dataset.hsub){ui.histSub=b.dataset.hsub;x.rerender(true);return}
-    if(b.dataset.invpg){ui.invPage[c.id]=clamp(invPage(c)+Number(b.dataset.invpg),0,invPages(c)-1);x.rerender(true);return}
+    /* uma página com menos itens encolhe o papel por baixo: a altura da página fica guardada (até trocar de aba)
+       para o navegador não puxar a rolagem para cima, o que fazia o topo da ficha parecer descer */
+    if(b.dataset.invpg){const de=document.documentElement;de.style.minHeight=Math.max(de.scrollHeight,parseFloat(de.style.minHeight)||0)+'px';ui.invPage[c.id]=clamp(invPage(c)+Number(b.dataset.invpg),0,invPages(c)-1);x.rerender(true);return}
     if(b.dataset.act==='mine'){ui.mine=c.id===ui.mine?null:c.id;store.set('tri-mine',ui.mine);render();return}
     if('ruptRoll' in b.dataset){ruptureRoll(col,c).then(()=>x.rerender(false));return}
     if(b.dataset.rupt){if(!x.m)return;applyRupt(col,c,b.dataset.rupt);x.rerender(false);return}
