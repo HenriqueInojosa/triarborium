@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=EB+Garamond&display=swap" rel="stylesheet"><style>
+body{margin:0;font-family:'EB Garamond',Georgia,serif}
+.bd{background:radial-gradient(ellipse at 50% 25%,rgba(0,0,0,0) 35%,rgba(0,0,0,.55) 100%),url(backdrop.jpg) 0 0/700px}
+.sh{border:26px solid transparent;border-image:url(/_blob/cc766b54f95df8dbaafa42bfba7c8566) 130 fill / 70px stretch;filter:drop-shadow(0 10px 10px rgba(0,0,0,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.sb{border:26px solid transparent;border-image:url(sheet-b.webp) 130 fill / 70px stretch;filter:drop-shadow(0 10px 10px rgba(0,0,0,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.ss{border:10px solid transparent;border-image:url(sheet-b.webp) 130 fill / 34px stretch;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
+.stk::before,.stk::after{content:"";position:absolute;inset:0;z-index:-1;border:26px solid transparent;border-image:url(sheet-b.webp) 130 fill / 70px stretch}
+.pd{border:12px solid transparent;border-image:url(/_blob/21456d992cec4d72ebf87b56ac24be7a) 60 fill / 30px stretch;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));color:#eadcbf}
+.pds{border:6px solid transparent;border-image:url(/_blob/21456d992cec4d72ebf87b56ac24be7a) 60 fill / 18px stretch;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));color:#e2cfa6}
+.px{border:6px solid transparent;border-image:url(/_blob/97504dbc36b6a41ca73c40d6ee77d815) 60 fill / 20px stretch;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));color:#f6e3c2;text-shadow:0 -1px 0 rgba(0,0,0,.7)}
+.pp{border:6px solid transparent;border-image:url(/_blob/e98a2139ccf9bd4dd08e3c8be759aef4) 60 fill / 20px stretch;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));color:#3a2a1a}
+.rib{background:url(/_blob/ce057ac8b7a9281394739b58e42682a5) 0 0/100% 100% no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.seal{background:url(/_blob/e3e0c8c39c8b11dbdc4a3f64349c4aa5) center/contain no-repeat;color:rgba(46,8,6,.88);text-shadow:0 1px 0 rgba(255,140,110,.35)}
+.stk{position:relative;isolation:isolate}
+.stk::before{transform:translate(-9px,7px) rotate(-1.3deg);filter:brightness(.82) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.stk::after{transform:translate(9px,12px) rotate(.9deg);filter:brightness(.68) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.fe{font-family:'IM Fell English',Georgia,serif}.sc{font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.06em}
+.lp{text-shadow:0 1px 0 rgba(255,248,225,.6)}.dk{text-shadow:0 -1px 0 rgba(0,0,0,.85)}
+.ink{background:rgba(120,85,40,.1);border:1px solid rgba(80,52,25,.5);outline:1px solid rgba(80,52,25,.25);outline-offset:2px;box-shadow:inset 0 1px 5px rgba(60,35,10,.3)}
+.rule{height:1px;background:linear-gradient(90deg,rgba(70,45,20,0),rgba(70,45,20,.55) 12%,rgba(70,45,20,.55) 88%,rgba(70,45,20,0))}
+.fold{container-type:inline-size}.fold::before,.fold::after{top:58px}.pfx{position:absolute;inset:0;z-index:1;filter:url(#paperfx) drop-shadow(0 10px 10px rgba(0,0,0,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.pbody{position:absolute;left:8px;right:8px;top:52px;bottom:8px;background:url(parchment.jpg) -8px -52px/700px}.ptab{position:absolute;top:0;width:calc((100cqw - 48px) / 5 - 2px);height:80px;background:url(parchment.jpg) 0 0/700px}
+.ptab.x0{background-position:calc(-24px - 0 * (100cqw - 48px) / 5) 0}.ptab.x1{background-position:calc(-24px - 1 * (100cqw - 48px) / 5) 0}.ptab.x2{background-position:calc(-24px - 2 * (100cqw - 48px) / 5) 0}.ptab.x3{background-position:calc(-24px - 3 * (100cqw - 48px) / 5) 0}.ptab.x4{background-position:calc(-24px - 4 * (100cqw - 48px) / 5) 0}
+.tab{position:absolute;top:2px;z-index:0;width:calc((100cqw - 48px) / 5 - 2px);height:66px;box-sizing:border-box;border-style:solid;border-color:transparent;border-width:12px 6px 16px;font-size:min(15px,2.45cqw);overflow:hidden;border-image:url(tab.webp) 40 40 56 40 fill / 20px 20px 28px 20px stretch;padding:1px 0 0;text-align:center;letter-spacing:.03em;filter:brightness(.7) drop-shadow(0 -1px 2px rgba(0,0,0,.45))}
+.tab.on{z-index:3;top:0;padding-top:14px;border-image:none;filter:none}
+.x0{left:calc(24px + 0 * (100cqw - 48px) / 5)}.x1{left:calc(24px + 1 * (100cqw - 48px) / 5)}.x2{left:calc(24px + 2 * (100cqw - 48px) / 5)}.x3{left:calc(24px + 3 * (100cqw - 48px) / 5)}.x4{left:calc(24px + 4 * (100cqw - 48px) / 5)}
+button,select,input{font-family:inherit}button{cursor:pointer;background:transparent}
+a{color:#e8dcc2}a:hover{color:#fff}
+.bar{height:32px;box-sizing:border-box;border:10px solid transparent;border-image:url(ink-frame.webp) 16 / 11px stretch;background-repeat:no-repeat;background-origin:border-box;background-position:6px 6px}.wg{background-image:url(wash-green.webp)}.wo{background-image:url(wash-ochre.webp)}.wr{background-image:url(wash-red.webp)}.v84{background-size:calc((100% - 12px) * .84) 20px}.v40{background-size:calc((100% - 12px) * .4) 20px}.v18{background-size:calc((100% - 12px) * .18) 20px}
+.t0{transform:rotate(-.9deg)}.t1{transform:rotate(.6deg)}.t2{transform:rotate(-.3deg)}.t3{transform:rotate(.8deg)}.t4{transform:rotate(-.5deg)}
+</style></head><body><div class="bd" style="padding:30px;display:flex;flex-direction:column"><div style="width:560px;margin-bottom:60px"><div class="stk fold" style="margin-top: 8px; padding-top: 64px">
+<svg aria-hidden="true" width="0" height="0" style="position: absolute"><defs><filter id="paperfx" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="7" result="g"></feGaussianBlur>
+<feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 16 -7" result="goo"></feColorMatrix>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="4" result="n1"></feTurbulence>
+<feDisplacementMap in="goo" in2="n1" scale="16" xChannelSelector="R" yChannelSelector="G" result="d1"></feDisplacementMap>
+<feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="9" result="n2"></feTurbulence>
+<feDisplacementMap in="d1" in2="n2" scale="5" xChannelSelector="R" yChannelSelector="G" result="shape"></feDisplacementMap>
+<feMorphology in="SourceGraphic" operator="dilate" radius="9" result="dil"></feMorphology>
+<feMerge result="src"><feMergeNode in="dil"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+<feComposite in="src" in2="shape" operator="in" result="paper"></feComposite>
+<feGaussianBlur in="shape" stdDeviation="26" result="bw"></feGaussianBlur>
+<feComposite in="shape" in2="bw" operator="arithmetic" k1="0" k2="1" k3="-1" k4="0" result="bandW"></feComposite>
+<feFlood flood-color="#7a4f1e" flood-opacity=".5" result="fw"></feFlood>
+<feComposite in="fw" in2="bandW" operator="in" result="age"></feComposite>
+<feGaussianBlur in="shape" stdDeviation="5" result="bn"></feGaussianBlur>
+<feComposite in="shape" in2="bn" operator="arithmetic" k1="0" k2="1.6" k3="-1.6" k4="0" result="bandN"></feComposite>
+<feFlood flood-color="#3a1f0c" flood-opacity=".9" result="fn"></feFlood>
+<feComposite in="fn" in2="bandN" operator="in" result="burn"></feComposite>
+<feMerge><feMergeNode in="paper"></feMergeNode><feMergeNode in="age"></feMergeNode><feMergeNode in="burn"></feMergeNode></feMerge>
+</filter></defs></svg>
+<button class="tab sc  x0" style="color:#3a2a1a;white-space:nowrap">Ficha</button><button class="tab sc  x1" style="color:#3a2a1a;white-space:nowrap">Habilidades</button><button class="tab sc  x2" style="color:#3a2a1a;white-space:nowrap">Inventário</button><button class="tab sc  x3" style="color:#3a2a1a;white-space:nowrap">Background</button><button class="tab sc on x4" style="color:#3a2a1a;white-space:nowrap">Anotações</button>
+<div aria-hidden="true" class="pfx"><div class="pbody"></div><div class="ptab x4"></div></div>
+<div style="position: relative; z-index: 2; padding: 26px 40px 38px; color: #3a2a1a; display: flex; flex-direction: column; gap: 20px">
+<h2 class="fe" style="margin:0;font-size:26px">Sanidade</h2><div style="margin:10px 0"><div class="fe" style="display:flex;justify-content:space-between;font-size:18px"><span>Estável</span><span>84 / 100</span></div><div class="bar wg v84"></div></div><div style="margin:10px 0"><div class="fe" style="display:flex;justify-content:space-between;font-size:18px"><span>Abalado</span><span>40 / 100</span></div><div class="bar wo v40"></div></div><div style="margin:10px 0"><div class="fe" style="display:flex;justify-content:space-between;font-size:18px"><span>Crítico</span><span>18 / 100</span></div><div class="bar wr v18"></div></div></div></div></div><div style="width:672px;margin-bottom:60px"><div class="stk fold" style="margin-top: 8px; padding-top: 64px">
+<svg aria-hidden="true" width="0" height="0" style="position: absolute"><defs><filter id="paperfxb" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="7" result="g"></feGaussianBlur>
+<feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 16 -7" result="goo"></feColorMatrix>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="4" result="n1"></feTurbulence>
+<feDisplacementMap in="goo" in2="n1" scale="16" xChannelSelector="R" yChannelSelector="G" result="d1"></feDisplacementMap>
+<feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="9" result="n2"></feTurbulence>
+<feDisplacementMap in="d1" in2="n2" scale="5" xChannelSelector="R" yChannelSelector="G" result="shape"></feDisplacementMap>
+<feMorphology in="SourceGraphic" operator="dilate" radius="9" result="dil"></feMorphology>
+<feMerge result="src"><feMergeNode in="dil"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+<feComposite in="src" in2="shape" operator="in" result="paper"></feComposite>
+<feGaussianBlur in="shape" stdDeviation="26" result="bw"></feGaussianBlur>
+<feComposite in="shape" in2="bw" operator="arithmetic" k1="0" k2="1" k3="-1" k4="0" result="bandW"></feComposite>
+<feFlood flood-color="#7a4f1e" flood-opacity=".5" result="fw"></feFlood>
+<feComposite in="fw" in2="bandW" operator="in" result="age"></feComposite>
+<feGaussianBlur in="shape" stdDeviation="5" result="bn"></feGaussianBlur>
+<feComposite in="shape" in2="bn" operator="arithmetic" k1="0" k2="1.6" k3="-1.6" k4="0" result="bandN"></feComposite>
+<feFlood flood-color="#3a1f0c" flood-opacity=".9" result="fn"></feFlood>
+<feComposite in="fn" in2="bandN" operator="in" result="burn"></feComposite>
+<feMerge><feMergeNode in="paper"></feMergeNode><feMergeNode in="age"></feMergeNode><feMergeNode in="burn"></feMergeNode></feMerge>
+</filter></defs></svg>
+<button class="tab sc  x0" style="color:#3a2a1a;white-space:nowrap">Ficha</button><button class="tab sc on x1" style="color:#3a2a1a;white-space:nowrap">Habilidades</button><button class="tab sc  x2" style="color:#3a2a1a;white-space:nowrap">Inventário</button><button class="tab sc  x3" style="color:#3a2a1a;white-space:nowrap">Background</button><button class="tab sc  x4" style="color:#3a2a1a;white-space:nowrap">Anotações</button>
+<div aria-hidden="true" class="pfx"><div class="pbody"></div><div class="ptab x1"></div></div>
+<div style="position: relative; z-index: 2; padding: 26px 40px 38px; color: #3a2a1a; display: flex; flex-direction: column; gap: 20px">
+<h2 class="fe" style="margin:0;font-size:26px">Sanidade</h2><div style="margin:10px 0"><div class="fe" style="display:flex;justify-content:space-between;font-size:18px"><span>Estável</span><span>84 / 100</span></div><div class="bar wg v84"></div></div><div style="margin:10px 0"><div class="fe" style="display:flex;justify-content:space-between;font-size:18px"><span>Abalado</span><span>40 / 100</span></div><div class="bar wo v40"></div></div><div style="margin:10px 0"><div class="fe" style="display:flex;justify-content:space-between;font-size:18px"><span>Crítico</span><span>18 / 100</span></div><div class="bar wr v18"></div></div></div></div></div></div></body></html>

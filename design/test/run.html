@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body><div id="root"></div><script>
+const file = new URLSearchParams(location.search).get('f') || 'Relevo.dc.html';
+class DCLogic { constructor(p){ this.props=p||{}; this.state={}; } setState(o){ Object.assign(this.state,o); draw(); } }
+let comp, tpl;
+function get(scope, ex){ ex=ex.trim(); if(ex==='true')return true; if(ex==='false')return false;
+  return ex.split('.').reduce((o,k)=>o==null?undefined:o[k], scope); }
+function fill(str, scope){ return str.replace(/\{\{([^}]+)\}\}/g,(_,e)=>{const v=get(scope,e);return v==null?'':v;}); }
+function walk(node, scope, out){
+  if(node.nodeType===3){ out.appendChild(document.createTextNode(fill(node.nodeValue,scope))); return; }
+  if(node.nodeType!==1) return;
+  const tag=node.tagName.toLowerCase();
+  if(tag==='sc-for'){ const list=get(scope,node.getAttribute('list').slice(2,-2))||[]; const as=node.getAttribute('as');
+    list.forEach(it=>{ const s=Object.assign(Object.create(scope),{[as]:it}); node.childNodes.forEach(c=>walk(c,s,out)); }); return; }
+  if(tag==='sc-if'){ if(get(scope,node.getAttribute('value').slice(2,-2))) node.childNodes.forEach(c=>walk(c,scope,out)); return; }
+  const el = node.namespaceURI==='http://www.w3.org/2000/svg' ? document.createElementNS(node.namespaceURI,node.tagName) : document.createElement(node.tagName);
+  for(const a of node.attributes){ const n=a.name;
+    if(/^on/i.test(n)){ const m=a.value.match(/^\{\{(.+)\}\}$/); const fn=m&&get(scope,m[1]); if(typeof fn==='function') el.addEventListener(n.slice(2).toLowerCase(),fn); continue; }
+    el.setAttribute(n, fill(a.value,scope).replace(/\/_blob\//g,'blob/')); }
+  node.childNodes.forEach(c=>walk(c,scope,el)); out.appendChild(el);
+}
+function draw(){ const root=document.getElementById('root'); root.innerHTML=''; const vals=comp.renderVals(); tpl.childNodes.forEach(c=>walk(c,vals,root)); }
+fetch(file).then(r=>r.text()).then(t=>{
+  const d=new DOMParser().parseFromString(t,'text/html'); const x=d.querySelector('x-dc'); const h=x.querySelector('helmet');
+  document.head.insertAdjacentHTML('beforeend', h.innerHTML.replace(/\/_blob\//g,'blob/')); h.remove(); tpl=x;
+  const src=d.querySelector('script[data-dc-script]').textContent;
+  const C=new Function('DCLogic', src+'\nreturn Component;')(DCLogic); comp=new C({}); draw(); document.title='ok';
+});
+</script></body></html>

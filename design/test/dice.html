@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=IM+Fell+English&display=swap" rel="stylesheet"><style>
+body{margin:0;padding:30px;background:url(backdrop.jpg);font-family:'IM Fell English',serif}
+.sheet{width:560px;padding:40px;border:26px solid transparent;border-image:url(sheet.webp) 130 fill / 70px stretch}
+.pds{border:6px solid transparent;border-image:url(plate-dark.webp) 60 fill / 18px stretch;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));color:#e2cfa6;background:transparent}
+.px{border:6px solid transparent;border-image:url(plate-ox.webp) 60 fill / 20px stretch;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));color:#f6e3c2;text-shadow:0 -1px 0 rgba(0,0,0,.7);background:transparent}
+button{font-family:inherit}
+.dz{border:0;padding:0;background:transparent;color:#4f3a25;cursor:pointer}.dz img{transition:transform .15s}.dz:hover img{transform:translateY(-2px) rotate(-4deg)}.dz.on{background:url(ring.webp) center 2px/70px 70px no-repeat;color:#7a1e14}
+</style></head><body><div class="sheet"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px" id="row"></div></div>
+<script>
+const k=['4','6','8','10','12','20','pct'];row.innerHTML=k.map(x=>`<button class="${x==='20'?'dz on':'dz'}" style="height: 92px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><img src="die-${x}.webp" style="width:min(54px,100%);height:54px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(60,35,10,.35))"><span style="font-size:15px">${x==='pct'?'d%':'d'+x}</span></button>`).join('')
+</script></body></html>
