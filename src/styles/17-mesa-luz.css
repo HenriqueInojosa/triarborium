@@ -43,7 +43,7 @@ body.pmode .voltando .stream{transition:translate .4s cubic-bezier(.2,.8,.2,1)}
 /* botão "Arrumar a mesa" no cabeçalho: devolve todas as folhas ao lugar */
 .mesa-arrumar{display:none}
 body.pmode header.top .mesa-arrumar{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;cursor:pointer;
-  border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 18px stretch;background:none;box-shadow:none;filter:var(--sh-pds);
+  border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-metal.webp) 60 fill / 18px stretch;background:none;box-shadow:none;filter:var(--sh-pds);
   font:400 17px var(--pg-sc);letter-spacing:.06em;color:#e2cfa6;text-shadow:0 -1px 0 rgba(0,0,0,.7);transition:color .2s,opacity .2s}
 body.pmode header.top .mesa-arrumar>span{width:18px;height:18px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2cfa6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 2.4-5.7'/%3E%3Cpath d='M4 3v5h5'/%3E%3C/svg%3E") center/contain no-repeat}
 body.pmode header.top .mesa-arrumar:hover:not(:disabled){color:#fff}
@@ -57,7 +57,7 @@ body.pmode header.top .mesa-arrumar:disabled{opacity:.45;cursor:default}
 .luz-ajuste-btn:hover,.luz-ajuste-btn[aria-expanded="true"]{opacity:1}
 .luz-ajuste-btn:focus-visible{outline:2px solid #f6e3c2;outline-offset:3px}
 .luz-ajuste-menu{position:absolute;left:50%;top:calc(100% + 10px);translate:-50% 0;z-index:30;min-width:200px;display:flex;flex-direction:column;gap:2px;padding:12px 10px;
-  border:12px solid transparent;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 30px stretch;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));font:16px 'EB Garamond',Georgia,serif;color:#e2cfa6}
+  border:12px solid transparent;border-image:url(/assets/mesa/plate-metal.webp) 60 fill / 30px stretch;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));font:16px 'EB Garamond',Georgia,serif;color:#e2cfa6}
 .luz-ajuste-menu p{margin:0 4px 6px;font:400 14px 'IM Fell English SC',Georgia,serif;letter-spacing:.06em;color:#cdb48a}
 .luz-ajuste-menu .luz-ajuste-dica{margin:8px 4px 0;font:italic 14px 'EB Garamond',Georgia,serif;letter-spacing:0;color:#c3b190;max-width:220px}
 .luz-ajuste-menu button{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 8px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:2px}
