@@ -1,0 +1,320 @@
+/* ===== Tema Pergaminho (V2): a tela do jogador vira uma mesa de RPG =====
+   Reproduz a prancheta "Triarborium · Tema Pergaminho / Grupo · Ficha + Mesa de Dados" (design/project/Main.dc.html).
+   Vale só com body.pmode (jogador logado, na própria ficha): mestre, portão e overlays continuam no tema Karazhan.
+   Texturas em /assets/mesa/ (cópias de design/tex e design/tex2). Peças da prancheta e onde aparecem aqui:
+     papel (.sh sheet / .sb sheet-b / .ss bilhete), placa escura (.pd/.pds plate-dark), cera (.px plate-ox),
+     placa clara (.pp plate-parch), fita (.rib ribbon2), selo (.seal seal2), tinta (.ink), traço (.rule). */
+.pg-seal,.pg-tag,.dlog-last{display:none}
+body.pmode{
+  --pg-ink:#3a2a1a; --pg-ink2:#4f3a25; --pg-ink3:#5a4430; --pg-ox:#7a1e14;
+  --pg-fell:'IM Fell English',Georgia,serif; --pg-sc:'IM Fell English SC',Georgia,serif; --pg-body:'EB Garamond',Georgia,serif;
+  /* sombras da prancheta (a luz dinâmica da parte 2 entra por cima delas) */
+  --sh-sheet:drop-shadow(0 10px 10px rgba(0,0,0,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.45));
+  --sh-slip:drop-shadow(0 4px 5px rgba(0,0,0,.5));
+  --sh-pd:drop-shadow(0 8px 12px rgba(0,0,0,.55));
+  --sh-pds:drop-shadow(0 3px 4px rgba(0,0,0,.5));
+  --sh-pp:drop-shadow(0 2px 3px rgba(0,0,0,.4));
+  --rule:linear-gradient(90deg,rgba(70,45,20,0),rgba(70,45,20,.55) 12%,rgba(70,45,20,.55) 88%,rgba(70,45,20,0));
+  margin:0;min-height:100vh;font:16px/1.45 var(--pg-body);
+  /* o fundo agora é a mesa de madeira (18-mesa-fundo.css); a textura antiga fica guardada:
+     background:radial-gradient(ellipse at 50% 25%,rgba(0,0,0,0) 35%,rgba(0,0,0,.55) 100%) fixed,url(/assets/mesa/backdrop.jpg) 0 0/700px #2b2219; */
+  background:#1c130c;
+}
+html:has(body.pmode){background:#2b2219}
+body.pmode .kz-backdrop{display:none}
+body.pmode .panel{backdrop-filter:none;box-shadow:none;border:0;border-radius:0;background:none}
+body.pmode button,body.pmode select,body.pmode input{font-family:inherit}
+
+/* ---------- página: largura e colunas da prancheta (1384px, duas colunas com 40px entre elas) ---------- */
+body.pmode .shell{max-width:1444px;padding:26px 30px 60px;gap:24px}
+@media (min-width:1000px){
+  body.pmode #groupView{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px!important;row-gap:18px!important;align-items:start}
+  body.pmode #diceTray{align-self:start}
+  body.pmode #sheetLayout,body.pmode #sheetLayout>#sheet{height:auto}
+}
+
+/* ---------- cabeçalho ---------- */
+body.pmode header.top{border:0;border-image:none;padding:0 0 28px;position:relative;gap:16px}
+body.pmode header.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14' viewBox='0 0 60 14' fill='none' stroke='%23cdb48a' stroke-width='1.2'%3E%3Cpath d='M30 1l6 6l-6 6l-6-6z'/%3E%3Cpath d='M2 7h18M40 7h18'/%3E%3Ccircle cx='30' cy='7' r='1.5' fill='%23cdb48a'/%3E%3C/svg%3E") center/60px 14px no-repeat,
+    linear-gradient(90deg,rgba(225,205,165,0),rgba(225,205,165,.45)) left center/calc(50% - 40px) 1px no-repeat,
+    linear-gradient(90deg,rgba(225,205,165,.45),rgba(225,205,165,0)) right center/calc(50% - 40px) 1px no-repeat}
+/* a marca é o pergaminho lacrado (pergaminho-selo.webp, 1266 × 440, recortado de texturas/):
+   selo com fita à esquerda (242 px) e a borda rasgada da direita (90 px) ficam inteiras; só o papel do meio estica com o texto.
+   A caixa cobre só a faixa de papel (y 12–224 da imagem): o resto da imagem sai por border-image-outset,
+   então a fita pendura para baixo sem empurrar a página e a luz da mesa só faz sombra do papel.
+   --k = escala da imagem (0.5 na tela cheia; --s diminui tudo nas telas pequenas). */
+body.pmode .brand{--s:1;--k:calc(.5 * var(--s));position:relative;z-index:2;box-sizing:border-box;flex:0 1 auto;max-width:100%;min-width:0;
+  height:calc(212px * var(--k));display:flex;align-items:center;justify-content:center;gap:0;padding:0 calc(30px * var(--s)) 0 calc(14px * var(--s));
+  border-style:solid;border-color:transparent;border-width:0 calc(90px * var(--k)) 0 calc(242px * var(--k));
+  border-image-source:url(/assets/mesa/pergaminho-selo.webp);border-image-slice:0 90 0 242 fill;border-image-width:0 calc(90px * var(--k)) 0 calc(242px * var(--k));
+  border-image-outset:calc(12px * var(--k)) 0 calc(216px * var(--k)) 0;border-image-repeat:stretch;
+  margin-bottom:calc(72px * var(--s));transform:rotate(-.6deg);filter:var(--sh-slip)}
+/* o espaço de baixo é da fita (a ponta dela cruza o fio do cabeçalho); os botões ficam na altura do papel */
+body.pmode header.top{align-items:flex-start}
+body.pmode .top-right{margin-top:calc(106px * var(--brand-s,1) / 2 - 22px)}
+body.pmode .brand img{display:none}
+body.pmode .brand>div{min-width:0}
+body.pmode .brand h1{font:400 calc(48px * var(--s))/1 var(--pg-sc);letter-spacing:.05em;color:#3b2412;white-space:nowrap;background:none;-webkit-background-clip:initial;background-clip:initial;filter:none;
+  text-shadow:0 1px 0 rgba(255,240,205,.55),0 -1px 0 rgba(60,30,10,.25)}
+body.pmode .brand h1 .pg-rpg{color:var(--pg-ox);font-size:.6em;letter-spacing:.14em;margin-left:.25em;vertical-align:.2em}
+body.pmode .top-right{gap:10px}
+body.pmode .views,body.pmode .status{background:none;border:0;padding:0;gap:10px;box-shadow:none}
+body.pmode .status{display:none}
+body.pmode .views button{font:400 17px var(--pg-sc);letter-spacing:.06em;padding:8px 16px;border:6px solid transparent;border-radius:0;
+  border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 18px stretch;color:#e2cfa6;background:none;box-shadow:none;filter:var(--sh-pds)}
+body.pmode .views button.active{border-image:url(/assets/mesa/plate-parch.webp) 60 fill / 20px stretch;color:var(--pg-ink);background:none;box-shadow:none;filter:var(--sh-pp)}
+body.pmode header.top .chat-fab{position:relative;inset:auto;right:auto;bottom:auto;z-index:auto;display:flex;align-items:center;gap:8px;padding:8px 16px;min-height:44px;border-radius:0;
+  border:6px solid transparent;border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 20px stretch;background:none;box-shadow:none;filter:var(--sh-pds);
+  font:400 17px var(--pg-sc);letter-spacing:.06em;color:#f6e3c2;text-shadow:0 -1px 0 rgba(0,0,0,.7);transform:none;animation:none}
+body.pmode header.top .chat-fab>span[aria-hidden]{font-size:0;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f6e3c2' stroke-width='1.7'%3E%3Crect x='3' y='5' width='18' height='14'/%3E%3Cpath d='M3 6l9 7l9-7'/%3E%3C/svg%3E") center/contain no-repeat}
+body.pmode header.top .chat-fab .badge{position:absolute;top:-10px;right:-10px}
+body.pmode #acct .btn{border:0;border-image:none;filter:none;background:none;box-shadow:none;font:400 16px var(--pg-fell);letter-spacing:0;color:#e8dcc2;text-decoration:underline;text-underline-offset:4px;padding:10px 6px}
+body.pmode #acct .btn:hover{color:#fff;background:none}
+
+/* ---------- rótulo "02 Mesa de Dados" (o "01 Personagem" fica no cabeçalho da ficha) ---------- */
+body.pmode #dHead h2{display:flex;align-items:baseline;gap:12px;margin:0;background:none;text-transform:none}
+body.pmode #dHead h2::before{font:italic 30px var(--pg-fell);letter-spacing:0;color:#cdb48a}
+body.pmode #dHead h2::after{font:400 17px var(--pg-sc);letter-spacing:.06em;color:#efe2c6;border-bottom:1px solid rgba(225,205,165,.45);padding-bottom:4px}
+body.pmode #dHead h2{font-size:0}
+body.pmode #dHead h2::before{content:"02"}
+body.pmode #dHead h2::after{content:"Mesa de Dados"}
+.dt-live{display:none}
+body.pmode .dt-live{display:flex;align-items:center;gap:7px;font:400 14px var(--pg-sc);letter-spacing:.06em;color:#f6e3c2;padding:3px 10px;border:6px solid transparent;border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 20px stretch;filter:var(--sh-pds);text-shadow:0 -1px 0 rgba(0,0,0,.7);margin-left:auto}
+body.pmode .dt-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#ffcf9e;box-shadow:0 0 6px #ffb070}
+
+/* ---------- 01 · Personagem: escrito no topo do papel da ficha (ficha.js, só com o tema; o #myHud fica escondido) ---------- */
+body.pmode #myHud{display:none}
+.pg-head{display:none}
+body.pmode #sheet .pg-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:26px;align-items:center;padding:4px 4px 22px;border-bottom:1px solid transparent;border-image:var(--rule) 1}
+body.pmode .pg-head .ph-frame{box-sizing:content-box;width:118px;height:148px;padding:5px;background:rgba(120,85,40,.1);border:1px solid rgba(80,52,25,.5);outline:1px solid rgba(80,52,25,.25);outline-offset:3px;box-shadow:inset 0 1px 5px rgba(60,35,10,.3),0 3px 6px rgba(60,35,10,.25);transform:rotate(-1.6deg)}
+body.pmode .pg-head .ph-frame img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;filter:sepia(.3) contrast(1.05)}
+body.pmode .pg-head .ph-frame .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:0;font-size:0}
+body.pmode .pg-head .ph-frame .ph::before{content:"Retrato";font:italic 15px var(--pg-body);color:#5a4430}
+body.pmode .pg-head.dead .ph-frame img{filter:grayscale(1) brightness(.6)}
+body.pmode .pg-head .ph-lbl{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}
+body.pmode .pg-head .ph-lbl i{font:italic 20px/1 var(--pg-fell);color:#6b4a1f}
+body.pmode .pg-head .ph-lbl span{font:400 14px/1 var(--pg-sc);letter-spacing:.05em;color:var(--pg-ink);border-bottom:1px solid rgba(80,52,25,.5);padding-bottom:3px}
+body.pmode .pg-head h3{margin:0;font:400 58px/1 var(--pg-fell);color:var(--pg-ink);text-shadow:0 1px 0 rgba(255,248,225,.6);background:none;-webkit-background-clip:initial;background-clip:initial;filter:none;overflow-wrap:anywhere}
+body.pmode .pg-head .ph-cls{margin:6px 0 0;font:italic 20px var(--pg-fell);color:var(--pg-ink2)}
+body.pmode .pg-head .ph-state{margin:6px 0 0;font:400 16px var(--pg-sc);letter-spacing:.05em;color:var(--pg-ox)}
+body.pmode .pg-head .ph-emb{width:120px;display:flex;align-items:center;justify-content:center}
+body.pmode .pg-head .ph-emb img{height:104px;width:auto;max-width:100%;object-fit:contain;filter:sepia(.35) drop-shadow(0 3px 2px rgba(60,35,10,.45))}
+
+/* ---------- a ficha: papel único com abas (filtro #paperfx: borda rasgada e queimada), duas folhas tortas por baixo ---------- */
+.pfx{display:none}
+body.pmode #sheetLayout{margin-top:8px}
+body.pmode #sheet{
+  --ink:var(--pg-ink); --muted:var(--pg-ink2); --line:rgba(80,52,25,.45); --line2:rgba(80,52,25,.6); --inset:rgba(120,85,40,.1); --panel:rgba(120,85,40,.12); --panel2:transparent;
+  --gold:#6b4a1f; --gold2:#3a2a1a; --sel:rgba(110,75,35,.2); --arc:#6b4a1f; --display:var(--pg-fell); --body:var(--pg-body);
+  container-type:inline-size;position:relative;isolation:isolate;background:none;color:var(--pg-ink);font:17px/1.45 var(--pg-body);
+  --px:40px;padding:90px var(--px) 38px!important;gap:20px}
+body.pmode #sheet::before,body.pmode #sheet::after{content:"";position:absolute;inset:58px 0 0 0;z-index:-1;border:26px solid transparent;border-image:url(/assets/mesa/sheet-b.webp) 130 fill / 70px stretch;pointer-events:none}
+body.pmode #sheet::before{transform:translate(-9px,7px) rotate(-1.3deg);filter:brightness(.82) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+body.pmode #sheet::after{transform:translate(9px,12px) rotate(.9deg);filter:brightness(.68) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+body.pmode #sheet>*{position:relative;z-index:2}
+body.pmode #sheet>.pfx{display:block;position:absolute;inset:0;z-index:1;filter:url(#paperfx) var(--sh-sheet);pointer-events:none}
+body.pmode #sheet .pbody{position:absolute;left:8px;right:8px;top:52px;bottom:8px;background:url(/assets/mesa/parchment.jpg) -8px -52px/700px}
+body.pmode #sheet .ptab{position:absolute;top:0;left:24px;width:calc(var(--tw) - 2px);height:80px;background:url(/assets/mesa/parchment.jpg) -24px 0/700px}
+body.pmode #sheet>.tabs,body.pmode #sheet>.pfx{--tw:calc((100cqw + 2 * var(--px) - 48px) / 5)}
+body.pmode #sheet>.tabs{position:absolute;inset:0 0 auto 0;height:68px;z-index:auto;display:block;border:0;padding:0;margin:0}
+body.pmode #sheet>.tabs button{position:absolute;top:2px;z-index:0;box-sizing:border-box;width:calc(var(--tw) - 2px);height:66px;border-style:solid;border-color:transparent;border-width:12px 6px 16px;border-radius:0;
+  border-image:url(/assets/mesa/tab.webp) 40 40 56 40 fill / 20px 20px 28px 20px stretch;background:none;padding:1px 0 0;text-align:center;
+  font:400 min(15px,calc(2.45 * (100cqw + 2 * var(--px)) / 100)) var(--pg-sc);letter-spacing:.03em;color:var(--pg-ink);white-space:nowrap;overflow:hidden;filter:brightness(.7) drop-shadow(0 -1px 2px rgba(0,0,0,.45));cursor:pointer}
+body.pmode #sheet>.tabs button:hover{filter:brightness(.82) drop-shadow(0 -1px 2px rgba(0,0,0,.45))}
+body.pmode #sheet>.tabs button.active{z-index:3;top:0;padding-top:14px;border-image:none;filter:none;background:none}
+body.pmode #sheet>.tabs button:nth-child(1){left:calc(24px + 0 * var(--tw))}
+body.pmode #sheet>.tabs button:nth-child(2){left:calc(24px + 1 * var(--tw))}
+body.pmode #sheet>.tabs button:nth-child(3){left:calc(24px + 2 * var(--tw))}
+body.pmode #sheet>.tabs button:nth-child(4){left:calc(24px + 3 * var(--tw))}
+body.pmode #sheet>.tabs button:nth-child(5){left:calc(24px + 4 * var(--tw))}
+body.pmode #sheet:has(.tabs button:nth-child(2).active) .ptab{left:calc(24px + 1 * var(--tw));background-position:calc(-24px - 1 * var(--tw)) 0}
+body.pmode #sheet:has(.tabs button:nth-child(3).active) .ptab{left:calc(24px + 2 * var(--tw));background-position:calc(-24px - 2 * var(--tw)) 0}
+body.pmode #sheet:has(.tabs button:nth-child(4).active) .ptab{left:calc(24px + 3 * var(--tw));background-position:calc(-24px - 3 * var(--tw)) 0}
+body.pmode #sheet:has(.tabs button:nth-child(5).active) .ptab{left:calc(24px + 4 * var(--tw));background-position:calc(-24px - 4 * var(--tw)) 0}
+
+/* conteúdo da ficha em tinta sobre papel */
+body.pmode #sheet .grid2{gap:20px 28px}
+body.pmode #sheet .box{background:none;border:0;border-radius:0;padding:0;gap:12px}
+body.pmode #sheet .box h4{display:flex;align-items:center;gap:10px;margin:0;padding-bottom:12px;font:400 26px var(--pg-fell);letter-spacing:0;color:var(--pg-ink);text-shadow:0 1px 0 rgba(255,248,225,.6);border-bottom:1px solid transparent;border-image:var(--rule) 1}
+body.pmode #sheet .box h4::before{content:"";width:22px;height:22px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a3220' stroke-width='1.2'%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3Cpath d='M12 1l2 9l9 2l-9 2l-2 9l-2-9l-9-2l9-2z' fill='rgba(74,50,32,.3)'/%3E%3C/svg%3E") center/contain no-repeat}
+body.pmode #sheet .hint{color:var(--pg-ink2);font-size:14px;line-height:1.4;font-style:italic}
+body.pmode #sheet .box>.hint:only-of-type{font-size:17px}
+body.pmode #sheet .empty{border:1px dashed rgba(80,52,25,.45);border-radius:0;color:var(--pg-ink2);font:italic 17px var(--pg-body)}
+body.pmode #sheet .stats{gap:12px}
+body.pmode #sheet .stat{background:rgba(120,85,40,.1);border:1px solid rgba(80,52,25,.5);border-radius:0;outline:1px solid rgba(80,52,25,.25);outline-offset:2px;box-shadow:inset 0 1px 5px rgba(60,35,10,.3);padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+body.pmode #sheet .stat span{font:14px var(--pg-fell);color:var(--pg-ink2)}
+body.pmode #sheet .stat b{font:400 40px/1.05 var(--pg-fell);color:var(--pg-ink);text-shadow:0 1px 0 rgba(255,248,225,.6)}
+body.pmode #sheet .stat small{font:15px var(--pg-fell);color:var(--pg-ink2)}
+body.pmode #sheet .stat input{font:400 30px var(--pg-fell);width:64px}
+body.pmode #sheet .stat-roll{display:flex;align-items:center;gap:4px;min-height:30px;padding:0 8px;font:15px var(--pg-fell);color:#f6e3c2;text-shadow:0 -1px 0 rgba(0,0,0,.7);border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 20px stretch;background:none;filter:var(--sh-pds);cursor:pointer}
+body.pmode #sheet .stat-roll .sr-ic{font-size:0;width:13px;height:13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f6e3c2' stroke-width='2'%3E%3Cpath d='M12 2l9 5v10l-9 5l-9-5V7z'/%3E%3Cpath d='M12 2v20M3 7l9 5l9-5'/%3E%3C/svg%3E") center/contain no-repeat}
+body.pmode #sheet .stat-roll:hover{filter:brightness(1.1) var(--sh-pds)}
+body.pmode #sheet .res{background:none;border:0;border-radius:0;padding:2px 0 12px;border-bottom:1px solid transparent;border-image:var(--rule) 1;gap:12px}
+body.pmode #sheet .res:last-child{border-bottom:0;border-image:none;padding-bottom:0}
+body.pmode #sheet .res .lbl{display:flex;align-items:center;gap:12px;font:19px var(--pg-fell);color:var(--pg-ink)}
+body.pmode #sheet .res>.lbl::before,body.pmode #sheet .res>.row>.lbl:first-child::before{content:"";width:18px;height:18px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233a2a1a'%3E%3Cpath d='M12 2l3 7l7 3l-7 3l-3 7l-3-7l-7-3l7-3z'/%3E%3C/svg%3E") center/contain no-repeat}
+body.pmode #sheet .res>.lbl,body.pmode #sheet .res>.row>.lbl:first-child{flex:1}
+body.pmode #sheet .res .stepper .lbl{font-size:17px;color:#5a4430}
+body.pmode #sheet .val,body.pmode #sheet .res b{font:400 30px/1 var(--pg-fell);color:var(--pg-ink);text-shadow:0 1px 0 rgba(255,248,225,.6);min-width:0}
+body.pmode #sheet input,body.pmode #sheet textarea,body.pmode #sheet select{background:transparent;color:var(--pg-ink);border:0;border-bottom:1px solid #5a3d22;border-radius:0;font-family:var(--pg-fell);font-size:17px}
+body.pmode #sheet textarea{background:rgba(120,85,40,.1);border:1px solid rgba(80,52,25,.5);outline:1px solid rgba(80,52,25,.25);outline-offset:2px;box-shadow:inset 0 1px 5px rgba(60,35,10,.3)}
+body.pmode #sheet input::placeholder,body.pmode #sheet textarea::placeholder{color:#7a6448;font-style:italic}
+body.pmode #sheet input:disabled{opacity:1;color:var(--pg-ink)}
+body.pmode #sheet .res input.num{width:46px;padding:0;font-size:26px;text-align:center}
+body.pmode #sheet .san-track{box-sizing:border-box;height:32px;border-radius:0;background:none;border:10px solid transparent;border-image:url(/assets/mesa/ink-frame.webp) 16 / 11px stretch;overflow:visible;padding:0}
+body.pmode #sheet .san-track i{height:20px;margin:-4px 0 0 -4px;max-width:calc(100% + 8px);background:url(/assets/mesa/wash-green.webp) 0 0/auto 100%;transition:width .4s}
+body.pmode #sheet .san-track.s-mid i{background-image:url(/assets/mesa/wash-ochre.webp)}
+body.pmode #sheet .san-track.s-low i{background-image:url(/assets/mesa/wash-red.webp)}
+body.pmode #sheet .btn{font:400 16px var(--pg-fell);color:var(--pg-ink);border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-parch.webp) 60 fill / 20px stretch;background:none;filter:var(--sh-pp);padding:2px 10px}
+body.pmode #sheet .btn:hover:not(:disabled){background:none;filter:brightness(1.06) var(--sh-pp)}
+body.pmode #sheet .btn.gold{border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 20px stretch;color:#f6e3c2;text-shadow:0 -1px 0 rgba(0,0,0,.7)}
+body.pmode #sheet .btn.danger{border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 20px stretch;color:#f0c9b8}
+body.pmode #sheet .skill,body.pmode #sheet .item{background:rgba(120,85,40,.1);border:1px solid rgba(80,52,25,.5);border-radius:0;outline:1px solid rgba(80,52,25,.25);outline-offset:2px;box-shadow:inset 0 1px 5px rgba(60,35,10,.3)}
+body.pmode #sheet .skill h5{font:400 20px var(--pg-fell)}
+body.pmode #sheet .desc{color:var(--pg-ink2);font-size:16px}
+body.pmode #sheet .dice{color:var(--pg-ox);border-color:rgba(122,30,20,.45)}
+body.pmode #sheet .pip{border-color:var(--pg-ox);background:var(--pg-ox)}
+body.pmode #sheet .skill-foot,body.pmode #sheet .sk-confirm{border-color:rgba(80,52,25,.35)}
+body.pmode #sheet .skill-foot .sk-left{color:var(--pg-ink)}
+body.pmode #sheet .fx{background:rgba(120,85,40,.1);border-radius:0}
+body.pmode #sheet .fx small{color:var(--pg-ink2)}
+body.pmode #sheet .hsub button{background:none;border:1px solid rgba(80,52,25,.45);color:var(--pg-ink2);font-family:var(--pg-sc)}
+body.pmode #sheet .hsub button.active{background:rgba(110,75,35,.2);border-color:#5a3d22;color:var(--pg-ink)}
+body.pmode #sheet .hfield b,body.pmode #sheet .hchar span,body.pmode #sheet .hprow span{color:var(--pg-ox)}
+body.pmode #sheet .ipic-img{background:rgba(120,85,40,.12);border-color:rgba(80,52,25,.45);border-radius:0}
+body.pmode #sheet .rupt{background:rgba(122,30,20,.1);border-color:rgba(122,30,20,.5);border-radius:0}
+body.pmode #sheet .rupt-head b{color:var(--pg-ox);font-family:var(--pg-sc)}
+body.pmode #sheet .rupt-marks{color:var(--pg-ink2)}
+body.pmode #sheet .rupt-marks .ok{color:#3f6b33}
+body.pmode #sheet .rupt-marks .bad{color:var(--pg-ox)}
+body.pmode #sheet a{color:var(--pg-ox)}
+
+/* ---------- 02 · Mesa de Dados: tábua escura com bilhetes de papel ---------- */
+body.pmode #diceTray{--ink:var(--pg-ink);--muted:var(--pg-ink2);--line:rgba(80,52,25,.45);
+  position:relative;isolation:isolate;padding:72px 16px 14px!important;gap:22px;font-family:var(--pg-body)}
+body.pmode #diceTray::before{content:"";position:absolute;inset:0;z-index:-1;border:12px solid transparent;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 30px stretch;filter:var(--sh-pd)}
+/* o título fica dentro da tábua (e vai junto quando ela é arrastada) */
+body.pmode #dHead{position:absolute;left:24px;right:24px;top:16px;height:38px;align-items:baseline}
+body.pmode #dHead .hint{color:#f0c9a8}
+body.pmode #dHead .btn{font:400 15px var(--pg-sc);color:#e2cfa6;border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 18px stretch;background:none}
+body.pmode #diceTray .seats{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:auto;align-items:start;gap:12px 10px}
+body.pmode #diceTray #dSeats>div{display:block}
+body.pmode #diceTray .seat{box-sizing:content-box;position:relative;border:10px solid transparent;border-radius:0;border-image:url(/assets/mesa/sheet-b.webp) 130 fill / 34px stretch;background:none;box-shadow:none;filter:var(--sh-slip);padding:4px 6px 6px;gap:6px;color:var(--pg-ink)}
+body.pmode #dSeats>div:nth-child(5n+1) .seat{transform:rotate(-.9deg)}
+body.pmode #dSeats>div:nth-child(5n+2) .seat{transform:rotate(.6deg)}
+body.pmode #dSeats>div:nth-child(5n+3) .seat{transform:rotate(-.3deg)}
+body.pmode #dSeats>div:nth-child(5n+4) .seat{transform:rotate(.8deg)}
+body.pmode #dSeats>div:nth-child(5n+5) .seat{transform:rotate(-.5deg)}
+body.pmode #diceTray .seat.me::after{content:"";position:absolute;top:-14px;right:6px;width:20px;height:44px;background:url(/assets/mesa/ribbon2.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+body.pmode #diceTray .seat.crit{filter:drop-shadow(0 0 7px rgba(120,170,90,.9)) var(--sh-slip)}
+body.pmode #diceTray .seat.fumble{filter:drop-shadow(0 0 7px rgba(190,50,35,.9)) var(--sh-slip)}
+body.pmode #diceTray .seat-head{gap:7px;padding-right:22px}
+body.pmode #diceTray .seat-head>img,body.pmode #diceTray .seat-head>.ph,body.pmode #diceTray .seat-gm{display:none}
+body.pmode #diceTray .seat-head::before{content:attr(data-ini);width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;background:url(/assets/mesa/seal2.webp) center/contain no-repeat;color:rgba(28,2,0,.92);font:400 13px var(--pg-fell);text-shadow:0 1px 0 rgba(255,160,130,.55),0 -1px 1px rgba(0,0,0,.35)}
+body.pmode #diceTray .seat-head b{font:400 14px/1.15 var(--pg-sc);letter-spacing:.06em;color:var(--pg-ink);text-shadow:0 1px 0 rgba(255,248,225,.6);white-space:normal;overflow:visible}
+body.pmode #diceTray .seat-head small{display:none}
+/* área do bilhete: dado (o primeiro) + fórmula à esquerda, total à direita */
+body.pmode #diceTray .seat-felt{box-sizing:border-box;height:56px;min-height:0;padding:4px 8px;flex:none;justify-content:flex-start;flex-wrap:nowrap;border-radius:0;background:rgba(120,85,40,.1);border:1px solid rgba(80,52,25,.5);outline:1px solid rgba(80,52,25,.25);outline-offset:2px;box-shadow:inset 0 1px 5px rgba(60,35,10,.3);overflow:hidden}
+body.pmode #diceTray .seat:not(:has(.seat-res)) .seat-felt{justify-content:center}
+body.pmode #diceTray .seat-idle{font:italic 16px var(--pg-body);color:#5a4430}
+body.pmode #diceTray .die{width:28px!important;height:30px!important}
+body.pmode #diceTray .die~.die{display:none}
+body.pmode #diceTray .die svg{filter:none}
+body.pmode #diceTray .die polygon{fill:rgba(90,61,34,.12);stroke:#4a3220;stroke-width:4.5}
+body.pmode #diceTray .die b{font:400 14px var(--pg-fell)!important;color:var(--pg-ink);transform:none!important}
+body.pmode #diceTray .die.crit polygon{fill:rgba(80,130,60,.2);stroke:#3f6b33}
+body.pmode #diceTray .die.fumble polygon{fill:rgba(122,30,20,.15);stroke:var(--pg-ox)}
+body.pmode #diceTray .seat-res{position:absolute;left:50px;right:14px;bottom:6px;height:56px;display:flex;align-items:center;justify-content:space-between;gap:6px;pointer-events:none}
+body.pmode #diceTray .seat-lbl{font:15px var(--pg-body);color:var(--pg-ink2);overflow-wrap:anywhere;white-space:normal}
+body.pmode #diceTray .seat-total{font:400 36px/1 var(--pg-fell);color:var(--pg-ink);text-shadow:0 1px 0 rgba(255,248,225,.6)}
+body.pmode #diceTray .seat.crit .seat-total{color:#3f6b33}
+body.pmode #diceTray .seat.fumble .seat-total{color:var(--pg-ox)}
+body.pmode #diceTray .seat-expr{display:none}
+/* rolador: folha de papel (com duas por baixo) e os dados desenhados */
+body.pmode #dRoller{position:relative;isolation:isolate}
+body.pmode #dRoller::before,body.pmode #dRoller::after{content:"";position:absolute;inset:0;z-index:-1;border:26px solid transparent;border-image:url(/assets/mesa/sheet-b.webp) 130 fill / 70px stretch}
+body.pmode #dRoller::before{transform:translate(-9px,7px) rotate(-1.3deg);filter:brightness(.82) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+body.pmode #dRoller::after{transform:translate(9px,12px) rotate(.9deg);filter:brightness(.68) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+body.pmode #dRoller .roller{position:relative;border:26px solid transparent;border-image:url(/assets/mesa/sheet-b.webp) 130 fill / 70px stretch;filter:var(--sh-sheet);padding:6px 10px 8px;margin:0;gap:14px;color:var(--pg-ink)}
+body.pmode #dRoller .roller-row{gap:12px}
+body.pmode #dRoller .roller-row:nth-child(2){gap:10px 12px}
+body.pmode #dRoller .qty{background:rgba(120,85,40,.1);border:1px solid rgba(80,52,25,.5);outline:1px solid rgba(80,52,25,.25);outline-offset:2px;box-shadow:inset 0 1px 5px rgba(60,35,10,.3);gap:0}
+body.pmode #dRoller .qty .btn{width:38px;height:44px;border:0;border-radius:0;background:none;font:24px var(--pg-fell);color:var(--pg-ink);padding:0}
+body.pmode #dRoller .qty .btn:disabled{opacity:1}
+body.pmode #dRoller .qty b{width:26px;font:400 28px var(--pg-fell);color:var(--pg-ink);text-shadow:0 1px 0 rgba(255,248,225,.6)}
+body.pmode #dRoller .dbtns{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+body.pmode #dRoller .dbtn{box-sizing:border-box;height:92px;border:0;border-radius:0;background:none;box-shadow:none;color:#4f3a25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;cursor:pointer}
+body.pmode #dRoller .dbtn svg{display:none}
+body.pmode #dRoller .dbtn::before{content:"";width:min(54px,100%);height:54px;background:center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(60,35,10,.35));transition:transform .15s}
+body.pmode #dRoller .dbtn:hover::before{transform:translateY(-2px) rotate(-4deg)}
+body.pmode #dRoller .dbtn span{font:15px var(--pg-fell);color:#4f3a25}
+body.pmode #dRoller .dbtn[data-die="4"]::before{background-image:url(/assets/mesa/die-4.webp)}
+body.pmode #dRoller .dbtn[data-die="6"]::before{background-image:url(/assets/mesa/die-6.webp)}
+body.pmode #dRoller .dbtn[data-die="8"]::before{background-image:url(/assets/mesa/die-8.webp)}
+body.pmode #dRoller .dbtn[data-die="10"]::before{background-image:url(/assets/mesa/die-10.webp)}
+body.pmode #dRoller .dbtn[data-die="12"]::before{background-image:url(/assets/mesa/die-12.webp)}
+body.pmode #dRoller .dbtn[data-die="20"]::before{background-image:url(/assets/mesa/die-20.webp)}
+body.pmode #dRoller .dbtn[data-die="100"]::before{background-image:url(/assets/mesa/die-pct.webp)}
+body.pmode #dRoller .field.inline{display:contents;font:16px var(--pg-fell);color:#4f3a25}
+body.pmode #dRoller select,body.pmode #dRoller input{border:0;border-bottom:1px solid #5a3d22;border-radius:0;background:transparent;height:38px;padding:0 4px;font:16px var(--pg-fell);color:var(--pg-ink)}
+body.pmode #dRoller #dBonus{width:52px}
+body.pmode #dRoller .seg{border:0;background:none;gap:4px;display:flex;flex-wrap:wrap;border-radius:0;padding:0}
+body.pmode #dRoller .seg button{height:40px;padding:0 10px;font:15px var(--pg-fell);color:var(--pg-ink);border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-parch.webp) 60 fill / 20px stretch;background:none;box-shadow:none;filter:var(--sh-pp)}
+body.pmode #dRoller .seg button.on{border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 20px stretch;color:#f6e3c2;text-shadow:0 -1px 0 rgba(0,0,0,.7);filter:var(--sh-pds);background:none}
+body.pmode #dRoller #dForm{flex-wrap:nowrap;align-items:stretch}
+body.pmode #dRoller #dExpr{flex:1;min-width:0;box-sizing:border-box;height:46px;padding:0 12px;font:italic 17px var(--pg-fell);background:rgba(120,85,40,.1);border:1px solid rgba(80,52,25,.5);outline:1px solid rgba(80,52,25,.25);outline-offset:2px;box-shadow:inset 0 1px 5px rgba(60,35,10,.3)}
+body.pmode #dRoller #dExpr::placeholder{color:#7a6448}
+body.pmode #dRoller #dForm .btn.gold{padding:0 24px;min-height:48px;font:400 19px var(--pg-sc);letter-spacing:.06em;color:#f6e3c2;text-shadow:0 -1px 0 rgba(0,0,0,.7);border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 20px stretch;background:none;box-shadow:none;filter:var(--sh-pds)}
+/* rodapé: histórico à esquerda, última rolagem à direita */
+body.pmode #dLog{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:flex-start;gap:12px;padding:0 4px;font:16px var(--pg-fell);color:#cdb48a}
+body.pmode #dLog .dlog-last{display:block;font-style:italic;color:#d8c8a6;white-space:nowrap}
+body.pmode #dLog .dlog{background:none;border:0;padding:0;color:#cdb48a;font:inherit;min-width:0}
+body.pmode #dLog .dlog summary{list-style:none;cursor:pointer;color:#cdb48a}
+body.pmode #dLog .dlog summary::-webkit-details-marker{display:none}
+body.pmode #dLog .dlog summary::before{content:"▸ "}
+body.pmode #dLog .dlog[open] summary::before{content:"▾ "}
+body.pmode #dLog .dlog ol{color:#d8c8a6;font:15px var(--pg-body)}
+
+/* ---------- telas menores ---------- */
+@media (max-width:760px){body.pmode .brand{--s:.8}body.pmode .top-right{--brand-s:.8}}
+@media (max-width:620px){body.pmode .brand{--s:.66}body.pmode .top-right{--brand-s:.66}}
+@media (max-width:520px){body.pmode .brand{--s:.54}body.pmode .top-right{--brand-s:.54}body.pmode .pg-tag{display:none}}
+@media (max-width:440px){body.pmode .brand{--s:.46}body.pmode .top-right{--brand-s:.46}}
+@media (max-width:380px){body.pmode .brand{--s:.4}body.pmode .top-right{--brand-s:.4}}
+@media (max-width:999px){
+  body.pmode .shell{padding:20px 16px 60px}
+  body.pmode .pg-head h3{font-size:46px}
+}
+@media (max-width:640px){
+  body.pmode #sheet .pg-head{grid-template-columns:auto minmax(0,1fr);gap:18px}
+  body.pmode .pg-head .ph-frame{width:84px;height:106px;padding:4px}
+  body.pmode .pg-head h3{font-size:36px}
+  body.pmode .pg-head .ph-emb{display:none}
+  body.pmode #sheet{--px:26px;padding:86px var(--px) 34px!important}
+  body.pmode #diceTray .seats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.pmode #dRoller .dbtns{flex:1 1 100%;grid-template-columns:repeat(4,minmax(0,1fr))}
+  body.pmode #dRoller .dbtn{height:76px}
+}
+@media (prefers-reduced-motion:reduce){
+  body.pmode #dRoller .dbtn::before{transition:none}
+}
+
+/* ---------- live (painel "Ao vivo", src/live.js): placa escura como as do herói, vídeo emoldurado a tinta ---------- */
+body.pmode #liveStream .stream{padding:10px 16px 16px;gap:10px;border:12px solid transparent;border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 30px stretch;filter:var(--sh-pd);color:#eadcbf}
+body.pmode #liveStream .stream-head{gap:12px}
+body.pmode #liveStream .stream-head h2{font:400 22px/1 var(--pg-sc);letter-spacing:.06em;color:#f4e6c8;text-shadow:0 -1px 0 rgba(0,0,0,.85);text-transform:none;background:none;-webkit-background-clip:initial;background-clip:initial;filter:none;gap:10px}
+body.pmode #liveStream .stream .rec{width:9px;height:9px;background:#ffcf9e;box-shadow:0 0 6px #ffb070;animation:pg-rec 1.8s ease-in-out infinite}
+body.pmode #liveStream .stream-head .row{gap:8px}
+body.pmode #liveStream .stream-head .btn{font:400 15px var(--pg-sc);letter-spacing:.04em;color:#e2cfa6;padding:3px 12px;min-height:0;border:6px solid transparent;border-radius:0;
+  border-image:url(/assets/mesa/plate-dark.webp) 60 fill / 18px stretch;background:none;box-shadow:none;filter:var(--sh-pds);text-decoration:none;cursor:pointer}
+body.pmode #liveStream .stream-head .btn:hover{color:#fff;background:none;filter:brightness(1.12) var(--sh-pds)}
+body.pmode #liveStream .stream-head [data-stream-toggle]{border-image-source:url(/assets/mesa/plate-ox.webp);color:#f6e3c2;text-shadow:0 -1px 0 rgba(0,0,0,.7)}
+body.pmode #liveStream .stream-frame{border-radius:0;border:1px solid rgba(214,186,132,.45);outline:1px solid rgba(214,186,132,.2);outline-offset:3px;box-shadow:inset 0 0 0 1px #000,0 2px 6px rgba(0,0,0,.6);background:#0b0805}
+/* oculta: o botão flutuante vira uma plaquinha de cera, como o "Ao vivo" da mesa de dados */
+body.pmode .stream-pill{border-radius:0;border:6px solid transparent;border-image:url(/assets/mesa/plate-ox.webp) 60 fill / 18px stretch;background:none;box-shadow:none;filter:var(--sh-pds);
+  font:400 15px var(--pg-sc);letter-spacing:.06em;color:#f6e3c2;text-shadow:0 -1px 0 rgba(0,0,0,.7);padding:5px 12px}
+body.pmode .stream-pill:hover{border-color:transparent;filter:brightness(1.1) var(--sh-pds)}
+body.pmode .stream-pill .rec{background:#ffcf9e;box-shadow:0 0 6px #ffb070}
+@keyframes pg-rec{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){body.pmode #liveStream .stream .rec{animation:none}}

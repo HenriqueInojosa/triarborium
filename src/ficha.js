@@ -1,12 +1,12 @@
 /* Ficha do personagem: HTML e eventos de edição. */
 import { STATS, clamp, esc, mod, store, toast, uid } from './util.js';
 import { S, SHOW_HP, ui } from './estado.js';
-import { blob, pic } from './imagens.js';
+import { blob, pic, sanOf } from './imagens.js';
 import { find, remove, write, writeLater } from './banco.js';
-import { myPub, renderLive, renderRoster } from './jogador.js';
+import { embOf, myPub, renderLive, renderRoster } from './jogador.js';
 import { ov, setOv } from './overlays.js';
 import { canRollFor, exprOf, sheetRoll, skillParse } from './dados.js';
-import { applyRupt, ruptHTML, ruptureRoll } from './ruptura.js';
+import { applyRupt, isDead, ruptHTML, ruptureRoll } from './ruptura.js';
 import { render } from './app.js';
 
 /* ---------- history tab: background, characteristics, appearance, proficiencies ---------- */
@@ -54,7 +54,7 @@ export function sheetHTML(c,o){
   let body='';
   if(tab==='sheet'){
     const san=clamp(c.sanity??100,0,100),hpMax=Number(c.hpMax)||0;
-    const st=STATS.map(([k,n])=>`<div class="stat"><span>${n}</span>${m?`<input type="number" min="1" max="30" data-master="${k}" value="${Number(c[k])||10}" aria-label="${n}">`:`<b>${Number(c[k])||10}</b>`}${R?`<button class="stat-roll" data-roll-stat="${k}" title="Rolar 1d20 ${mod(c[k]??10)} (${n})">🎲 ${mod(c[k]??10)}</button>`:`<small>${mod(c[k]??10)}</small>`}</div>`).join('');
+    const st=STATS.map(([k,n])=>`<div class="stat"><span>${n}</span>${m?`<input type="number" min="1" max="30" data-master="${k}" value="${Number(c[k])||10}" aria-label="${n}">`:`<b>${Number(c[k])||10}</b>`}${R?`<button class="stat-roll" data-roll-stat="${k}" title="Rolar 1d20 ${mod(c[k]??10)} (${n})"><span class="sr-ic">🎲</span> ${mod(c[k]??10)}</button>`:`<small>${mod(c[k]??10)}</small>`}</div>`).join('');
     const step=(k,v,max)=>!m?`<b class="val" title="Definido pelo mestre">${v}</b>`:`<div class="stepper"><button class="btn sm" data-step="${k}" data-d="-1" ${!edit||v<=0?'disabled':''} aria-label="Diminuir">−</button><span class="val">${v}</span><button class="btn sm" data-step="${k}" data-d="1" ${!edit||v>=max?'disabled':''} aria-label="Aumentar">+</button></div>`;
     const fx=(c.effects||[]).map(e=>`<div class="fx ${e.type==='debuff'?'debuff':''}">${blob(e.image)?`<img src="${blob(e.image)}" alt="">`:''}<span><small>${e.type==='debuff'?'Debuff':'Buff'}</small>${esc(e.label)}</span>${m?`<button class="btn sm" data-fxdel="${esc(e.id)}" aria-label="Remover efeito">×</button>`:''}</div>`).join('');
     body=`<div class="grid2${m?'':' sheet3'}">
@@ -65,7 +65,7 @@ export function sheetHTML(c,o){
         <div class="res"><span class="lbl">Inspiração</span>${step('inspiration',Number(c.inspiration)||0,99)}</div>
         ${o.npc?'':`<div class="res" style="flex-direction:column;align-items:stretch">
           <div class="row" style="justify-content:space-between"><span class="lbl">Sanidade</span><span class="stepper"><input class="num" type="number" min="0" max="100" data-field="sanity" value="${san}" ${m?'':'disabled'} aria-label="Sanidade"><span class="lbl">/ 100</span></span></div>
-          <div class="san-track"><i data-sanfill style="width:${san}%"></i></div>
+          <div class="san-track ${san>50?'s-ok':san>25?'s-mid':'s-low'}"><i data-sanfill style="width:${san}%"></i></div>
           ${m?`<div class="row">${[-10,-5,-1,1,5,10].map(d=>`<button class="btn sm" data-san="${d}">${d>0?'+':''}${d}</button>`).join('')}</div>`:''}
           <p class="hint">51–100 estável · 26–50 abalado · 1–25 crítico · 0 ruptura</p>${san===0?ruptHTML(c,m,R):''}</div>`}
       </section>${m?'</div>':''}
@@ -100,10 +100,15 @@ export function sheetHTML(c,o){
     const k=o.notesKey;
     body=`<label class="field">Anotações<textarea rows="14" data-text="${k}" maxlength="60000" ${edit?'':'disabled'} placeholder="Escreva aqui…">${esc(c[k])}</textarea></label><p class="hint">${o.npc?'Visível só na Área do Mestre.':'Visível para todos na mesa.'}</p>`;
   }
+  /* tema Pergaminho: retrato, nome e classe escritos no topo do papel, em todas as abas (fora dele, display:none) */
+  const dead=o.desk&&isDead(c),cls=c.cls||'Aventureiro';
+  const head=o.desk?`<header class="pg-head${dead?' dead':''}"><div class="ph-frame">${pic(c)}</div>
+    <div class="ph-txt"><div class="ph-lbl"><i>01</i><span>Personagem</span></div><h3>${esc(c.name||'')}</h3><p class="ph-cls">${esc(cls)}</p>${dead?'<p class="ph-state">☠ Morto</p>':sanOf(c)<=0?'<p class="ph-state">Em ruptura</p>':''}</div>
+    <div class="ph-emb"><img src="${embOf(cls)}" alt=""></div></header>`:'';
   const tabs=[['sheet','Ficha'],['skills','Habilidades'],['inv','Inventário'],['hist','Background'],['notes','Anotações']];
   return `<div class="hero">${pic(c,'portrait')}<div class="grow"><h3>${esc(c.name)}</h3><div class="cls">${esc(c.cls||(o.npc?'NPC':'Aventureiro'))}${c.updatedAt?` · atualizado ${new Date(c.updatedAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:''}</div></div>
     ${o.npc||o.desk?'':`<button class="btn" data-act="mine">${c.id===ui.mine?'★ Meu personagem':'☆ Este é meu personagem'}</button>`}</div>
-    <nav class="tabs">${tabs.map(([k,n])=>`<button class="${k===tab?'active':''}" data-tab="${k}">${n}</button>`).join('')}</nav>${body}
+    ${o.desk?`<div class="pfx" aria-hidden="true"><div class="pbody"></div><div class="ptab"></div></div>`:''}<nav class="tabs">${tabs.map(([k,n])=>`<button class="${k===tab?'active':''}" data-tab="${k}">${n}</button>`).join('')}</nav>${head}${body}
     ${edit?'':'<p class="hint">Você está vendo em modo leitura. Para editar, peça ao mestre acesso de Colaborador.</p>'}`;
 }
 /* sheet event wiring, shared by the player sheet and the NPC sheet */
@@ -151,7 +156,7 @@ export function wireSheet(el,ctx){
   });
   el.addEventListener('input',e=>{
     const x=ctx();if(!x||!x.c||!x.edit)return;const {col,c}=x,t=e.target;
-    if(t.dataset.field==='sanity'){if(t.value===''||!x.m)return;const v=clamp(t.value,0,100);const f=el.querySelector('[data-sanfill]');if(f)f.style.width=v+'%';writeLater(col,c.id,v>0?{sanity:v,rupture:null}:{sanity:v},'san'+c.id);renderRoster()}
+    if(t.dataset.field==='sanity'){if(t.value===''||!x.m)return;const v=clamp(t.value,0,100);const f=el.querySelector('[data-sanfill]');if(f){f.style.width=v+'%';f.parentElement.className='san-track '+(v>50?'s-ok':v>25?'s-mid':'s-low')}writeLater(col,c.id,v>0?{sanity:v,rupture:null}:{sanity:v},'san'+c.id);renderRoster()}
     else if(t.dataset.bg){if(!bgEdit(x,c))return;const k=t.dataset.bg,key=bgKeyOf(col);writeLater(col,c.id,{[key]:{...(c[key]||{}),[k]:t.value.slice(0,BG_LIM[k]||4000)}},'bg'+c.id)}
     else if(t.dataset.text){if(t.dataset.text==='playerHistory'&&!bgEdit(x,c))return;writeLater(col,c.id,{[t.dataset.text]:t.value.slice(0,60000)},t.dataset.text+c.id)}
     else if(t.dataset.item){if(!x.m)return;const items=structuredClone(c.items||[]);const it=items.find(y=>y.id===t.dataset.id);if(!it)return;const k=t.dataset.item;

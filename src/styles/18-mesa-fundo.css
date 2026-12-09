@@ -1,0 +1,22 @@
+/* ===== Fundo da mesa do jogador: madeira rústica + lanterna steampunk, em camadas para parallax =====
+   As camadas ficam fixas atrás de tudo (z-index 0; a .shell está em z-index 1) e só existem em body.pmode.
+   O deslocamento de cada camada (transform) é escrito direto nela por src/mesa/fundo.js, conforme o
+   data-prof da camada no index.html. */
+.mesa-fundo{display:none}
+body.pmode .mesa-fundo{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#1c130c}
+body.pmode .mesa-camada{position:absolute;will-change:transform}
+
+/* Mesa de madeira rústica e envelhecida (design/texturas/, na orientação original: o brilho quente fica no
+   canto superior esquerdo, do lado da lanterna). A camada é maior que a tela (inset negativo) para sobrar
+   borda quando ela se mexe; src/mesa/fundo.js limita o deslocamento a essa sobra (FOLGA). */
+body.pmode .mesa-madeira{inset:-40px;
+  background:url(/assets/mesa/bg-mesa-madeira.jpg) center/cover no-repeat #2a1c12}
+
+/* Lanterna steampunk no canto superior esquerdo (PNG com fundo transparente, recortado e espelhado para a
+   alça apontar para o centro). Ela está apoiada na mesa: no index.html tem o mesmo data-prof da madeira,
+   então as duas se movem juntas e a lanterna não escorrega sobre as tábuas. */
+body.pmode .mesa-lanterna{top:-10px;left:-10px;width:clamp(160px,20vw,320px);aspect-ratio:1;
+  background:url(/assets/mesa/lanterna-steampunk.webp) top left/contain no-repeat;
+  filter:drop-shadow(14px 18px 16px rgba(0,0,0,.55))}
+
+@media (prefers-reduced-motion:reduce){body.pmode .mesa-camada{transform:none!important}}

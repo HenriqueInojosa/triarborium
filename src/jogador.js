@@ -1,7 +1,7 @@
 /* Tela do grupo e do jogador: barra de combate, lista de personagens, retrato e HUD. */
 import { $, clamp, esc, store, toast } from './util.js';
 import { S, SHOW_HP, data, ui } from './estado.js';
-import { blob, face, pic, sanOf } from './imagens.js';
+import { blob, face, pic } from './imagens.js';
 import { paint, write } from './banco.js';
 import { curChar, sheetHTML, wireSheet } from './ficha.js';
 import { renderDesk, scalePreview } from './mestre.js';
@@ -10,6 +10,8 @@ import { hudHTML, obsMode, ov, setOv } from './overlays.js';
 import { isDead } from './ruptura.js';
 import { RUNE_CIRCLE } from './runas.js';
 import { render } from './app.js';
+import { syncMesaLuz } from './luz/index.js';
+import { syncFundoMesa } from './mesa/fundo.js';
 
 /* ---------- combat: turn bar for everyone (BG3-style), splash on start, "your turn" alert ---------- */
 export function combatBar(ini,ents){
@@ -95,13 +97,19 @@ function renderAcct(){
   const h=(S.unlocked?'<button class="btn sm" data-master-lock title="Sair do modo mestre neste aparelho">Sair do mestre</button>':'')+(S.me&&!S.me.anon?'<button class="btn sm" data-logout title="Sair da conta Google">Sair da conta</button>':'');
   const el=$('acct');if(el&&el._h!==h){el._h=h;el.innerHTML=h}
 }
+/* ---------- tema Pergaminho: emblema da classe no cabeçalho da ficha (ficha.js) ---------- */
+const CLS_EMB=[['demon','demonio'],['cavaleiro','cavaleiro'],['bruxo','bruxo'],['cacador','cacador'],['evocador','evocador'],['guerreiro','guerreiro'],['ladino','ladino'],['mago','mago'],['monge','monge'],['paladino','paladino'],['sacerdote','sacerdote'],['xama','xama']];
+export const embOf=cls=>{const k=String(cls||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();const m=CLS_EMB.find(([w])=>k.includes(w));return '/assets/mesa/'+(m?'cls-'+m[1]:'leaf-gold')+'.webp'};
 /* the player's own painted HUD (same frame the OBS overlay uses) above their sheet */
-export function renderMyHud(){const w=$('myHud'),c=curChar();if(!c){w.hidden=true;return}w.hidden=false;
-  /* player screen: just the framed portrait (health and sanity already live in the sheet below) */
-  let pp=w.querySelector('.pportrait');const solo=document.body.classList.contains('pmode');
-  if(solo){if(!pp){pp=document.createElement('div');pp.className='pportrait';w.appendChild(pp)}w.firstElementChild.hidden=true;pp.hidden=false;const dead=isDead(c),rup=!dead&&sanOf(c)<=0;pp.classList.toggle('dead',dead);const ph=`<div class="scene-frame">${pic(c)}</div><div class="pp-txt"><h3>${esc(c.name||'')}</h3>${c.cls?`<p>${esc(c.cls)}</p>`:''}${dead?'<p class="pp-state">☠ Morto</p>':rup?'<p class="pp-state">Em ruptura</p>':''}</div>`;if(pp._h!==ph){pp._h=ph;pp.innerHTML=ph}return}
-  if(pp)pp.hidden=true;w.firstElementChild.hidden=false;const box=w.firstElementChild,h=hudHTML(c);if(box._h!==h){box._h=h;box.innerHTML=h}scalePreview()}
-export function renderPlayer(){
+export function renderMyHud(){const w=$('myHud'),c=curChar();
+  /* tema Pergaminho: retrato, nome e classe ficam escritos no próprio papel da ficha, sem HUD por cima */
+  if(!c||document.body.classList.contains('pmode')){w.hidden=true;return}w.hidden=false;
+  const box=w.firstElementChild,h=hudHTML(c);if(box._h!==h){box._h=h;box.innerHTML=h}scalePreview()}
+/* no tema Pergaminho o botão de conversa com o mestre fica no cabeçalho; fora dele volta a flutuar no canto */
+function placeChatFab(){const f=$('chatFab'),pm=document.body.classList.contains('pmode'),hd=document.querySelector('header.top .top-right');if(!f||!hd)return;
+  if(pm&&f.parentElement!==hd)hd.insertBefore(f,$('acct'));else if(!pm&&f.parentElement===hd)document.body.appendChild(f)}
+export function renderPlayer(){renderPlayerView();placeChatFab();syncMesaLuz();syncFundoMesa()}
+function renderPlayerView(){
   renderAcct();$('myHud').hidden=true;document.body.classList.remove('pmode');
   const pv=$('playerView'),bar=$('playerBar'),lay=$('sheetLayout');
   const gateOn=ui.view==='group'&&!S.unlocked&&!!S.me&&S.pubLoaded&&(S.me.anon||!myPub());

@@ -137,7 +137,8 @@ function diceHTML(r,fresh){
 export function seatHTML(seat,r,mine){
   const fresh=!!r&&freshIds.has(r.id),n=r?natOf(r):0;
   const sub=r&&r.who&&r.who!==seat.name?r.who:seat.sub;
-  const head=`<div class="seat-head">${seat.id==='master'?'<span class="seat-gm" aria-hidden="true">♛</span>':pic(seat)}<span><b>${esc(seat.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></div>`;
+  const ini=seat.id==='master'?'M':String(seat.name||'?').split(/\s+/).filter(w=>/^[A-ZÀ-Þ]/.test(w)).slice(0,2).map(w=>w[0]).join('')||String(seat.name||'?').charAt(0).toUpperCase();
+  const head=`<div class="seat-head" data-ini="${esc(ini)}">${seat.id==='master'?'<span class="seat-gm" aria-hidden="true">♛</span>':pic(seat)}<span><b>${esc(seat.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></div>`;
   if(!r)return `<div class="seat${mine?' me':''}">${head}<div class="seat-felt"><span class="seat-idle">Nenhuma rolagem</span></div></div>`;
   return `<div class="seat${mine?' me':''}${fresh?' fresh':''}${n>0?' crit':n<0?' fumble':''}">${head}<div class="seat-felt">${diceHTML(r,fresh)}</div>
     <div class="seat-res"><span class="seat-lbl" title="${esc(r.label)}">${r.secret?'🔒 ':''}${esc(r.label||r.expr)}</span><b class="seat-total">${num(r.total)}</b></div>
@@ -183,14 +184,15 @@ export function renderDice(){
   tray.hidden=!show;if(!show)return;
   if(!tray.firstElementChild)tray.innerHTML='<div class="dt-head" id="dHead"></div><div class="seats" id="dSeats"></div><div id="dRoller"></div><div id="dLog"></div>';
   const set=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
-  set($('dHead'),`<h2>Mesa de dados</h2>${rollsErr==='perm'?'<span class="hint warn">O banco bloqueou as rolagens: publique as regras novas do Firestore.</span>':rollsErr?'<span class="hint warn">Sem conexão com a mesa de dados.</span>':''}${S.unlocked?(diceUI.clearAsk?'<span class="row"><span class="hint">Apagar todas as rolagens?</span><button class="btn sm danger" data-dclear="yes">Apagar</button><button class="btn sm" data-dclear="no">Cancelar</button></span>':'<button class="btn sm" data-dclear="ask">Limpar mesa</button>'):''}`);
+  set($('dHead'),`<h2>Mesa de dados</h2>${S.unlocked?'':'<span class="dt-live">Ao vivo</span>'}${rollsErr==='perm'?'<span class="hint warn">O banco bloqueou as rolagens: publique as regras novas do Firestore.</span>':rollsErr?'<span class="hint warn">Sem conexão com a mesa de dados.</span>':''}${S.unlocked?(diceUI.clearAsk?'<span class="row"><span class="hint">Apagar todas as rolagens?</span><button class="btn sm danger" data-dclear="yes">Apagar</button><button class="btn sm" data-dclear="no">Cancelar</button></span>':'<button class="btn sm" data-dclear="ask">Limpar mesa</button>'):''}`);
   const all=[...localRolls,...rolls].sort((a,b)=>num(b.at)-num(a.at)),mineId=S.unlocked?'master':(myPub()||{}).id,box=$('dSeats'),seats=seatList();
   const keep=new Set(seats.map(s=>s.id));[...box.children].forEach(el=>{if(!keep.has(el.dataset.seat))el.remove()});
   seats.forEach((s,i)=>{let el=[...box.children].find(x=>x.dataset.seat===s.id);if(!el){el=document.createElement('div');el.dataset.seat=s.id}
     if(box.children[i]!==el)box.insertBefore(el,box.children[i]||null);
     const h=seatHTML(s,all.find(r=>r.charId===s.id),s.id===mineId);if(el._h!==h){el._h=h;el.innerHTML=h;animateDice(el)}});
   const rl=$('dRoller'),rh=rollerHTML();if(rl._h!==rh){rl._h=rh;paint(rl,rh)}
-  set($('dLog'),all.length?`<details class="dlog"${diceUI.logOpen?' open':''}><summary>Histórico (${all.length})</summary><ol>${all.slice(0,40).map(r=>{const n=natOf(r);return `<li><span class="t">${fmtTime(r.at)}</span> <b>${esc(r.who)}</b> · ${r.secret?'🔒 ':''}${esc(r.label||r.expr)}: ${breakdown(r)} = <b>${num(r.total)}</b>${r.sanDmg!=null?` · −${num(r.sanDmg)} sanidade`:''}${n>0?' ✦ crítico':n<0?' ✖ falha crítica':''}</li>`}).join('')}</ol></details>`:'');
+  const last=all[0];
+  set($('dLog'),all.length?`${last?`<span class="dlog-last">Última: ${esc(String(last.who||'').split(' ')[0])} · ${esc(last.label||last.expr||'')} = ${num(last.total)}</span>`:''}<details class="dlog"${diceUI.logOpen?' open':''}><summary>Histórico (${all.length})</summary><ol>${all.slice(0,40).map(r=>{const n=natOf(r);return `<li><span class="t">${fmtTime(r.at)}</span> <b>${esc(r.who)}</b> · ${r.secret?'🔒 ':''}${esc(r.label||r.expr)}: ${breakdown(r)} = <b>${num(r.total)}</b>${r.sanDmg!=null?` · −${num(r.sanDmg)} sanidade`:''}${n>0?' ✦ crítico':n<0?' ✖ falha crítica':''}</li>`}).join('')}</ol></details>`:'');
 }
 $('diceTray').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
