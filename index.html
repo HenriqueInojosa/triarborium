@@ -18,6 +18,12 @@
 <feGaussianBlur in="shape" stdDeviation="5" result="bn"/><feComposite in="shape" in2="bn" operator="arithmetic" k1="0" k2="1.6" k3="-1.6" k4="0" result="bandN"/>
 <feFlood flood-color="#3a1f0c" flood-opacity=".9" result="fn"/><feComposite in="fn" in2="bandN" operator="in" result="burn"/>
 <feMerge><feMergeNode in="paper"/><feMergeNode in="age"/><feMergeNode in="burn"/></feMerge></filter></defs></svg>
+<!-- Fundo da mesa do jogador (só aparece com body.pmode): camadas para o parallax.
+     data-prof = profundidade (0 = parado, 1 = acompanha o movimento por inteiro). -->
+<div class="mesa-fundo" aria-hidden="true">
+  <div class="mesa-camada mesa-madeira" data-prof="0.25"></div>
+  <div class="mesa-camada mesa-lanterna" data-prof="0.6"></div>
+</div>
 <div class="shell">
   <header class="top">
     <div class="brand"><img src="/assets/emblema-triarborium-redondo.jpg" alt="Brasão Triarborium"><span class="pg-seal" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 40 40" fill="none" stroke="rgba(40,6,4,.85)" stroke-width="2.4"><path d="M20 5c6 6 6 14 0 20c-6-6-6-14 0-20z"/><path d="M7 28c2-8 9-12 17-10c-2 8-9 12-17 10z"/><path d="M33 28c-2-8-9-12-17-10c2 8 9 12 17 10z"/></svg></span><div><h1>Triarborium <span class="pg-sub">· Grupo</span></h1><p class="pg-tag">Crônicas da mesa, escritas à mão</p></div></div>

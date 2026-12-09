@@ -16,7 +16,9 @@ body.pmode{
   --sh-pp:drop-shadow(0 2px 3px rgba(0,0,0,.4));
   --rule:linear-gradient(90deg,rgba(70,45,20,0),rgba(70,45,20,.55) 12%,rgba(70,45,20,.55) 88%,rgba(70,45,20,0));
   margin:0;min-height:100vh;font:16px/1.45 var(--pg-body);
-  background:radial-gradient(ellipse at 50% 25%,rgba(0,0,0,0) 35%,rgba(0,0,0,.55) 100%) fixed,url(/assets/mesa/backdrop.jpg) 0 0/700px #2b2219;
+  /* o fundo agora é a mesa de madeira (18-mesa-fundo.css); a textura antiga fica guardada:
+     background:radial-gradient(ellipse at 50% 25%,rgba(0,0,0,0) 35%,rgba(0,0,0,.55) 100%) fixed,url(/assets/mesa/backdrop.jpg) 0 0/700px #2b2219; */
+  background:#1c130c;
 }
 html:has(body.pmode){background:#2b2219}
 body.pmode .kz-backdrop{display:none}
