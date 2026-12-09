@@ -167,7 +167,8 @@ body.pmode #sheet input::placeholder,body.pmode #sheet textarea::placeholder{col
 body.pmode #sheet input:disabled{opacity:1;color:var(--pg-ink)}
 body.pmode #sheet .res input.num{width:46px;padding:0;font-size:26px;text-align:center}
 body.pmode #sheet .san-track{box-sizing:border-box;height:32px;border-radius:0;background:none;border:10px solid transparent;border-image:url(/assets/mesa/ink-frame.webp) 16 / 11px stretch;overflow:visible;padding:0}
-body.pmode #sheet .san-track i{height:20px;margin:-4px 0 0 -4px;max-width:calc(100% + 8px);background:url(/assets/mesa/wash-green.webp) 0 0/auto 100%;transition:width .4s}
+/* a aguada é esticada até onde a barra vai: a ponta irregular do pincel fica sempre no fim, em vez de um corte reto */
+body.pmode #sheet .san-track i{height:20px;margin:-4px 0 0 -4px;max-width:calc(100% + 8px);background:url(/assets/mesa/wash-green.webp) 0 0/100% 100% no-repeat;transition:width .4s}
 body.pmode #sheet .san-track.s-mid i{background-image:url(/assets/mesa/wash-ochre.webp)}
 body.pmode #sheet .san-track.s-low i{background-image:url(/assets/mesa/wash-red.webp)}
 body.pmode #sheet .btn{font:400 16px var(--pg-fell);color:var(--pg-ink);border:6px solid transparent;border-radius:0;border-image:url(/assets/mesa/plate-parch.webp) 60 fill / 20px stretch;background:none;filter:var(--sh-pp);padding:2px 10px}
