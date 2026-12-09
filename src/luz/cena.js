@@ -6,16 +6,19 @@
         e as distantes ficam na penumbra;
      3. por cima vêm a chama e as partículas.
    O HTML continua todo funcional por baixo: o canvas só escurece e colore o que já existe.
-   Preparado para a parte 3: cada fonte terá seu próprio mapa com as sombras dos objetos recortadas. */
-import { Application, Container, Graphics, RenderTexture, Sprite } from 'pixi.js';
+   Sombras: cada fonte tem seu próprio mapa. Nele a luz é desenhada e as sombras dos objetos da mesa
+   (objetos.js) são "apagadas" dela, já borradas para ficarem macias. A geometria das sombras só é
+   recalculada quando um objeto ou a luz muda de lugar (rolagem, layout, arrastar), nunca a cada quadro. */
+import { Application, BlurFilter, Container, Graphics, RenderTexture, Sprite } from 'pixi.js';
 import { AMBIENTES, QUALIDADES, qualidadeAtual, reduzMovimento } from './config.js';
 import { FonteLuz } from './fonte.js';
 import { Particulas } from './particulas.js';
 import { texChama, texLuz, texPonto } from './texturas.js';
 import { PONTO_CHAMA, criarLampiao } from './lampiao.js';
+import { Objetos, sombraDe } from './objetos.js';
 
 export class MesaDeLuz {
-  constructor() { this.fontes = []; this.sujo = true; this.ambiente = AMBIENTES.noite; this._fumacaAte = 0; this._acumBrasa = 0; this._acumCalor = 0; }
+  constructor() { this.objetos = new Objetos(); this.fontes = []; this.sujo = true; this.ambiente = AMBIENTES.noite; this._fumacaAte = 0; this.forcaSombra = 0.88; this._acumBrasa = 0; this._acumCalor = 0; }
 
   async iniciar() {
     const q = this.q = QUALIDADES[qualidadeAtual()] || QUALIDADES.media;
@@ -46,6 +49,7 @@ export class MesaDeLuz {
 
     this._desenharEscuro();
     this._ouvir();
+    document.body.classList.add('luz-ativa');
     app.ticker.maxFPS = q.fps;
     app.ticker.add(t => this._quadro(Math.min(0.1, t.deltaMS / 1000)));
     return this;
@@ -53,8 +57,14 @@ export class MesaDeLuz {
 
   /* fonte presa a um elemento do HTML (acompanha rolagem e mudanças de layout) */
   adicionarFonte(fonte, ancora, ponto = { x: 0.5, y: 0.5 }) {
-    const luz = new Sprite(this.texLuz); luz.anchor.set(0.5); this.camadaLuz.addChild(luz);
-    const item = { fonte, ancora, ponto, luz };
+    const luz = new Sprite(this.texLuz); luz.anchor.set(0.5);
+    const sombra = new Container();
+    const blur = new BlurFilter({ strength: this.q.suave, quality: this.q.mapa >= 0.5 ? 3 : 2 });
+    blur.blendMode = 'erase'; blur.resolution = this.q.mapa; sombra.filters = [blur]; sombra.alpha = this.forcaSombra;
+    const cont = new Container(); cont.addChild(luz, sombra);
+    const rt = RenderTexture.create({ width: innerWidth, height: innerHeight, resolution: this.q.mapa });
+    const spr = new Sprite(rt); spr.blendMode = 'add'; this.camadaLuz.addChild(spr);
+    const item = { fonte, ancora, ponto, luz, sombra, cont, rt, spr };
     if (fonte.tipo !== 'magica') {
       item.halo = new Sprite(this.texPonto); item.halo.anchor.set(0.5); item.halo.blendMode = 'add'; item.halo.tint = fonte.cor;
       item.fora = new Sprite(this.texChamaFora); item.fora.anchor.set(0.5, 0.78); item.fora.blendMode = 'add';
@@ -76,8 +86,11 @@ export class MesaDeLuz {
     const marca = () => { this.sujo = true; this.acordar(); };
     this._marca = marca;
     addEventListener('scroll', marca, { passive: true });
-    addEventListener('resize', this._resize = () => { this.app.renderer.resize(innerWidth, innerHeight); this.rtLuz.resize(innerWidth, innerHeight); this._desenharEscuro(); marca(); });
+    addEventListener('resize', this._resize = () => { this.app.renderer.resize(innerWidth, innerHeight); this.rtLuz.resize(innerWidth, innerHeight); for (const it of this.fontes) it.rt.resize(innerWidth, innerHeight); this._desenharEscuro(); marca(); });
     this._ro = new ResizeObserver(marca); this._ro.observe(document.body);
+    // o HTML da ficha e da mesa é redesenhado: refaz a lista de objetos (no máximo uma vez por quadro)
+    this._mo = new MutationObserver(() => { this.objetos.listaSuja = true; marca(); });
+    this._mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
     this._mq = matchMedia('(prefers-reduced-motion: reduce)');
     this._mq.addEventListener('change', this._mqf = () => { this.parado = this._mq.matches; if (this.parado) this.particulas.limpar(); marca(); });
   }
@@ -90,7 +103,27 @@ export class MesaDeLuz {
       it.fonte.x = r.left + r.width * it.ponto.x; it.fonte.y = r.top + r.height * it.ponto.y;
       it.visivel = r.width > 0;
     }
+    const rects = this.objetos.medir();
+    for (const it of this.fontes) this._sombras(it, rects);
     this.sujo = false;
+  }
+
+  /* sombras de uma fonte: por nível de altura, do mais baixo ao mais alto, desenha as sombras e depois
+     limpa as superfícies que estão acima delas (uma sombra cai na mesa e em objetos mais baixos, nunca em cima
+     de um objeto mais alto). Cada sombra é desenhada em 3 camadas de comprimento crescente: mais escura
+     perto do objeto e mais clara na ponta, o que dá a sensação de profundidade. */
+  _sombras(it, rects) {
+    const f = it.fonte, H = f.altura || 260, g = it.sombra;
+    g.removeChildren().forEach(c => c.destroy());
+    if (!it.visivel || !rects.length) return;
+    const niveis = [...new Set(rects.map(r => r.altura))].sort((a, b) => a - b);
+    for (const nv of niveis) {
+      const sg = new Graphics();
+      for (const r of rects) if (r.altura === nv) for (const fr of [0.34, 0.67, 1]) sg.poly(sombraDe(r, f.x, f.y, H, r.altura * fr)).fill({ color: 0x000000, alpha: 0.47 });
+      const corte = new Graphics(); corte.blendMode = 'erase';
+      for (const r of rects) if (r.altura >= nv) corte.rect(r.x, r.y, r.w, r.h).fill({ color: 0x000000, alpha: 1 });
+      g.addChild(sg, corte);
+    }
   }
 
   _quadro(dt) {
@@ -118,7 +151,7 @@ export class MesaDeLuz {
   _desenhar() {
     for (const it of this.fontes) {
       const f = it.fonte, l = it.luz, x = f.x + f.dx * 0.6, y = f.y + f.dy * 0.6;
-      l.visible = !!it.visivel && f.nivel > 0.001; l.position.set(x, y); l.tint = f.cor; l.alpha = Math.min(1, f.forca);
+      it.spr.visible = l.visible = !!it.visivel && f.nivel > 0.001; l.position.set(x, y); l.tint = f.cor; l.alpha = Math.min(1, f.forca);
       l.scale.set((f.alcance * 2) / 256);
       if (it.fora) {
         const s = Math.pow(f.nivel, 0.7), ch = f.chama, vis = !!it.visivel && s > 0.02, rot = f.dx * 0.03;
@@ -130,15 +163,16 @@ export class MesaDeLuz {
     }
     const brilho = this.fontes.reduce((m, it) => Math.max(m, it.fonte.brilho || 0), 0);
     this.brilho.alpha = brilho;
+    for (const it of this.fontes) if (it.spr.visible) this.app.renderer.render({ container: it.cont, target: it.rt, clear: true });
     this.app.renderer.render({ container: this.camadaLuz, target: this.rtLuz, clear: true });
     this.app.renderer.render({ container: this.app.stage });
   }
 
   destruir() {
     removeEventListener('scroll', this._marca); removeEventListener('resize', this._resize);
-    this._ro?.disconnect(); this._mq?.removeEventListener('change', this._mqf);
+    this._ro?.disconnect(); this._mo?.disconnect(); this._mq?.removeEventListener('change', this._mqf);
     this.app?.destroy({ removeView: true }, { children: true, texture: true, textureSource: true });
-    this.canvas?.remove(); this.app = null;
+    this.canvas?.remove(); this.app = null; document.body.classList.remove('luz-ativa');
   }
 }
 

@@ -14,3 +14,11 @@ body.pmode header.top::after{background-size:60px 14px,calc(50% - 56px) 1px,calc
 @media (max-width:999px){.lampiao{left:auto;right:6px;translate:none;bottom:auto;top:-10px;width:52px;height:91px}}
 @media (prefers-reduced-motion:reduce){.lampiao{transition:none}.lampiao .lp-vidro{transition:none}}
 @media (max-width:999px){body.pmode .brand{padding-right:58px}}
+/* com a luz ligada, as sombras grandes e fixas da prancheta dão lugar às sombras calculadas pela luz;
+   ficam só as sombras de contato (o papel encostado na mesa) */
+body.pmode.luz-ativa{
+  --sh-sheet:drop-shadow(0 1px 1px rgba(0,0,0,.5)) drop-shadow(0 2px 3px rgba(0,0,0,.3));
+  --sh-slip:drop-shadow(0 1px 2px rgba(0,0,0,.45));
+  --sh-pd:drop-shadow(0 1px 2px rgba(0,0,0,.55)) drop-shadow(0 3px 4px rgba(0,0,0,.25));
+  --sh-pds:drop-shadow(0 1px 2px rgba(0,0,0,.5));
+}

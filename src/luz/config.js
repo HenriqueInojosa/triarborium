@@ -23,9 +23,9 @@ export const AMBIENTES = {
 /* Qualidade: resolução do mapa de luz (fração da tela), resolução da camada final,
    limite de quadros por segundo e quantidade de partículas da chama. */
 export const QUALIDADES = {
-  alta:  { mapa: 0.5,  tela: 1,    fps: 60, particulas: 36, calor: true },
-  media: { mapa: 0.35, tela: 1,    fps: 30, particulas: 18, calor: true },
-  baixa: { mapa: 0.25, tela: 0.75, fps: 30, particulas: 0,  calor: false },
+  alta:  { mapa: 0.5,  tela: 1,    fps: 60, particulas: 36, calor: true, suave: 7 },
+  media: { mapa: 0.35, tela: 1,    fps: 30, particulas: 18, calor: true, suave: 5 },
+  baixa: { mapa: 0.25, tela: 0.75, fps: 30, particulas: 0,  calor: false, suave: 3 },
 };
 
 export function qualidadeAuto() {
