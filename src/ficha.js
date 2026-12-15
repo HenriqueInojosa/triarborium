@@ -1,5 +1,5 @@
 /* Ficha do personagem: HTML e eventos de edição. */
-import { STATS, clamp, esc, mod, store, toast, uid } from './util.js';
+import { STATS, clamp, esc, mod, rowsFor, store, toast, uid } from './util.js';
 import { S, SHOW_HP, ui } from './estado.js';
 import { blob, pic } from './imagens.js';
 import { find, remove, write, writeLater } from './banco.js';
@@ -26,6 +26,7 @@ function histHTML(c,o){
   const text=(k,label,rows,ph)=>`<div class="hfield"><b>${label}</b>${edit?`<textarea rows="${rows}" data-bg="${k}" maxlength="4000" placeholder="${ph}" aria-label="${label}">${esc(v(k))}</textarea>`:v(k)?`<p class="desc">${esc(v(k))}</p>`:none}</div>`;
   const line=(k,label,ph='',opts)=>!edit?(v(k)?`<span class="hval">${esc(v(k))}</span>`:none)
     :opts?`<select data-bg="${k}" aria-label="${label}"><option value="">—</option>${opts.map(x=>`<option${x===v(k)?' selected':''}>${x}</option>`).join('')}</select>`
+    :k==='extra'?`<textarea class="grow" rows="${rowsFor(v(k),2)}" data-bg="${k}" maxlength="${BG_LIM[k]}" placeholder="${ph}" aria-label="${label}">${esc(v(k))}</textarea>`
     :`<input data-bg="${k}" value="${esc(v(k))}" maxlength="${BG_LIM[k]}" placeholder="${ph}" aria-label="${label}">`;
   const story=c[o.histKey]||'';
   let h=`<nav class="hsub" aria-label="Seções do histórico">${HSUB.map(([k,n])=>`<button class="${k===sub?'active':''}" data-hsub="${k}">${n}</button>`).join('')}</nav>`;
@@ -93,7 +94,7 @@ export function sheetHTML(c,o){
   }
   if(tab==='inv'){
     body=`<div class="row" style="justify-content:space-between">${m?'<p class="hint">Quantidades, estado e observações de cada item.</p>':''}${m?'<button class="btn gold" data-act="item-add">+ Adicionar item</button>':''}</div>`+
-    ((c.items||[]).map(it=>`<div class="item">${itemPic(it,m)}<label class="field">Item<input data-item="name" data-id="${esc(it.id)}" value="${esc(it.name)}" maxlength="160" ${m?'':'disabled'}></label><label class="field">Qtd.<input type="number" min="0" max="99999" data-item="qty" data-id="${esc(it.id)}" value="${Number(it.qty)||0}" ${m?'':'disabled'}></label><label class="field">Estado<select data-item="used" data-id="${esc(it.id)}" ${m?'':'disabled'}><option value="0"${it.used?'':' selected'}>Disponível</option><option value="1"${it.used?' selected':''}>Utilizado</option></select></label>${m?`<button class="btn sm danger" data-itemdel="${esc(it.id)}">Remover</button>`:'<span></span>'}<label class="field notes">Observações<input data-item="notes" data-id="${esc(it.id)}" value="${esc(it.notes)}" maxlength="4000" ${m?'':'disabled'}></label></div>`).join('')||'<p class="empty">Inventário vazio.</p>');
+    ((c.items||[]).map(it=>`<div class="item">${itemPic(it,m)}<label class="field">Item<input data-item="name" data-id="${esc(it.id)}" value="${esc(it.name)}" maxlength="160" ${m?'':'disabled'}></label><label class="field">Qtd.<input type="number" min="0" max="99999" data-item="qty" data-id="${esc(it.id)}" value="${Number(it.qty)||0}" ${m?'':'disabled'}></label><label class="field">Estado<select data-item="used" data-id="${esc(it.id)}" ${m?'':'disabled'}><option value="0"${it.used?'':' selected'}>Disponível</option><option value="1"${it.used?' selected':''}>Utilizado</option></select></label>${m?`<button class="btn sm danger" data-itemdel="${esc(it.id)}">Remover</button>`:'<span></span>'}<label class="field notes">Observações<textarea class="grow" rows="${rowsFor(it.notes)}" data-item="notes" data-id="${esc(it.id)}" maxlength="4000" ${m?'':'disabled'}>${esc(it.notes)}</textarea></label></div>`).join('')||'<p class="empty">Inventário vazio.</p>');
   }
   if(tab==='hist')body=histHTML(c,o);
   if(tab==='notes'){

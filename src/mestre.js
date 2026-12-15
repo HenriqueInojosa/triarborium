@@ -1,5 +1,5 @@
 /* Área do Mestre: abas, NPCs, cena, iniciativa e referências. */
-import { $, clamp, esc, toast, uid } from './util.js';
+import { $, clamp, esc, rowsFor, toast, uid } from './util.js';
 import { S, SHOW_HP, data, ui } from './estado.js';
 import { blob, pic } from './imagens.js';
 import { create, find, paint, remove, setHTML, timers, write, writeLater } from './banco.js';
@@ -72,7 +72,7 @@ export function renderDesk(force){
     const on=S.live.reveal&&S.live.reveal.id;
     h=`<div class="panel sheet"><div class="row" style="justify-content:space-between"><h2>Referências</h2><div class="row">${on?'<button class="btn" data-ref-hide>Ocultar dos jogadores</button>':''}${S.assets?'<label class="btn gold">+ Nova referência<input type="file" accept="image/*" data-refnew hidden></label>':''}</div></div>
       <p class="hint">“Mostrar” exibe a imagem para os jogadores no topo da aba Grupo.</p>
-      <div class="refs">${data.mrefs.map(r=>`<div class="ref${on===r.id?' on':''}">${blob(r.image)?`<img src="${blob(r.image)}" alt="${esc(r.name)}" loading="lazy">`:''}<input data-refk="name" data-id="${esc(r.id)}" value="${esc(r.name)}" aria-label="Nome" maxlength="80"><input data-refk="description" data-id="${esc(r.id)}" value="${esc(r.description)}" placeholder="Descrição" aria-label="Descrição" maxlength="300">
+      <div class="refs">${data.mrefs.map(r=>`<div class="ref${on===r.id?' on':''}">${blob(r.image)?`<img src="${blob(r.image)}" alt="${esc(r.name)}" loading="lazy">`:''}<input data-refk="name" data-id="${esc(r.id)}" value="${esc(r.name)}" aria-label="Nome" maxlength="80"><textarea class="grow" rows="${rowsFor(r.description,2)}" data-refk="description" data-id="${esc(r.id)}" placeholder="Descrição" aria-label="Descrição" maxlength="300">${esc(r.description)}</textarea>
         <div class="row"><button class="btn sm ${on===r.id?'':'gold'}" data-ref-show="${esc(r.id)}">${on===r.id?'Ocultar':'Mostrar'}</button>${ui.confirm===r.id?`<button class="btn sm danger" data-ref-del="${esc(r.id)}">Confirmar remoção</button>`:`<button class="btn sm" data-ref-ask="${esc(r.id)}">Remover</button>`}</div></div>`).join('')||'<p class="empty">Nenhuma referência.</p>'}</div></div>`;
   }
   if(ui.mtab==='arch'){
