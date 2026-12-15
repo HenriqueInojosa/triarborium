@@ -8,7 +8,7 @@
 .hfield>b{font:700 15px var(--body);color:var(--ink)}
 .hfield .desc{font-size:15px}
 .none{color:var(--muted)}
-.hval{color:var(--ink);overflow-wrap:anywhere}
+.hval{color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
 .hchars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 14px}
 .hchar,.hprow{display:flex;flex-direction:column;gap:4px;min-width:0}
 .hchar>span,.hprow>span{font:700 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}

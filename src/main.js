@@ -1,6 +1,6 @@
 /* Ponto de entrada: carrega o Firebase e inicia o site (ou o overlay do OBS). */
 import { claude } from './firebase.js';
-import { $, setStatus, store } from './util.js';
+import { $, grow, setStatus, store } from './util.js';
 import { S, ui } from './estado.js';
 import { SIGIL, combatAlerts, renderLive, renderSheet, startMotes } from './jogador.js';
 import { renderDesk } from './mestre.js';
@@ -11,6 +11,7 @@ import { pruneScene, render } from './app.js';
 import { renderStream } from './live.js';
 
 if(!obsMode){document.body.insertAdjacentHTML('afterbegin',`<div class="kz-backdrop" aria-hidden="true"><div class="kz-sky"></div><div class="kz-tower"></div>${SIGIL}<canvas class="kz-motes"></canvas></div>`);startMotes(document.querySelector('.kz-backdrop'))}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('textarea.grow'))grow(t)});
 render();
 (async()=>{
   if(obsMode){bootObs();return}

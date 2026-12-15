@@ -76,6 +76,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .btn.sm{padding:3px 8px;font-size:13px}
 input,textarea,select{font:inherit;color:var(--ink);background:#150e0a;border:1px solid var(--line);border-radius:5px;padding:7px 9px;min-width:0}
 textarea{width:100%;resize:vertical;line-height:1.5}
+textarea.grow{field-sizing:content;min-height:calc(1.5em + 16px);max-height:320px;resize:none;overflow-y:auto}
 .num{width:76px;text-align:center;font-variant-numeric:tabular-nums}
 .san-track{height:10px;border-radius:9px;background:#120c08;overflow:hidden}
 .san-track i{display:block;height:100%;background:linear-gradient(90deg,#6f845f,var(--san))}
