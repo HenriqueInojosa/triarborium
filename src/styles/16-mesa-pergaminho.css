@@ -228,6 +228,10 @@ body.pmode #diceTray .seat-head small{display:none}
 /* área do bilhete: todos os dados rolam e ficam no papel, inclusive os dois d20 da vantagem/desvantagem (o descartado fica
    riscado). O total aparece à direita depois que os dados param, e só quando soma algo (bônus ou mais de um dado): .simple não tem */
 body.pmode #diceTray .seat-felt{box-sizing:border-box;height:56px;min-height:0;padding:4px 8px;flex:none;justify-content:flex-start;align-items:center;align-content:center;flex-wrap:nowrap;gap:3px;padding-right:58px;border-radius:0;background:rgba(120,85,40,.1);border:1px solid rgba(80,52,25,.5);outline:1px solid rgba(80,52,25,.25);outline-offset:2px;box-shadow:inset 0 1px 5px rgba(60,35,10,.3);overflow:hidden}
+/* dados 3D (mesa3d.js): o papel vira uma mesinha; o canvas cobre a área e os dados 2D somem quando ele pinta */
+body.pmode #diceTray .seat-felt:has(.felt3d){height:112px}
+body.pmode .felt3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+body.pmode .seat-felt.on3d .die{visibility:hidden}
 body.pmode #diceTray .seat-idle{font:italic 16px var(--pg-body);color:#5a4430}
 body.pmode #diceTray .die{width:auto!important;height:40px!important;flex:0 1 38px;min-width:16px}
 body.pmode #diceTray .seat.simple .seat-felt,body.pmode #diceTray .seat:not(:has(.seat-res)) .seat-felt{justify-content:center;padding-right:8px}

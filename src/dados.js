@@ -129,6 +129,22 @@ async function clearRolls(){
   renderDice();
 }
 export const seatList=()=>[{id:'master',name:'Mestre'},...S.pub.map(p=>({id:p.id,name:p.name||'Personagem',portrait:p.portrait,sub:ownerNameOf(p)}))];
+/* no modo pergaminho os dados de cada papel são 3D (mesa3d.js): o canvas leva os dados como "lados:valor:marcas" */
+const felt3dOn=()=>document.body.classList.contains('pmode')&&!obsMode;
+function felt3d(r,fresh){
+  if(!felt3dOn())return '';const n=natOf(r);
+  const spec=(r.groups||[]).slice(0,6).flatMap(g=>{const d=dropOf(g),s=clamp(g.s,2,100);return (g.r||[]).slice(0,8).map((v,j)=>`${s}:${clamp(v,0,999)}:${j===d?'d':''}${j!==d&&s===20&&n>0&&!g.neg?'c':''}`)}).join(',');
+  return `<canvas class="felt3d" aria-hidden="true" data-d="${spec}" data-k="${esc(String(r.id||r.at||''))}"${fresh?' data-fresh="1"':''}></canvas>`;
+}
+let mesa3d=null;
+function paint3d(root){
+  const cvs=[...root.querySelectorAll('canvas.felt3d:not([data-on])')];if(!cvs.length)return;
+  (mesa3d||(mesa3d=import('./mesa3d.js'))).then(m=>{for(const cv of cvs){
+    if(!cv.isConnected||cv.dataset.on)continue;const felt=cv.parentElement,pr=parseFloat(getComputedStyle(felt).paddingRight)||0;
+    let h=0;for(const ch of cv.dataset.k||'')h=(h*31+ch.charCodeAt(0))>>>0;
+    try{if(m.paintFelt(cv,{spec:cv.dataset.d,seed:(h%100003)/100003,fresh:cv.dataset.fresh==='1',area:{w:felt.clientWidth-pr+8}})){cv.dataset.on='1';felt.classList.add('on3d')}}catch(e){}
+  }}).catch(()=>{});
+}
 function diceHTML(r,fresh){
   let i=0;const n=natOf(r);
   return (r.groups||[]).slice(0,6).map(g=>{const s=clamp(g.s,2,100),d=dropOf(g);
@@ -144,7 +160,7 @@ export function seatHTML(seat,r,mine){
   if(!r)return `<div class="seat${mine?' me':''}">${head}<div class="seat-felt"><span class="seat-idle">Nenhuma rolagem</span></div></div>`;
   /* um dado só (contando o da vantagem descartado como fora) e sem bônus: o próprio dado já é o resultado */
   const kept=(r.groups||[]).reduce((a,g)=>a+(g.r||[]).length-(dropOf(g)>=0?1:0),0),simple=kept===1&&!num(r.flat);
-  return `<div class="seat${mine?' me':''}${fresh?' fresh':''}${simple?' simple':''}${n>0?' crit':n<0?' fumble':''}">${head}<div class="seat-felt" title="${esc(r.label||r.expr)}">${diceHTML(r,fresh)}</div>
+  return `<div class="seat${mine?' me':''}${fresh?' fresh':''}${simple?' simple':''}${n>0?' crit':n<0?' fumble':''}">${head}<div class="seat-felt" title="${esc(r.label||r.expr)}">${diceHTML(r,fresh)}${felt3d(r,fresh)}</div>
     <div class="seat-res"><span class="seat-lbl" title="${esc(r.label)}">${r.secret?'🔒 ':''}${esc(r.label||r.expr)}</span><b class="seat-total">${num(r.total)}</b></div>
     <div class="seat-expr">${esc(r.expr)}${r.sanDmg!=null?` · <em class="san-dmg">−${num(r.sanDmg)} sanidade</em>`:''}${n>0?' · <em>Crítico!</em>':n<0?' · <em>Falha crítica</em>':''}</div></div>`;
 }
@@ -162,6 +178,7 @@ function rollerHTML(){
     <form class="roller-row" id="dForm"><input id="dExpr" value="${esc(diceUI.expr)}" placeholder="Fórmula livre: 2d6+1d4+3, 1d20+FOR…" maxlength="60" aria-label="Fórmula livre"><button class="btn gold">Rolar</button></form></div>`;
 }
 export function animateDice(root){
+  paint3d(root);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   root.querySelectorAll('.die.fresh').forEach(d=>{const s=num(d.dataset.s)||6,v=d.dataset.v,b=d.querySelector('b'),end=performance.now()+620+num(d.style.getPropertyValue('--i'))*70;
     const t=setInterval(()=>{if(!d.isConnected||performance.now()>=end){clearInterval(t);b.textContent=v;return}b.textContent=1+Math.floor(Math.random()*s)},55)});
