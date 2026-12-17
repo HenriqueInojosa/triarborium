@@ -88,15 +88,19 @@ export function createDie(canvas){
   const rng=seed=>{let a=(seed*4294967295)>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
   /* simula o arremesso: entra pela lateral do painel, bate nas paredes, quica na mesa e rola até perder a força.
      Grava 60 quadros por segundo; no fim o dado é levado com suavidade até o centro, já na face sorteada. */
+  /* tempos (s): rola até parar deitado numa face, pausa, e só então vira de pé no resultado */
+  const ROLL=1.85,SNAP=0,HOLD=.18,TURN=.62,TOTAL=ROLL+SNAP+HOLD+TURN;
+  let qEnd=new Q(),qFace=new Q();
   function simulate(seed){
-    const rnd=rng(seed),[L,Rt,B,T]=bx,side=rnd()<.5?-1:1,DUR=2.4,dt=1/240;
+    const rnd=rng(seed),[L,Rt,B,T]=bx,side=rnd()<.5?-1:1,dt=1/240,c=new V3(ax,ay,0);
     const p=new V3(side<0?L-R*1.6:Rt+R*1.6,(B+T)/2+(rnd()-.5)*(T-B)*.6,2.4);
     const v=new V3(-side*(11+rnd()*4),(rnd()-.5)*9,.5);
     const w=new V3((rnd()-.5)*7,(rnd()-.5)*7,(rnd()-.5)*4).add(new V3(0,0,1).cross(v).multiplyScalar(.45));
     const q=new Q().setFromEuler(new THREE.Euler(rnd()*6,rnd()*6,rnd()*6));
     let inside=false;const out=[];
     const kick=f=>w.add(new V3((rnd()-.5)*f,(rnd()-.5)*f,(rnd()-.5)*f*.6));
-    for(let i=0,n=Math.round(DUR/dt);i<=n;i++){
+    for(let i=0,n=Math.round(ROLL/dt);i<=n;i++){
+      const tt=i*dt;
       v.z-=34*dt;p.addScaledVector(v,dt);
       if(p.z<0){p.z=0;if(v.z<-1.2){v.z=-v.z*.42;v.x*=.86;v.y*=.86;kick(3)}else v.z=0}
       if(!inside&&p.x>L&&p.x<Rt)inside=true;
@@ -106,31 +110,49 @@ export function createDie(canvas){
         if(p.y<B){p.y=B;v.y=Math.abs(v.y)*.72;kick(5)}
         if(p.y>T){p.y=T;v.y=-Math.abs(v.y)*.72;kick(5)}
       }
-      if(p.z===0){const f=Math.exp(-1.6*dt);v.x*=f;v.y*=f;
-        /* no chão o giro puxa para o rolamento (eixo perpendicular ao movimento) */
-        const roll=new V3(-v.y,v.x,0).multiplyScalar(.55/R);w.lerp(roll,1-Math.exp(-6*dt))}
+      if(p.z===0){
+        /* atrito que aumenta com o tempo e, na segunda metade, uma mola leve que leva o dado rolando até o centro */
+        const f=Math.exp(-1.6*dt);v.x*=f;v.y*=f;
+        /* mola amortecida (sem passar do ponto): freia o dado e o leva rolando até o centro, parando de mansinho */
+        const pull=Math.min(1,Math.max(0,(tt-.6)/.3));
+        if(pull>0){const k=40*pull,d=2*Math.sqrt(k);v.x+=(k*(c.x-p.x)-d*v.x)*dt;v.y+=(k*(c.y-p.y)-d*v.y)*dt}
+        /* no chão o giro segue o rolamento (eixo perpendicular ao movimento): parou de andar, parou de girar */
+        const roll=new V3(-v.y,v.x,0).multiplyScalar(.55/R);w.lerp(roll,1-Math.exp(-8*dt))}
       else w.multiplyScalar(Math.exp(-.8*dt));
       const ang=w.length()*dt;if(ang>0)q.premultiply(new Q().setFromAxisAngle(w.clone().normalize(),ang));
       if(i%4===0)out.push({p:p.clone(),q:q.clone()});
     }
+    /* face que ficou mais virada para a tela: o dado assenta nela, como um dado de verdade */
+    qEnd=q.clone();let best=-2,nb=null;
+    for(const f of faces){const nw=f.nrm.clone().applyQuaternion(qEnd);if(nw.z>best){best=nw.z;nb=nw}}
+    qFace=new Q().setFromUnitVectors(nb,new V3(0,0,1)).multiply(qEnd);
     return out;
   }
+  const inOut=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
   return {
     set(n,seed=Math.random()){rest=restFor(n);track=simulate(seed)},
     anchor(px,py){ax=(px-W/2)/PX;ay=(H/2-py)/PX;redraw()},
     /* paredes do painel, em pixels da tela (esquerda, cima, direita, baixo) */
     bounds(l,t,r2,b){bx=[(l-W/2)/PX+R,(r2-W/2)/PX-R,(H/2-b)/PX+R,(H/2-t)/PX-R]},
-    /* p: 0 → 1 ao longo do arremesso; depois disso o dado fica parado. glow: brilho do resultado */
+    /* p: 0 → 1 ao longo de toda a jogada; depois disso o dado fica parado. glow: brilho do resultado */
     draw(p,glow=0){
       redraw=()=>this.draw(p,glow);
       if(!track.length)return;
-      const k=Math.min(1,Math.max(0,p)),f=k*(track.length-1),i=Math.floor(f),u=f-i,A=track[i],Bq=track[Math.min(i+1,track.length-1)];
-      const pos=A.p.clone().lerp(Bq.p,u),q=A.q.clone().slerp(Bq.q,u);
-      /* assentar: nos últimos 35% leva o dado ao centro e à face do resultado */
-      const s=smooth(Math.min(1,Math.max(0,(k-.62)/.38)));
-      pos.lerp(new V3(ax,ay,0),s);q.slerp(rest,s);
-      const w=s>0&&s<1?Math.sin(s*Math.PI*3)*.07*(1-s):0;
-      if(w)q.premultiply(new Q().setFromAxisAngle(new V3(1,.4,0).normalize(),w));
+      const t=Math.min(1,Math.max(0,p))*TOTAL,ctr=new V3(ax,ay,0);
+      let pos,q,lift=0;
+      if(t<ROLL){
+        const f=t/ROLL*(track.length-1),i=Math.floor(f),u=f-i,A=track[i],Bq=track[Math.min(i+1,track.length-1)];
+        pos=A.p.clone().lerp(Bq.p,u);q=A.q.clone().slerp(Bq.q,u);
+        /* no fim da rolagem ele vai deitando na face de baixo enquanto freia, sem parar e recomeçar */
+        const e=smooth(Math.max(0,(t-(ROLL-.45))/.45));
+        pos.lerp(ctr,e);q.slerp(qFace,e);
+      }else if(t<ROLL+SNAP+HOLD){
+        pos=ctr.clone();q=qFace.clone();
+      }else{
+        /* vira no lugar até ficar de pé no resultado, subindo um pouco enquanto gira */
+        const u=Math.min(1,(t-ROLL-SNAP-HOLD)/TURN);pos=ctr.clone();q=qFace.clone().slerp(rest,inOut(u));lift=Math.sin(u*Math.PI)*.55;
+      }
+      pos.z+=lift;
       die.position.set(pos.x,pos.y,pos.z*1.2);die.quaternion.copy(q);
       const h=pos.z;
       shadow.position.set(pos.x+.35+h*.45,pos.y-.45-h*.55,-1.6);

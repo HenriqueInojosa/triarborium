@@ -16,7 +16,7 @@ export function d20Of(r){
 }
 
 const VERDICT={crit:['Sucesso','Crítico'],ok:['Sucesso',''],fail:['Falha',''],fumble:['Falha','Crítica']};
-const SPIN=2400,TELL=SPIN+300,STAY=TELL+4000;
+const SPIN=2650,TELL=SPIN+250,STAY=TELL+4000;
 
 let queue=[],busy=false,diePromise=null;
 const loadDie=()=>diePromise||(diePromise=Promise.all([import('./dado3d.js'),document.fonts?document.fonts.load("40px 'IM Fell English'").catch(()=>{}):0]).then(([m])=>m));
