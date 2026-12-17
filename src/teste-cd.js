@@ -47,14 +47,17 @@ export async function buildCheck(r){
   </div></div><canvas class="tcd-die"></canvas>`;
   document.body.appendChild(el);
   const m=await loadDie(),die=m.createDie(el.querySelector('.tcd-die'));
-  /* o dado para no centro do palco do painel (que sobe animado: mede a posição final) */
-  const st=el.querySelector('.tcd-stage'),place=()=>{const b=st.getBoundingClientRect(),f=el.querySelector('.tcd-frame'),tr=getComputedStyle(f).transform;const dy=tr&&tr!=='none'?new DOMMatrix(tr).m42:0;const pn=el.querySelector('.tcd-panel').getBoundingClientRect(),rl=el.querySelector('.tcd-rule').getBoundingClientRect();die.bounds(pn.left+10,rl.bottom-dy+4,pn.right-10,pn.bottom-dy-10);die.anchor(b.left+b.width/2,b.top+b.height/2-dy)};
+  /* posições pelo layout (offsetLeft/Top), que não mudam enquanto o painel sobe animado: o dado sempre mira o mesmo ponto */
+  const at=n=>{let x=0,y=0;for(let e=n;e&&e!==el;e=e.offsetParent){x+=e.offsetLeft+(e.offsetParent&&e.offsetParent!==el?e.offsetParent.clientLeft:0);y+=e.offsetTop+(e.offsetParent&&e.offsetParent!==el?e.offsetParent.clientTop:0)}return{x,y,w:n.offsetWidth,h:n.offsetHeight}};
+  const place=()=>{const st=at(el.querySelector('.tcd-stage')),pn=at(el.querySelector('.tcd-panel')),rl=at(el.querySelector('.tcd-rule'));
+    die.bounds(pn.x+10,rl.y+rl.h+4,pn.x+pn.w-10,pn.y+pn.h-10);die.anchor(st.x+st.w/2,st.y+st.h/2)};
   place();addEventListener('resize',place);
   die.set(nat,(num(r.at)%997)/997||Math.random());
   const frame=t=>{
     const p=Math.min(1,t/SPIN);
     el.classList.toggle('landed',t>=SPIN);el.classList.toggle('told',t>=TELL);
-    const g=t<SPIN?0:Math.max(0,1-(t-SPIN)/900)*(kind==='crit'?1:kind==='ok'?.5:0);
+    /* brilho do resultado: acende em 0,2 s e apaga devagar (sem estalo) */
+    const g=t<SPIN?0:Math.min(1,(t-SPIN)/200)*Math.max(0,1-(t-SPIN)/1100)*(kind==='crit'?1:kind==='ok'?.5:0);
     die.draw(p,g);
   };
   return {el,frame,die,place};

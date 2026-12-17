@@ -31,7 +31,7 @@ const FRAG=`uniform sampler2D map;uniform vec3 L;uniform float glow;uniform vec3
 void main(){vec3 n=normalize(vN);float l=clamp(dot(n,normalize(L)),0.,1.);
   vec3 c=texture2D(map,vUv).rgb;c*=.62+.45*l;
   /* hachura presa à face (não à tela), com borda suave: não tremula quando o dado se mexe */
-  vec2 p=vUv*vec2(5.,4.)*14.;float d1=abs(fract(p.x+p.y)-.5),d2=abs(fract(p.x-p.y)-.5);
+  vec2 p=vUv*vec2(5.,4.)*9.;float d1=abs(fract(p.x+p.y)-.5),d2=abs(fract(p.x-p.y)-.5);
   float aa1=fwidth(p.x+p.y)*.75,aa2=fwidth(p.x-p.y)*.75;
   float h1=1.-smoothstep(.16-aa1,.16+aa1,d1),h2=1.-smoothstep(.16-aa2,.16+aa2,d2);
   float sh=1.-l;float hatch=h1*smoothstep(.35,.6,sh)+h2*smoothstep(.55,.8,sh);
@@ -92,24 +92,24 @@ export function createDie(canvas){
     const rnd=rng(seed),[L,Rt,B,T]=bx,side=rnd()<.5?-1:1,DUR=2.4,dt=1/240;
     const p=new V3(side<0?L-R*1.6:Rt+R*1.6,(B+T)/2+(rnd()-.5)*(T-B)*.6,2.4);
     const v=new V3(-side*(11+rnd()*4),(rnd()-.5)*9,.5);
-    const w=new V3((rnd()-.5)*14,(rnd()-.5)*14,(rnd()-.5)*8).add(new V3(0,0,1).cross(v).multiplyScalar(.9));
+    const w=new V3((rnd()-.5)*7,(rnd()-.5)*7,(rnd()-.5)*4).add(new V3(0,0,1).cross(v).multiplyScalar(.45));
     const q=new Q().setFromEuler(new THREE.Euler(rnd()*6,rnd()*6,rnd()*6));
     let inside=false;const out=[];
     const kick=f=>w.add(new V3((rnd()-.5)*f,(rnd()-.5)*f,(rnd()-.5)*f*.6));
     for(let i=0,n=Math.round(DUR/dt);i<=n;i++){
       v.z-=34*dt;p.addScaledVector(v,dt);
-      if(p.z<0){p.z=0;if(v.z<-1.2){v.z=-v.z*.42;v.x*=.86;v.y*=.86;kick(5)}else v.z=0}
+      if(p.z<0){p.z=0;if(v.z<-1.2){v.z=-v.z*.42;v.x*=.86;v.y*=.86;kick(3)}else v.z=0}
       if(!inside&&p.x>L&&p.x<Rt)inside=true;
       if(inside){
-        if(p.x<L){p.x=L;v.x=Math.abs(v.x)*.72;v.y+=(rnd()-.5)*3;kick(9)}
-        if(p.x>Rt){p.x=Rt;v.x=-Math.abs(v.x)*.72;v.y+=(rnd()-.5)*3;kick(9)}
-        if(p.y<B){p.y=B;v.y=Math.abs(v.y)*.72;kick(9)}
-        if(p.y>T){p.y=T;v.y=-Math.abs(v.y)*.72;kick(9)}
+        if(p.x<L){p.x=L;v.x=Math.abs(v.x)*.72;v.y+=(rnd()-.5)*3;kick(5)}
+        if(p.x>Rt){p.x=Rt;v.x=-Math.abs(v.x)*.72;v.y+=(rnd()-.5)*3;kick(5)}
+        if(p.y<B){p.y=B;v.y=Math.abs(v.y)*.72;kick(5)}
+        if(p.y>T){p.y=T;v.y=-Math.abs(v.y)*.72;kick(5)}
       }
       if(p.z===0){const f=Math.exp(-1.6*dt);v.x*=f;v.y*=f;
         /* no chão o giro puxa para o rolamento (eixo perpendicular ao movimento) */
-        const roll=new V3(-v.y,v.x,0).multiplyScalar(1/R);w.lerp(roll,1-Math.exp(-6*dt))}
-      else w.multiplyScalar(Math.exp(-.4*dt));
+        const roll=new V3(-v.y,v.x,0).multiplyScalar(.55/R);w.lerp(roll,1-Math.exp(-6*dt))}
+      else w.multiplyScalar(Math.exp(-.8*dt));
       const ang=w.length()*dt;if(ang>0)q.premultiply(new Q().setFromAxisAngle(w.clone().normalize(),ang));
       if(i%4===0)out.push({p:p.clone(),q:q.clone()});
     }
