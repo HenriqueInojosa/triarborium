@@ -1,6 +1,7 @@
 /* d20 em 3D no estilo dos dados do v2 (pergaminho, contorno de tinta, números em vermelho-sangue
    e hachura nas faces na sombra). Gira de verdade e para com o resultado virado para a tela. */
 import * as THREE from 'three';
+import { rotationGroup, topFace, pickSym } from './simetria.js';
 
 const INK='#2b1d10',RED='#8a1f14';
 /* números das 20 faces, na ordem dos triângulos do IcosahedronGeometry */
@@ -59,7 +60,7 @@ export function createDie(canvas){
     const ctr=a.clone().add(b).add(c).divideScalar(3),nrm=ctr.clone().normalize(),up=a.clone().sub(ctr).normalize();
     /* corrige a orientação se o triângulo veio espelhado */
     const cross=b.clone().sub(a).cross(c.clone().sub(a));if(cross.dot(nrm)<0){[uv[(f*3+1)*2],uv[(f*3+2)*2]]=[uv[(f*3+2)*2],uv[(f*3+1)*2]]}
-    faces.push({n:NUMS[f],nrm,up});
+    faces.push({n:NUMS[f],nrm,up,vs:[a,b,c]});
   }
   geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
   const mat=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,uniforms:{map:{value:t},L:{value:new THREE.Vector3(-.5,.8,.9)},glow:{value:0},glowC:{value:new THREE.Color('#ffcf7a')}}});
@@ -89,8 +90,8 @@ export function createDie(canvas){
   /* simula o arremesso: entra pela lateral do painel, bate nas paredes, quica na mesa e rola até perder a força.
      Grava 60 quadros por segundo; no fim o dado é levado com suavidade até o centro, já na face sorteada. */
   /* tempos (s): rola até parar deitado numa face, pausa, e só então vira de pé no resultado */
-  const ROLL=1.85,SNAP=0,HOLD=.18,TURN=.62,TOTAL=ROLL+SNAP+HOLD+TURN;
-  let qEnd=new Q(),qFace=new Q();
+  const ROLL=1.85,SNAP=0,HOLD=.18,TURN=.45,TOTAL=ROLL+SNAP+HOLD+TURN;
+  let qEnd=new Q(),qFace=new Q(),S=new Q(),group=null;
   function simulate(seed){
     const rnd=rng(seed),[L,Rt,B,T]=bx,side=rnd()<.5?-1:1,dt=1/240,c=new V3(ax,ay,0);
     const p=new V3(side<0?L-R*1.6:Rt+R*1.6,(B+T)/2+(rnd()-.5)*(T-B)*.6,2.4);
@@ -130,7 +131,12 @@ export function createDie(canvas){
   }
   const inOut=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
   return {
-    set(n,seed=Math.random()){rest=restFor(n);track=simulate(seed)},
+    set(n,seed=Math.random()){
+      rest=restFor(n);track=simulate(seed);
+      /* a física decide a face em que ele para; a simetria faz essa face ser a do número sorteado */
+      group=group||rotationGroup(faces);const fr=faces.find(f=>f.n===n)||faces[0];
+      S=pickSym(group,fr.nrm,faces[topFace(faces,qFace)].nrm,qFace,rest);
+    },
     anchor(px,py){ax=(px-W/2)/PX;ay=(H/2-py)/PX;redraw()},
     /* paredes do painel, em pixels da tela (esquerda, cima, direita, baixo) */
     bounds(l,t,r2,b){bx=[(l-W/2)/PX+R,(r2-W/2)/PX-R,(H/2-b)/PX+R,(H/2-t)/PX-R]},
@@ -145,12 +151,12 @@ export function createDie(canvas){
         pos=A.p.clone().lerp(Bq.p,u);q=A.q.clone().slerp(Bq.q,u);
         /* no fim da rolagem ele vai deitando na face de baixo enquanto freia, sem parar e recomeçar */
         const e=smooth(Math.max(0,(t-(ROLL-.45))/.45));
-        pos.lerp(ctr,e);q.slerp(qFace,e);
+        pos.lerp(ctr,e);q.slerp(qFace,e).multiply(S);
       }else if(t<ROLL+SNAP+HOLD){
-        pos=ctr.clone();q=qFace.clone();
+        pos=ctr.clone();q=qFace.clone().multiply(S);
       }else{
-        /* vira no lugar até ficar de pé no resultado, subindo um pouco enquanto gira */
-        const u=Math.min(1,(t-ROLL-SNAP-HOLD)/TURN);pos=ctr.clone();q=qFace.clone().slerp(rest,inOut(u));lift=Math.sin(u*Math.PI)*.55;
+        /* já caiu no resultado: só endireita o número, girando um pouco no lugar */
+        const u=Math.min(1,(t-ROLL-SNAP-HOLD)/TURN);pos=ctr.clone();q=qFace.clone().multiply(S).slerp(rest,inOut(u));lift=Math.sin(u*Math.PI)*.12;
       }
       pos.z+=lift;
       die.position.set(pos.x,pos.y,pos.z*1.2);die.quaternion.copy(q);

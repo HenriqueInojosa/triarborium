@@ -4,10 +4,11 @@
    A jogada segue o painel grande: cai, quica nas bordas, rola até parar deitado numa face
    e então vira de pé mostrando o resultado. */
 import * as THREE from 'three';
+import { rotationGroup, topFace, pickSym } from './simetria.js';
 
 const V3=THREE.Vector3,Q=THREE.Quaternion,RED='#8a1f14',INK='#2b1d10';
 const PX=29;                                  /* pixels por unidade: um d20 fica com ~62 px */
-const ROLL=1.05,HOLD=.1,TURN=.45,TOTAL=ROLL+HOLD+TURN,STAG=.07;
+const ROLL=1.05,HOLD=.1,TURN=.35,TOTAL=ROLL+HOLD+TURN,STAG=.07;
 const D20=[20,8,14,2,12,4,18,10,16,6,1,13,7,19,9,17,3,15,5,11];
 
 const VERT=`varying vec2 vUv;varying vec3 vN;
@@ -129,8 +130,8 @@ function simulate(seed,[L,Rt,B,T],c,R,k){
     const a=w.length()*dt;if(a>0)q.premultiply(new Q().setFromAxisAngle(w.clone().normalize(),a));
     if(i%4===0)track.push({p:p.clone(),q:q.clone()});
   }
-  let best=-2,nb=null;for(const f of k.faces){const nw=f.nrm.clone().applyQuaternion(q);if(nw.z>best){best=nw.z;nb=nw}}
-  return {track,qFace:new Q().setFromUnitVectors(nb,new V3(0,0,1)).multiply(q)};
+  const fl=k.faces[topFace(k.faces,q)],nb=fl.nrm.clone().applyQuaternion(q);
+  return {track,qFace:new Q().setFromUnitVectors(nb,new V3(0,0,1)).multiply(q),landed:fl};
 }
 const smooth=x=>x*x*(3-2*x),inOut=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 
@@ -180,7 +181,10 @@ function sceneFor(cv,spec,seed,area){
     const r=Math.floor(i/perRow),inRow=Math.min(perRow,n-r*perRow),col=i%perRow;
     const slot=new V3(cx+(col-(inRow-1)/2)*g2,(rowsN-1)/2*g2*.92-r*g2*.92,0);
     const sim=simulate((seed*7.31+i*.137)%1,bounds,slot,rr,k);
-    return {d,k,grp,mat,sh,slot,sc,rest:restFor(k,d.label),...sim,delay:i*STAG};
+    /* cai direto no número sorteado: a simetria do sólido leva a face em que a física parou até a face do resultado */
+    const rest=restFor(k,d.label),fr=k.faces.find(f=>f.label===d.label)||k.faces[0];
+    k.group=k.group||rotationGroup(k.faces);
+    return {d,k,grp,mat,sh,slot,sc,rest,...sim,S:pickSym(k.group,fr.nrm,sim.landed.nrm,sim.qFace,rest),delay:i*STAG};
   });
   return {scene,items,w,h,total:TOTAL+(n-1)*STAG};
 }
@@ -189,9 +193,9 @@ function pose(it,t){
   if(t<=0){it.grp.visible=it.sh.visible=false;return}
   it.grp.visible=it.sh.visible=true;
   if(t<ROLL){const tr=it.track,f=t/ROLL*(tr.length-1),i=Math.floor(f),u=f-i,A=tr[i],B=tr[Math.min(i+1,tr.length-1)];
-    pos=A.p.clone().lerp(B.p,u);q=A.q.clone().slerp(B.q,u);const e=smooth(Math.max(0,(t-(ROLL-.3))/.3));pos.lerp(it.slot,e);q.slerp(it.qFace,e)}
-  else if(t<ROLL+HOLD){pos=it.slot.clone();q=it.qFace.clone()}
-  else{const u=Math.min(1,(t-ROLL-HOLD)/TURN);pos=it.slot.clone();q=it.qFace.clone().slerp(it.rest,inOut(u));lift=Math.sin(u*Math.PI)*.45*it.sc}
+    pos=A.p.clone().lerp(B.p,u);q=A.q.clone().slerp(B.q,u);const e=smooth(Math.max(0,(t-(ROLL-.3))/.3));pos.lerp(it.slot,e);q.slerp(it.qFace,e).multiply(it.S)}
+  else if(t<ROLL+HOLD){pos=it.slot.clone();q=it.qFace.clone().multiply(it.S)}
+  else{const u=Math.min(1,(t-ROLL-HOLD)/TURN);pos=it.slot.clone();q=it.qFace.clone().multiply(it.S).slerp(it.rest,inOut(u));lift=Math.sin(u*Math.PI)*.1*it.sc}
   pos.z+=lift;it.grp.position.set(pos.x,pos.y,pos.z*1.1);it.grp.quaternion.copy(q);
   it.sh.position.set(pos.x+(.3+pos.z*.4)*it.sc,pos.y-(.38+pos.z*.5)*it.sc,-1.4);it.sh.scale.setScalar((.65+pos.z*.3)*it.sc);it.sh.material.opacity=Math.max(.15,.9-pos.z*.45);
   const done=t>=ROLL+HOLD+TURN;it.mat.uniforms.glow.value=done&&it.d.glow?Math.min(1,(t-ROLL-HOLD-TURN)/.2):0;
