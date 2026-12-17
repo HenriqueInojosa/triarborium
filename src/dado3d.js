@@ -36,7 +36,7 @@ void main(){vec3 n=normalize(vN);float l=clamp(dot(n,normalize(L)),0.,1.);
 
 export function createDie(canvas){
   /* a tela inteira é o palco: o dado vem de fora da tela e para no ponto marcado por anchor() */
-  const PX=58,dpr=Math.min(devicePixelRatio||1,1.5);let W=innerWidth,H=innerHeight,ax=0,ay=0;
+  const PX=46,dpr=Math.min(devicePixelRatio||1,1.5);let W=innerWidth,H=innerHeight,ax=0,ay=0;
   const r=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});
   r.setPixelRatio(dpr);r.setSize(W,H,false);
   const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,W/H,.1,50);let redraw=()=>{};
@@ -78,42 +78,58 @@ export function createDie(canvas){
   const shT=new THREE.CanvasTexture(sc),shM=new THREE.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false});
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(3.2,3.2),shM);shadow.position.z=-1.6;scene.add(shadow);
 
-  let rest=restFor(20),axis=new THREE.Vector3(.3,1,.2).normalize(),turns=3,from=new THREE.Vector2(-3.4,-1.4),wob=new THREE.Vector3(1,0,0);
-  const outCubic=x=>1-Math.pow(1-x,3),outQuart=x=>1-Math.pow(1-x,4);
-  /* altura do dado: cai, quica três vezes cada vez mais baixo e depois só rola */
-  const ARCS=[[0,.2,1.5,'fall'],[.2,.44,.6],[.44,.6,.22],[.6,.7,.06]];
-  function height(p){
-    for(const [a,b,hh,k] of ARCS){if(p<a||p>=b)continue;const u=(p-a)/(b-a);return k==='fall'?hh*(1-u*u):4*hh*u*(1-u)}
-    return 0;
+  let rest=restFor(20),track=[],bx=[-3,3,-2,2];
+  const R=1.05,V3=THREE.Vector3,Q=THREE.Quaternion,smooth=x=>x*x*(3-2*x);
+  const rng=seed=>{let a=(seed*4294967295)>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+  /* simula o arremesso: entra pela lateral do painel, bate nas paredes, quica na mesa e rola até perder a força.
+     Grava 60 quadros por segundo; no fim o dado é levado com suavidade até o centro, já na face sorteada. */
+  function simulate(seed){
+    const rnd=rng(seed),[L,Rt,B,T]=bx,side=rnd()<.5?-1:1,DUR=2.4,dt=1/240;
+    const p=new V3(side<0?L-R*1.6:Rt+R*1.6,(B+T)/2+(rnd()-.5)*(T-B)*.6,2.4);
+    const v=new V3(-side*(11+rnd()*4),(rnd()-.5)*9,.5);
+    const w=new V3((rnd()-.5)*14,(rnd()-.5)*14,(rnd()-.5)*8).add(new V3(0,0,1).cross(v).multiplyScalar(.9));
+    const q=new Q().setFromEuler(new THREE.Euler(rnd()*6,rnd()*6,rnd()*6));
+    let inside=false;const out=[];
+    const kick=f=>w.add(new V3((rnd()-.5)*f,(rnd()-.5)*f,(rnd()-.5)*f*.6));
+    for(let i=0,n=Math.round(DUR/dt);i<=n;i++){
+      v.z-=34*dt;p.addScaledVector(v,dt);
+      if(p.z<0){p.z=0;if(v.z<-1.2){v.z=-v.z*.42;v.x*=.86;v.y*=.86;kick(5)}else v.z=0}
+      if(!inside&&p.x>L&&p.x<Rt)inside=true;
+      if(inside){
+        if(p.x<L){p.x=L;v.x=Math.abs(v.x)*.72;v.y+=(rnd()-.5)*3;kick(9)}
+        if(p.x>Rt){p.x=Rt;v.x=-Math.abs(v.x)*.72;v.y+=(rnd()-.5)*3;kick(9)}
+        if(p.y<B){p.y=B;v.y=Math.abs(v.y)*.72;kick(9)}
+        if(p.y>T){p.y=T;v.y=-Math.abs(v.y)*.72;kick(9)}
+      }
+      if(p.z===0){const f=Math.exp(-1.6*dt);v.x*=f;v.y*=f;
+        /* no chão o giro puxa para o rolamento (eixo perpendicular ao movimento) */
+        const roll=new V3(-v.y,v.x,0).multiplyScalar(1/R);w.lerp(roll,1-Math.exp(-6*dt))}
+      else w.multiplyScalar(Math.exp(-.4*dt));
+      const ang=w.length()*dt;if(ang>0)q.premultiply(new Q().setFromAxisAngle(w.clone().normalize(),ang));
+      if(i%4===0)out.push({p:p.clone(),q:q.clone()});
+    }
+    return out;
   }
   return {
-    set(n,seed=Math.random()){
-      rest=restFor(n);
-      const side=seed<.5?-1:1;
-      from=new THREE.Vector2(side*(W/2/PX+2+seed),-(1.5+seed*1.5));
-      /* rola na direção em que foi jogado (eixo perpendicular ao movimento), com um pouco de desvio */
-      const dir=new THREE.Vector3(-from.x,-from.y,0).normalize();
-      axis=new THREE.Vector3(0,0,1).cross(dir).multiplyScalar(-1).add(new THREE.Vector3(Math.sin(seed*11)*.35,Math.cos(seed*5)*.35,Math.sin(seed*7)*.3)).normalize();
-      wob=new THREE.Vector3(0,0,1).cross(dir).normalize();
-      turns=2.6+seed*1.2;
-    },
+    set(n,seed=Math.random()){rest=restFor(n);track=simulate(seed)},
     anchor(px,py){ax=(px-W/2)/PX;ay=(H/2-py)/PX;redraw()},
+    /* paredes do painel, em pixels da tela (esquerda, cima, direita, baixo) */
+    bounds(l,t,r2,b){bx=[(l-W/2)/PX+R,(r2-W/2)/PX-R,(H/2-b)/PX+R,(H/2-t)/PX-R]},
     /* p: 0 → 1 ao longo do arremesso; depois disso o dado fica parado. glow: brilho do resultado */
     draw(p,glow=0){
       redraw=()=>this.draw(p,glow);
-      const k=Math.min(1,Math.max(0,p)),h=height(k);
-      /* desliza do canto até o centro perdendo velocidade; o giro acompanha a distância percorrida */
-      const m=outCubic(k);
-      die.position.set(ax+from.x*(1-m),ay+from.y*(1-m),h*1.4);
-      const spin=(1-outQuart(k))*turns*Math.PI*2;
-      const q=new THREE.Quaternion().setFromAxisAngle(axis,spin);
-      /* balança um pouco antes de assentar na face final */
-      const w=k>.7?Math.sin((k-.7)/.3*Math.PI*2.5)*.09*Math.pow(1-(k-.7)/.3,2):0;
-      const qw=new THREE.Quaternion().setFromAxisAngle(wob,w);
-      die.quaternion.copy(qw.multiply(q.multiply(rest)));
-      const sIn=Math.min(1,k/.08);die.scale.setScalar(.85+.15*sIn);
-      shadow.position.set(die.position.x+.4+h*.5,die.position.y-.5-h*.6,-1.6);
-      shadow.scale.setScalar(.75+h*.35);shM.opacity=Math.max(.15,.95-h*.45)*sIn;
+      if(!track.length)return;
+      const k=Math.min(1,Math.max(0,p)),f=k*(track.length-1),i=Math.floor(f),u=f-i,A=track[i],Bq=track[Math.min(i+1,track.length-1)];
+      const pos=A.p.clone().lerp(Bq.p,u),q=A.q.clone().slerp(Bq.q,u);
+      /* assentar: nos últimos 35% leva o dado ao centro e à face do resultado */
+      const s=smooth(Math.min(1,Math.max(0,(k-.62)/.38)));
+      pos.lerp(new V3(ax,ay,0),s);q.slerp(rest,s);
+      const w=s>0&&s<1?Math.sin(s*Math.PI*3)*.07*(1-s):0;
+      if(w)q.premultiply(new Q().setFromAxisAngle(new V3(1,.4,0).normalize(),w));
+      die.position.set(pos.x,pos.y,pos.z*1.2);die.quaternion.copy(q);
+      const h=pos.z;
+      shadow.position.set(pos.x+.35+h*.45,pos.y-.45-h*.55,-1.6);
+      shadow.scale.setScalar(.7+h*.3);shM.opacity=Math.max(.15,.95-h*.4);
       mat.uniforms.glow.value=glow;r.render(scene,cam);
     },
     dispose(){removeEventListener('resize',fit);shT.dispose();shM.dispose();geo.dispose();mat.dispose();t.dispose();r.dispose()},

@@ -16,7 +16,7 @@ export function d20Of(r){
 }
 
 const VERDICT={crit:['Sucesso','Crítico'],ok:['Sucesso',''],fail:['Falha',''],fumble:['Falha','Crítica']};
-const SPIN=2100,TELL=SPIN+300,STAY=TELL+4000;
+const SPIN=2400,TELL=SPIN+300,STAY=TELL+4000;
 
 let queue=[],busy=false,diePromise=null;
 const loadDie=()=>diePromise||(diePromise=Promise.all([import('./dado3d.js'),document.fonts?document.fonts.load("40px 'IM Fell English'").catch(()=>{}):0]).then(([m])=>m));
@@ -48,7 +48,7 @@ export async function buildCheck(r){
   document.body.appendChild(el);
   const m=await loadDie(),die=m.createDie(el.querySelector('.tcd-die'));
   /* o dado para no centro do palco do painel (que sobe animado: mede a posição final) */
-  const st=el.querySelector('.tcd-stage'),place=()=>{const b=st.getBoundingClientRect(),f=el.querySelector('.tcd-frame'),tr=getComputedStyle(f).transform;const dy=tr&&tr!=='none'?new DOMMatrix(tr).m42:0;die.anchor(b.left+b.width/2,b.top+b.height/2-dy)};
+  const st=el.querySelector('.tcd-stage'),place=()=>{const b=st.getBoundingClientRect(),f=el.querySelector('.tcd-frame'),tr=getComputedStyle(f).transform;const dy=tr&&tr!=='none'?new DOMMatrix(tr).m42:0;const pn=el.querySelector('.tcd-panel').getBoundingClientRect(),rl=el.querySelector('.tcd-rule').getBoundingClientRect();die.bounds(pn.left+10,rl.bottom-dy+4,pn.right-10,pn.bottom-dy-10);die.anchor(b.left+b.width/2,b.top+b.height/2-dy)};
   place();addEventListener('resize',place);
   die.set(nat,(num(r.at)%997)/997||Math.random());
   const frame=t=>{

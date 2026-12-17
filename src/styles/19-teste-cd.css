@@ -6,7 +6,7 @@
 .tcd.out{animation:tcdFadeOut .45s ease-in both}
 
 /* moldura de couro escuro (plate-dark) com o painel em arco de pergaminho dentro */
-.tcd-frame{position:relative;width:min(360px,88vw);padding:18px;
+.tcd-frame{position:relative;width:min(420px,92vw);padding:18px;
   border:14px solid transparent;border-image:url(/assets/teste-cd/plate-dark.webp) 40 fill / 22px stretch;
   filter:drop-shadow(0 18px 30px rgba(0,0,0,.7)) drop-shadow(0 3px 4px rgba(0,0,0,.6));
   animation:tcdRise .55s cubic-bezier(.2,.9,.3,1.15) both}
@@ -21,7 +21,7 @@
 /* traço duplo de tinta, de borda a borda, como o ink-frame do v2 */
 .tcd-rule{height:14px;margin:10px -22px 0;background:url(/assets/teste-cd/ink-frame.webp) center/100% 100% no-repeat;opacity:.9}
 
-.tcd-stage{position:relative;height:190px;display:grid;place-items:center}
+.tcd-stage{position:relative;height:210px;display:grid;place-items:center}
 .tcd-die{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .tcd-glow{position:absolute;width:220px;height:220px;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(255,214,140,.75),rgba(255,214,140,0) 65%)}
 .tcd-crit.landed .tcd-glow{animation:tcdGlow 1.4s ease-out forwards}
