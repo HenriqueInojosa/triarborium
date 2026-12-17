@@ -1,80 +1,60 @@
-/* ---------- teste dramático de d20: painel em arco, dado girando e veredito ---------- */
-.tcd{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#0008 0%,#000c 70%);animation:tcdFade .35s ease-out both;cursor:pointer;--tcd-accent:#e9d9b0;--tcd-glow:#f1d48a}
+/* ---------- teste dramático de d20 no estilo do v2: couro, pergaminho, tinta e lacre ---------- */
+.tcd{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;cursor:pointer;
+  background:radial-gradient(ellipse at 50% 45%,rgba(20,12,6,.45) 0%,rgba(8,5,2,.85) 70%);animation:tcdFade .35s ease-out both;
+  --ink:#2b1d10;--ink2:#5a4430;--ox:#7d1d12;
+  font-family:'EB Garamond',Georgia,serif}
 .tcd.out{animation:tcdFadeOut .45s ease-in both}
-.tcd-crit{--tcd-accent:#ffe7a3;--tcd-glow:#ffcf5a}
-.tcd-ok{--tcd-accent:#d9f2c9;--tcd-glow:#9fe0a0}
-.tcd-fail{--tcd-accent:#e8c0b8;--tcd-glow:#c0604f}
-.tcd-fumble{--tcd-accent:#ff9c8f;--tcd-glow:#d6303a}
 
-/* moldura de couro/cobre envelhecido em volta do painel em arco */
-.tcd-frame{position:relative;width:min(360px,88vw);padding:22px 20px 20px;border-radius:6px;
-  background:
-    radial-gradient(ellipse at 20% 10%,#a8682e 0%,transparent 45%),
-    radial-gradient(ellipse at 85% 90%,#8a5222 0%,transparent 50%),
-    radial-gradient(ellipse at 70% 30%,#5a3317 0%,transparent 55%),
-    repeating-radial-gradient(circle at 30% 60%,#0000 0 2px,#00000014 2px 3px),
-    linear-gradient(160deg,#7b4820,#4a2a12 55%,#6d3f1b);
-  box-shadow:inset 0 0 0 1px #c48a4a55,inset 0 0 40px #0009,0 30px 80px #000e;
+/* moldura de couro escuro (plate-dark) com o painel em arco de pergaminho dentro */
+.tcd-frame{position:relative;width:min(360px,88vw);padding:18px;
+  border:14px solid transparent;border-image:url(/assets/teste-cd/plate-dark.webp) 40 fill / 22px stretch;
+  filter:drop-shadow(0 18px 30px rgba(0,0,0,.7)) drop-shadow(0 3px 4px rgba(0,0,0,.6));
   animation:tcdRise .55s cubic-bezier(.2,.9,.3,1.15) both}
-.tcd-curl{position:absolute;width:56px;height:56px;fill:none;stroke:#e2b273;stroke-width:2.2;stroke-linecap:round;opacity:.85;filter:drop-shadow(0 1px 1px #000a)}
-.tcd-curl.l{left:4px;top:4px}
-.tcd-curl.r{right:4px;top:4px;transform:scaleX(-1)}
-.tcd-curl.bl{left:4px;bottom:4px;transform:scaleY(-1);width:34px;height:34px;opacity:.55}
-.tcd-curl.br{right:4px;bottom:4px;transform:scale(-1,-1);width:34px;height:34px;opacity:.55}
-.tcd-panel{position:relative;padding:30px 22px 18px;text-align:center;color:#e9e2cf;
-  border-radius:50% 50% 8px 8px/26% 26% 8px 8px;
-  background:
-    radial-gradient(ellipse at 70% 45%,#4b3a5a40,transparent 45%),
-    radial-gradient(ellipse at 30% 70%,#3a2a2a55,transparent 50%),
-    repeating-radial-gradient(circle at 40% 40%,#0000 0 1px,#ffffff06 1px 2px),
-    radial-gradient(ellipse at 50% 30%,#2a2027,#140e12 75%);
-  border:2px solid #b07a3e;box-shadow:0 0 0 3px #3a200d,0 0 0 5px #c08a4b88,inset 0 0 40px #000d}
-.tcd-panel::before{content:'';position:absolute;inset:7px;border:1px solid #c79a5c44;border-radius:inherit;pointer-events:none}
+.tcd-panel{position:relative;padding:34px 22px 20px;text-align:center;color:var(--ink);
+  border-radius:50% 50% 6px 6px/24% 24% 6px 6px;
+  background:radial-gradient(ellipse at 50% 40%,rgba(255,248,225,.35),rgba(0,0,0,0) 60%),radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(90,60,25,.35) 100%),url(/assets/teste-cd/plate-parch.webp) center/cover;
+  box-shadow:inset 0 0 0 2px rgba(43,29,16,.75),inset 0 0 0 6px rgba(233,219,184,.6),inset 0 0 0 7px rgba(43,29,16,.45),inset 0 0 30px rgba(90,60,25,.45)}
 
-.tcd-head small{display:block;font:700 12px/1.15 var(--display);letter-spacing:.12em;text-transform:uppercase;color:#ddd3bb;text-shadow:0 1px 2px #000}
-.tcd-dc{display:block;font:500 46px/1.05 var(--display);color:#a99c82;margin-top:4px;text-shadow:0 2px 6px #000}
-.tcd-who{font-size:26px;margin-top:6px}
-/* faixa entrelaçada que atravessa o painel de borda a borda */
-.tcd-knot{position:relative;height:12px;margin:12px -26px 4px;border:1px solid #c08a4b;border-radius:2px;
-  background:repeating-linear-gradient(55deg,#4a2c12 0 2px,#d29a57 2px 4px,#6b4220 4px 6px),repeating-linear-gradient(-55deg,#0000 0 4px,#00000055 4px 6px);box-shadow:0 2px 6px #000a,inset 0 0 3px #000}
-.tcd-knot::before,.tcd-knot::after{content:'';position:absolute;top:-4px;width:10px;height:18px;background:linear-gradient(#d9a465,#7a4a1f);border:1px solid #3a200d;border-radius:2px}
-.tcd-knot::before{left:-6px}.tcd-knot::after{right:-6px}
-.tcd-wings{position:absolute;width:250px;height:150px;fill:none;stroke:#05030455;stroke-width:5;stroke-linecap:round;opacity:.9;filter:blur(.4px)}
+.tcd-head small{display:block;font:400 15px/1.1 'IM Fell English SC',Georgia,serif;letter-spacing:.08em;color:var(--ink2);text-shadow:0 1px 0 rgba(255,248,225,.6)}
+.tcd-dc{display:block;font:400 54px/1 'IM Fell English',Georgia,serif;color:var(--ink);margin-top:2px;text-shadow:0 1px 0 rgba(255,248,225,.6)}
+.tcd-who{font-size:30px;margin-top:6px}
+/* traço duplo de tinta, de borda a borda, como o ink-frame do v2 */
+.tcd-rule{height:14px;margin:10px -22px 0;background:url(/assets/teste-cd/ink-frame.webp) center/100% 100% no-repeat;opacity:.9}
 
-.tcd-stage{position:relative;height:170px;display:grid;place-items:center}
-.tcd-glow{position:absolute;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,var(--tcd-glow) 0%,transparent 65%);opacity:0;transform:scale(.4)}
-.tcd-die{position:relative;width:126px;height:126px;animation:tcdSpin 1.5s cubic-bezier(.15,.6,.25,1) both;filter:drop-shadow(0 10px 14px #000c)}
-.tcd-svg{width:100%;height:100%;display:block}
-.tcd-face{font:600 9px var(--display);fill:#f3efff;fill-opacity:.8;text-anchor:middle;dominant-baseline:central}
-.tcd-n{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);font:700 30px var(--display);color:#fff6dc;text-shadow:0 0 6px #000,0 0 2px #000}
-.tcd.landed .tcd-die{animation:tcdLand .45s cubic-bezier(.3,1.6,.5,1) both}
-.tcd.landed .tcd-n{color:var(--tcd-accent);text-shadow:0 0 10px var(--tcd-glow),0 0 3px #000}
-.tcd.landed .tcd-glow{animation:tcdGlow 1.2s ease-out forwards}
-.tcd-fumble.landed .tcd-die,.tcd-fail.landed .tcd-die{animation:tcdThud .5s ease-out both}
+.tcd-stage{position:relative;height:190px;display:grid;place-items:center}
+.tcd-die{position:relative;width:180px;height:180px}
+.tcd-shadow{position:absolute;bottom:14px;left:50%;width:110px;height:18px;margin-left:-55px;border-radius:50%;background:radial-gradient(ellipse,rgba(43,29,16,.45),rgba(43,29,16,0) 70%);
+  transform:scale(calc(.4 + .6 * var(--sp,0)));opacity:calc(.3 + .7 * var(--sp,0))}
+.tcd-glow{position:absolute;width:220px;height:220px;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(255,214,140,.75),rgba(255,214,140,0) 65%)}
+.tcd-crit.landed .tcd-glow{animation:tcdGlow 1.4s ease-out forwards}
+.tcd-fumble.landed .tcd-glow{background:radial-gradient(circle,rgba(125,29,18,.45),rgba(125,29,18,0) 65%);animation:tcdGlow 1.4s ease-out forwards}
+.tcd-fumble.landed .tcd-die,.tcd-fail.landed .tcd-die{animation:tcdThud .45s ease-out both}
 
-.tcd-burst{position:absolute;inset:0;pointer-events:none}
-.tcd-burst i{position:absolute;left:50%;top:50%;width:4px;height:14px;margin:-7px -2px;border-radius:2px;background:var(--tcd-glow);opacity:0;transform:rotate(var(--a)) translateY(0)}
-.tcd-crit.landed .tcd-burst i,.tcd-ok.landed .tcd-burst i{animation:tcdRay .8s var(--d) ease-out forwards}
-.tcd-fumble.landed .tcd-burst i{animation:tcdRay .8s var(--d) ease-out forwards;height:8px;background:#6d1a1f}
-
-.tcd-verdict{min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 32px/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em;color:var(--tcd-accent);text-shadow:0 2px 0 #000,0 0 14px #0009}
-.tcd-verdict span{opacity:0;transform:translateY(10px);filter:blur(4px)}
+.tcd-verdict{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 40px/.98 'IM Fell English SC',Georgia,serif;color:var(--ink);text-shadow:0 1px 0 rgba(255,248,225,.6)}
+.tcd-verdict span{opacity:0;transform:translateY(8px) scale(1.04);filter:blur(3px)}
 .tcd.told .tcd-verdict span{animation:tcdWord .5s ease-out forwards}
-.tcd.told .tcd-verdict span+span{animation-delay:.18s}
-.tcd-crit.told .tcd-verdict{text-shadow:0 2px 0 #000,0 0 18px var(--tcd-glow)}
-.tcd-sum{margin-top:6px;font:600 13px var(--display);color:#b9ad93;opacity:0}
-.tcd-sum b{color:#f2e6c8;font-size:15px}
-.tcd.told .tcd-sum{animation:tcdFade .4s .35s ease-out forwards}
+.tcd.told .tcd-verdict span+span{animation-delay:.16s}
+/* crítico em folha de ouro; falha crítica em vermelho de lacre */
+.tcd-crit .tcd-verdict span{background:url(/assets/teste-cd/leaf-gold.webp) center/220px;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.9px rgba(50,28,6,.95);text-shadow:none;filter:blur(3px) drop-shadow(0 1px 0 rgba(255,248,225,.5))}
+.tcd-crit.told .tcd-verdict span{animation-name:tcdWordGold}
+.tcd-fumble .tcd-verdict{color:var(--ox)}
+.tcd-fail .tcd-verdict{color:var(--ink2)}
+.tcd-sum{margin-top:4px;font:italic 16px 'EB Garamond',Georgia,serif;color:var(--ink2);opacity:0}
+.tcd-sum b{font:400 20px 'IM Fell English',Georgia,serif;font-style:normal;color:var(--ink)}
+.tcd.told .tcd-sum{animation:tcdFade .4s .3s ease-out forwards}
 
-.tcd-calm .tcd-frame,.tcd-calm .tcd-die{animation:none}
-.tcd-calm .tcd-verdict span,.tcd-calm .tcd-sum{animation:none!important;opacity:1;transform:none;filter:none}
+/* lacre carimbado no canto quando sai 20 ou 1 natural */
+.tcd-seal{position:absolute;right:14px;bottom:18px;width:64px;height:64px;display:grid;place-items:center;background:url(/assets/teste-cd/seal2.webp) center/contain no-repeat;
+  font:400 24px 'IM Fell English',Georgia,serif;color:rgba(40,4,0,.85);text-shadow:0 1px 0 rgba(255,160,130,.5),0 -1px 1px rgba(0,0,0,.35);opacity:0;transform:scale(2.2) rotate(-18deg)}
+.tcd.told .tcd-seal{animation:tcdStamp .38s .45s cubic-bezier(.5,0,.75,0) forwards}
+
+@media (prefers-reduced-motion: reduce){.tcd-frame,.tcd-die{animation:none!important}.tcd-verdict span,.tcd-sum,.tcd-seal{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
 
 @keyframes tcdFade{from{opacity:0}to{opacity:1}}
 @keyframes tcdFadeOut{to{opacity:0}}
 @keyframes tcdRise{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
-@keyframes tcdSpin{0%{transform:translateY(-140px) rotate(-540deg) scale(.4);opacity:0}15%{opacity:1}70%{transform:translateY(6px) rotate(-30deg) scale(1.05)}100%{transform:none}}
-@keyframes tcdLand{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
-@keyframes tcdThud{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-4deg)}40%{transform:translateX(5px) rotate(3deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
-@keyframes tcdGlow{0%{opacity:0;transform:scale(.4)}30%{opacity:.75;transform:scale(1.05)}100%{opacity:.25;transform:scale(1)}}
-@keyframes tcdRay{0%{opacity:0;transform:rotate(var(--a)) translateY(-30px)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-105px)}}
+@keyframes tcdThud{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-3deg)}45%{transform:translateX(5px) rotate(2deg)}70%{transform:translateX(-2px)}}
+@keyframes tcdGlow{0%{opacity:0;transform:scale(.5)}30%{opacity:1;transform:scale(1.05)}100%{opacity:.35;transform:scale(1)}}
 @keyframes tcdWord{to{opacity:1;transform:none;filter:none}}
+@keyframes tcdWordGold{to{opacity:1;transform:none;filter:drop-shadow(0 1px 0 rgba(255,248,225,.5)) drop-shadow(0 0 10px rgba(255,200,110,.55))}}
+@keyframes tcdStamp{0%{opacity:0;transform:scale(2.2) rotate(-18deg)}80%{opacity:1;transform:scale(.92) rotate(-8deg)}100%{opacity:1;transform:scale(1) rotate(-8deg)}}
