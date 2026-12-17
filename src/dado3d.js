@@ -10,10 +10,12 @@ function atlas(){
   const cw=128,ch=112,cv=document.createElement('canvas');cv.width=cw*5;cv.height=ch*4;
   const g=cv.getContext('2d');
   g.fillStyle='#e9dbb8';g.fillRect(0,0,cv.width,cv.height);
+  /* manchas sempre iguais (semente fixa), para o dado não mudar de cara entre um quadro e outro */
+  let sd=7;const rand=()=>(sd=(sd*16807)%2147483647)/2147483647;
   /* manchas suaves de pergaminho */
-  for(let i=0;i<260;i++){const x=Math.random()*cv.width,y=Math.random()*cv.height,r=6+Math.random()*26;
-    const gr=g.createRadialGradient(x,y,0,x,y,r);const a=Math.random()*.08;
-    gr.addColorStop(0,`rgba(${Math.random()<.5?'150,110,60':'255,248,225'},${a})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+  for(let i=0;i<260;i++){const x=rand()*cv.width,y=rand()*cv.height,r=6+rand()*26;
+    const gr=g.createRadialGradient(x,y,0,x,y,r);const a=rand()*.08;
+    gr.addColorStop(0,`rgba(${rand()<.5?'150,110,60':'255,248,225'},${a})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
   g.textAlign='center';g.textBaseline='middle';
   NUMS.forEach((n,i)=>{const cx=(i%5)*cw+cw/2,cy=Math.floor(i/5)*ch+ch*0.6;
     g.font=`${n===20?40:36}px 'IM Fell English',Georgia,serif`;g.fillStyle=RED;g.fillText(String(n),cx,cy);
@@ -28,7 +30,10 @@ void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec
 const FRAG=`uniform sampler2D map;uniform vec3 L;uniform float glow;uniform vec3 glowC;varying vec2 vUv;varying vec3 vN;varying vec3 vV;
 void main(){vec3 n=normalize(vN);float l=clamp(dot(n,normalize(L)),0.,1.);
   vec3 c=texture2D(map,vUv).rgb;c*=.62+.45*l;
-  vec2 p=gl_FragCoord.xy;float h1=step(.62,fract((p.x+p.y)/5.));float h2=step(.62,fract((p.x-p.y)/5.));
+  /* hachura presa à face (não à tela), com borda suave: não tremula quando o dado se mexe */
+  vec2 p=vUv*vec2(5.,4.)*14.;float d1=abs(fract(p.x+p.y)-.5),d2=abs(fract(p.x-p.y)-.5);
+  float aa1=fwidth(p.x+p.y)*.75,aa2=fwidth(p.x-p.y)*.75;
+  float h1=1.-smoothstep(.16-aa1,.16+aa1,d1),h2=1.-smoothstep(.16-aa2,.16+aa2,d2);
   float sh=1.-l;float hatch=h1*smoothstep(.35,.6,sh)+h2*smoothstep(.55,.8,sh);
   c=mix(c,vec3(.24,.15,.07),clamp(hatch,0.,1.)*.55);
   c+=glowC*glow*pow(max(dot(n,vec3(0,0,1)),0.),3.)*.22;
