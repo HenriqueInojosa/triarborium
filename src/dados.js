@@ -7,6 +7,7 @@ import { myPub } from './jogador.js';
 import { fmtTime } from './chat.js';
 import { setView } from './acesso.js';
 import { obsMode } from './overlays.js';
+import { d20Of, showCheck } from './teste-cd.js';
 
 /* ---------- dice: rolls/<id> in Firestore; each seat (master + every character) has a felt box where its last roll lands ---------- */
 const DIE_SIDES=[4,6,8,10,12,20,100];
@@ -21,7 +22,7 @@ const dieLbl=s=>'d'+(s===100?'%':s);
 const dieSvg=s=>`<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${DIE_SHAPE[s]||DIE_SHAPE[6]}"/></svg>`;
 let rolls=[],localRolls=[],rollsSeen=null,rollsErr='';
 export const freshIds=new Set();
-const diceUI={n:1,adv:0,san:false,bonus:0,expr:'',stat:store.get('tri-dice-stat')||'',hidden:store.get('tri-dice-hidden')==='1',logOpen:false,clearAsk:false};
+const diceUI={n:1,adv:0,san:false,bonus:0,expr:'',stat:store.get('tri-dice-stat')||'',hidden:store.get('tri-dice-hidden')==='1',logOpen:false,clearAsk:false,dc:0};
 export function rnd(s){const a=new Uint32Array(1),lim=Math.floor(4294967296/s)*s;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%s+1}
 /* "2d6+3", "1d20 + FOR - 1", "d%": dice, signed numbers and attribute abbreviations; any other text is ignored */
 function parseFormula(str,c){
@@ -70,13 +71,14 @@ export async function doRoll(p,label,who,opts={}){
   const san=!opts.noAdv&&diceUI.san,target=san?sanTarget(who):null;
   if(san&&!target){toast('Dano de sanidade só vale para personagens de jogador.');return}
   const res=makeRoll(p,opts.noAdv||san?0:diceUI.adv),id=uid();if(!opts.noAdv){diceUI.adv=0;diceUI.san=false}
-  const dmg=san?Math.max(0,res.total):0;
-  const doc={...who,label:String(label||'').slice(0,80),expr:(exprOf(p)+(san?' · dano de sanidade':res.adv>0?' · vantagem':res.adv<0?' · desvantagem':'')).slice(0,80),groups:res.groups,flat:p.flat,total:res.total,uid:S.me?S.me.uid:'',at:Date.now(),...(san?{sanDmg:dmg}:{})};
+  const dmg=san?Math.max(0,res.total):0,dc=!san&&diceUI.dc&&d20Of(res)?diceUI.dc:0;
+  const doc={...who,label:String(label||'').slice(0,80),expr:(exprOf(p)+(san?' · dano de sanidade':res.adv>0?' · vantagem':res.adv<0?' · desvantagem':'')).slice(0,80),groups:res.groups,flat:p.flat,total:res.total,uid:S.me?S.me.uid:'',at:Date.now(),...(san?{sanDmg:dmg}:{}),...(dc?{dc}:{})};
   markFresh(id);
-  if(S.unlocked&&diceUI.hidden){localRolls=[{id,...doc,secret:true},...localRolls].slice(0,20);announce(localRolls[0]);if(san)applySanDamage(target,dmg);renderDice();return doc}
+  if(S.unlocked&&diceUI.hidden){localRolls=[{id,...doc,secret:true},...localRolls].slice(0,20);announce(localRolls[0]);showCheck(localRolls[0]);if(san)applySanDamage(target,dmg);renderDice();return doc}
   try{await S.db.collection('rolls').doc(id).set(doc)}
   catch(e){freshIds.delete(id);toast(e&&e.code==='invalid_argument'?'O banco recusou a rolagem: confira se as regras novas do Firestore foram publicadas.':'Não foi possível rolar agora. Tente de novo.');renderDice();return null}
   if(san)applySanDamage(target,dmg);
+  showCheck(doc);
   renderDice();return doc;
 }
 /* the character a sanity-damage roll hits: the one it was rolled for (NPCs and the master's own seat have no sanity) */
@@ -114,7 +116,7 @@ export function watchRolls(){
   S.db.collection('rolls').orderBy('at','desc').limit(40).onSnapshot(s=>{
     const list=s.docs.map(d=>({id:d.id,...d.data()}));rollsErr='';
     if(rollsSeen&&S.unlocked){rollsSincePrune+=list.filter(r=>!rollsSeen.has(r.id)).length;if(rollsSincePrune>=20){rollsSincePrune=0;pruneRolls()}}
-    if(rollsSeen)for(const r of list)if(!rollsSeen.has(r.id)&&num(r.at)>Date.now()-20000){if(!freshIds.has(r.id))markFresh(r.id);announce(r)}
+    if(rollsSeen)for(const r of list)if(!rollsSeen.has(r.id)&&num(r.at)>Date.now()-20000){if(!freshIds.has(r.id))markFresh(r.id);announce(r);if(r.uid!==(S.me&&S.me.uid)&&(natOf(r)||num(r.dc)))showCheck(r)}
     rollsSeen=new Set(list.map(r=>r.id));rolls=list;renderDice();
   },e=>{rollsErr=e&&e.code==='invalid_argument'?'perm':'net';renderDice()});
 }
@@ -154,6 +156,7 @@ function rollerHTML(){
       <div class="dbtns">${DIE_SIDES.map(s=>`<button class="dbtn" data-die="${s}" title="Rolar ${diceUI.n}${dieLbl(s)}">${dieSvg(s)}<span>${diceUI.n>1?diceUI.n:''}${dieLbl(s)}</span></button>`).join('')}</div></div>
     <div class="roller-row">${c?`<label class="field inline">Rolar com<select id="dStat"><option value="">Nada</option>${STATS.map(([k,n])=>`<option value="${k}"${diceUI.stat===k?' selected':''}>${n} (${mod(c[k]??10)})</option>`).join('')}</select></label>`:''}
       <label class="field inline">Bônus<input id="dBonus" type="number" min="-99" max="99" value="${diceUI.bonus}"></label>
+      <label class="field inline" title="Classe de Dificuldade do próximo teste de d20 (0 = sem CD)">CD<input id="dDC" type="number" min="0" max="40" value="${diceUI.dc||''}" placeholder="—"></label>
       <div class="seg" role="group" aria-label="Modo da próxima rolagem">${[[0,'Normal','Rolagem normal'],[1,'Vantagem','Vale para o próximo d20'],[-1,'Desvantagem','Vale para o próximo d20'],['san','Dano de sanidade',S.unlocked?'A próxima rolagem (qualquer dado) tira sanidade do personagem da ficha aberta':'A próxima rolagem (qualquer dado) tira sanidade do seu personagem']].map(([v,l,t])=>{const on=v==='san'?diceUI.san:!diceUI.san&&diceUI.adv===v;return `<button type="button" class="${on?'on':''}${v==='san'?' san':''}" data-adv="${v}" aria-pressed="${on}" title="${t}">${l}</button>`}).join('')}</div>
       ${S.unlocked?`<label class="row lbl"><input type="checkbox" id="dHidden"${diceUI.hidden?' checked':''}> Rolagem oculta (só você vê)</label>`:''}</div>
     <form class="roller-row" id="dForm"><input id="dExpr" value="${esc(diceUI.expr)}" placeholder="Fórmula livre: 2d6+1d4+3, 1d20+FOR…" maxlength="60" aria-label="Fórmula livre"><button class="btn gold">Rolar</button></form></div>`;
@@ -206,7 +209,7 @@ $('diceTray').addEventListener('click',e=>{
 $('diceTray').addEventListener('change',e=>{const t=e.target;
   if(t.id==='dStat'){diceUI.stat=isStat(t.value)?t.value:'';store.set('tri-dice-stat',diceUI.stat||null)}
   else if(t.id==='dHidden'){diceUI.hidden=t.checked;store.set('tri-dice-hidden',t.checked?'1':null)}});
-$('diceTray').addEventListener('input',e=>{const t=e.target;if(t.id==='dBonus')diceUI.bonus=clamp(t.value,-99,99);else if(t.id==='dExpr')diceUI.expr=t.value.slice(0,60)});
+$('diceTray').addEventListener('input',e=>{const t=e.target;if(t.id==='dBonus')diceUI.bonus=clamp(t.value,-99,99);else if(t.id==='dDC')diceUI.dc=clamp(t.value||0,0,40);else if(t.id==='dExpr')diceUI.expr=t.value.slice(0,60)});
 $('diceTray').addEventListener('submit',e=>{if(e.target.id!=='dForm')return;e.preventDefault();
   const p=parseFormula(diceUI.expr,S.unlocked?null:myChar());if(!p.groups.length){toast('Escreva uma fórmula com dados, ex.: 2d6+3.');return}
   trayRoll(p,diceUI.expr.trim().slice(0,40))});
