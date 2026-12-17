@@ -16,7 +16,7 @@ export function d20Of(r){
 }
 
 const VERDICT={crit:['Sucesso','Crítico'],ok:['Sucesso',''],fail:['Falha',''],fumble:['Falha','Crítica']};
-const SPIN=1700,TELL=SPIN+380,STAY=TELL+4000;
+const SPIN=2100,TELL=SPIN+300,STAY=TELL+4000;
 
 let queue=[],busy=false,diePromise=null;
 const loadDie=()=>diePromise||(diePromise=Promise.all([import('./dado3d.js'),document.fonts?document.fonts.load("40px 'IM Fell English'").catch(()=>{}):0]).then(([m])=>m));
@@ -40,30 +40,32 @@ export async function buildCheck(r){
   el.innerHTML=`<div class="tcd-frame"><div class="tcd-panel">
     <div class="tcd-head">${dc?`<small>Classe de Dificuldade</small><b class="tcd-dc">${dc}</b>`:`<small>${esc(r.label||'Teste')}</small><b class="tcd-dc tcd-who">${esc(String(r.who||'').split(' ')[0])}</b>`}</div>
     <div class="tcd-rule"></div>
-    <div class="tcd-stage"><div class="tcd-shadow"></div><div class="tcd-glow"></div><canvas class="tcd-die" width="360" height="360"></canvas></div>
+    <div class="tcd-stage"><div class="tcd-glow"></div></div>
     <div class="tcd-verdict"><span>${esc(v1)}</span>${v2?`<span>${esc(v2)}</span>`:''}</div>
     ${kind==='crit'||kind==='fumble'?`<div class="tcd-seal">${nat}</div>`:''}
     <div class="tcd-sum">${dc?`${esc(r.label||'Teste')} · `:''}${nat}${mod?` ${mod>0?'+':'−'} ${Math.abs(mod)}`:''} = <b>${total}</b></div>
-  </div></div>`;
+  </div></div><canvas class="tcd-die"></canvas>`;
   document.body.appendChild(el);
   const m=await loadDie(),die=m.createDie(el.querySelector('.tcd-die'));
+  /* o dado para no centro do palco do painel (que sobe animado: mede a posição final) */
+  const st=el.querySelector('.tcd-stage'),place=()=>{const b=st.getBoundingClientRect(),f=el.querySelector('.tcd-frame'),tr=getComputedStyle(f).transform;const dy=tr&&tr!=='none'?new DOMMatrix(tr).m42:0;die.anchor(b.left+b.width/2,b.top+b.height/2-dy)};
+  place();addEventListener('resize',place);
   die.set(nat,(num(r.at)%997)/997||Math.random());
   const frame=t=>{
     const p=Math.min(1,t/SPIN);
     el.classList.toggle('landed',t>=SPIN);el.classList.toggle('told',t>=TELL);
     const g=t<SPIN?0:Math.max(0,1-(t-SPIN)/900)*(kind==='crit'?1:kind==='ok'?.5:0);
     die.draw(p,g);
-    el.style.setProperty('--sp',p.toFixed(3));
   };
-  return {el,frame,die};
+  return {el,frame,die,place};
 }
 
 async function play(r){
-  const {el,frame,die}=await buildCheck(r);
+  const {el,frame,die,place}=await buildCheck(r);
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let done=false;
   const onKey=e=>{if(e.key==='Escape')close()};
-  const close=()=>{if(done)return;done=true;removeEventListener('keydown',onKey);el.classList.add('out');setTimeout(()=>{die.dispose();el.remove();next()},450)};
+  const close=()=>{if(done)return;done=true;removeEventListener('keydown',onKey);removeEventListener('resize',place);el.classList.add('out');setTimeout(()=>{die.dispose();el.remove();next()},450)};
   el.addEventListener('click',close);addEventListener('keydown',onKey);
   if(calm){frame(TELL+1);setTimeout(close,3500);return}
   const t0=performance.now();

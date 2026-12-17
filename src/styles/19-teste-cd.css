@@ -22,13 +22,10 @@
 .tcd-rule{height:14px;margin:10px -22px 0;background:url(/assets/teste-cd/ink-frame.webp) center/100% 100% no-repeat;opacity:.9}
 
 .tcd-stage{position:relative;height:190px;display:grid;place-items:center}
-.tcd-die{position:relative;width:180px;height:180px}
-.tcd-shadow{position:absolute;bottom:14px;left:50%;width:110px;height:18px;margin-left:-55px;border-radius:50%;background:radial-gradient(ellipse,rgba(43,29,16,.45),rgba(43,29,16,0) 70%);
-  transform:scale(calc(.4 + .6 * var(--sp,0)));opacity:calc(.3 + .7 * var(--sp,0))}
+.tcd-die{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .tcd-glow{position:absolute;width:220px;height:220px;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(255,214,140,.75),rgba(255,214,140,0) 65%)}
 .tcd-crit.landed .tcd-glow{animation:tcdGlow 1.4s ease-out forwards}
 .tcd-fumble.landed .tcd-glow{background:radial-gradient(circle,rgba(125,29,18,.45),rgba(125,29,18,0) 65%);animation:tcdGlow 1.4s ease-out forwards}
-.tcd-fumble.landed .tcd-die,.tcd-fail.landed .tcd-die{animation:tcdThud .45s ease-out both}
 
 .tcd-verdict{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 40px/.98 'IM Fell English SC',Georgia,serif;color:var(--ink);text-shadow:0 1px 0 rgba(255,248,225,.6)}
 .tcd-verdict span{opacity:0;transform:translateY(8px) scale(1.04);filter:blur(3px)}
