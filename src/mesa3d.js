@@ -99,10 +99,9 @@ function kit(kind){
 function restFor(k,label){
   const f=k.faces.find(f=>f.label===label)||k.faces[0];
   const q1=new Q().setFromUnitVectors(f.nrm,new V3(0,0,1)),up=f.up.clone().applyQuaternion(q1);
-  /* um leve tombo para a luz pegar as faces do lado e o dado não parecer chapado (sobretudo o d6) */
-  return TILT.clone().multiply(new Q().setFromAxisAngle(new V3(0,0,1),Math.atan2(up.x,up.y)).multiply(q1));
+  /* face do resultado reta, de frente para a tela, com o número em pé */
+  return new Q().setFromAxisAngle(new V3(0,0,1),Math.atan2(up.x,up.y)).multiply(q1);
 }
-const TILT=new Q().setFromEuler(new THREE.Euler(-.38,.3,0));
 
 /* ---------- física: igual à do painel, em escala de papel ---------- */
 const rng=seed=>{let a=(seed*4294967295)>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
